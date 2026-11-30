@@ -173,13 +173,13 @@ function chapterHTML(ch, standard) {
 function topic(name, url, standard, chapterNo, chapterTitle) {
   const key = `${standard}/${String(chapterNo).padStart(2,'0')}/${topicKey(name)}`;
   const media = mediaMap[key];
-  const mediaButton = media ? `<button class="topic-media" data-media="${media}" data-title="${name}">▶ Preview</button>` : `<span class="empty">Animation coming soon</span>`;
+  const safeAttrTitle = name.replace(/"/g, '&quot;');
+  const mediaButton = media ? `<button class="topic-media" data-media="${media}" data-title="${safeAttrTitle}">▶ Preview</button>` : `<span class="empty">Animation coming soon</span>`;
   
   let sim = '';
   if (url) {
-    const safeName = name.replace(/'/g, "\'");
     if (url.endsWith('.html')) {
-      sim = `<button class="topic-sim" onclick="openSim('${url}', '${safeName}')">Open simulation ↗</button>`;
+      sim = `<button type="button" class="topic-sim" data-sim-url="${url}" data-sim-title="${safeAttrTitle}">Open simulation ↗</button>`;
     } else {
       sim = `<a class="topic-sim" href="${url}" target="_blank" rel="noopener">Open simulation ↗</a>`;
     }
@@ -211,6 +211,9 @@ async function loadMedia() {
 
 function bindMediaButtons() {
   document.querySelectorAll('.topic-media').forEach(btn => btn.onclick = () => openMedia(btn.dataset.media, btn.dataset.title));
+  document.querySelectorAll('button.topic-sim[data-sim-url]').forEach(btn => {
+    btn.onclick = () => openSim(btn.dataset.simUrl, btn.dataset.simTitle);
+  });
 }
 
 function openMedia(src, title) {
