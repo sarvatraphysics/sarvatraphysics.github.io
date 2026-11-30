@@ -5,1285 +5,664 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Hertz's 1887 Photoelectric Effect Observation — Interactive Simulation</title>
 <style>
-:root {
---bg: #0b1120;
---panel: #111827;
---panel-2: #1e293b;
---border: #334155;
---text: #f8fafc;
---muted: #94a3b8;
---accent: #38bdf8;
---uv: #a855f7;
---uv-glow: rgba(168, 85, 247, 0.35);
---spark: #fde047;
---green: #22c55e;
---red: #ef4444;
---amber: #f59e0b;
-}
-​{
-box-sizing: border-box;
-margin: 0;
-padding: 0;
-}
-​body {
-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-background: var(--bg);
-color: var(--text);
-line-height: 1.5;
-padding: 16px;
-}
-​.container {
-max-width: 1200px;
-margin: 0 auto;
-display: flex;
-flex-direction: column;
-gap: 16px;
-}
-​/* Header Bar */
-.header {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-justify-content: space-between;
-gap: 12px;
-background: var(--panel);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 14px 18px;
-}
-​.title-block h1 {
-font-size: 1.2rem;
-font-weight: 700;
-color: #fff;
-letter-spacing: -0.01em;
-}
-​.title-block p {
-font-size: 0.85rem;
-color: var(--muted);
-}
-​.header-actions {
-display: flex;
-flex-wrap: wrap;
-gap: 8px;
-}
-​button {
-font-family: inherit;
-font-size: 0.85rem;
-font-weight: 600;
-padding: 8px 13px;
-border-radius: 8px;
-border: 1px solid var(--border);
-background: var(--panel-2);
-color: var(--text);
-cursor: pointer;
-transition: all 0.15s ease;
-}
-​button:hover {
-border-color: var(--accent);
-background: #26354d;
-}
-​button.active {
-background: var(--accent);
-color: #09101d;
-border-color: var(--accent);
-}
-​button.uv-active {
-background: var(--uv);
-color: #fff;
-border-color: #c084fc;
-box-shadow: 0 0 14px var(--uv-glow);
-}
-​button.preset-btn {
-background: rgba(56, 189, 248, 0.12);
-border-color: rgba(56, 189, 248, 0.45);
-color: #7dd3fc;
-}
-​button.preset-btn:hover {
-background: rgba(56, 189, 248, 0.24);
-}
-​button.play-primary {
-background: linear-gradient(135deg, #22c55e, #16a34a);
-color: #052e16;
-border-color: #4ade80;
-font-weight: 800;
-box-shadow: 0 0 16px rgba(34, 197, 94, 0.4);
-}
-​button.play-primary:hover {
-background: linear-gradient(135deg, #4ade80, #22c55e);
-border-color: #86efac;
-}
-​/* Canvas Container */
-.canvas-card {
-background: #070b14;
-border: 1px solid var(--border);
-border-radius: 14px;
-overflow: hidden;
-position: relative;
-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-}
-​canvas {
-display: block;
-width: 100%;
-height: 480px;
-}
-​.canvas-badge {
-position: absolute;
-top: 12px;
-left: 14px;
-background: rgba(15, 23, 42, 0.85);
-border: 1px solid var(--border);
-padding: 5px 10px;
-border-radius: 6px;
-font-size: 0.78rem;
-color: var(--muted);
-pointer-events: none;
-}
-​.canvas-play-overlay {
-position: absolute;
-inset: 0;
-display: flex;
-align-items: center;
-justify-content: center;
-background: rgba(7, 11, 20, 0.42);
-backdrop-filter: blur(2px);
-z-index: 10;
-transition: opacity 0.2s ease;
-}
-​.canvas-play-overlay.hidden {
-display: none;
-}
-​.canvas-play-btn {
-display: inline-flex;
-align-items: center;
-gap: 10px;
-padding: 14px 28px;
-font-size: 1.05rem;
-font-weight: 800;
-letter-spacing: 0.02em;
-border-radius: 999px;
-background: linear-gradient(135deg, #22c55e, #16a34a);
-color: #052e16;
-border: 2px solid #86efac;
-box-shadow: 0 10px 28px rgba(34, 197, 94, 0.45);
-cursor: pointer;
-transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-​.canvas-play-btn:hover {
-transform: translateY(-2px) scale(1.02);
-box-shadow: 0 14px 34px rgba(34, 197, 94, 0.6);
-background: linear-gradient(135deg, #4ade80, #22c55e);
-}
-​/* Controls & Telemetry Deck Directly Below Canvas */
-.controls-grid {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 14px;
-}
-​@media (max-width: 1024px) {
-.controls-grid {
-grid-template-columns: repeat(2, 1fr);
-}
-}
-​@media (max-width: 600px) {
-.controls-grid {
-grid-template-columns: 1fr;
-}
-canvas {
-height: 380px;
-}
-}
-​.card {
-background: var(--panel);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 15px;
-display: flex;
-flex-direction: column;
-gap: 11px;
-}
-​.card-title {
-font-size: 0.82rem;
-text-transform: uppercase;
-letter-spacing: 0.06em;
-color: var(--accent);
-font-weight: 700;
-border-bottom: 1px solid var(--border);
-padding-bottom: 7px;
-}
-​.btn-group {
-display: flex;
-gap: 6px;
-}
-​.btn-group button {
-flex: 1;
-padding: 7px 8px;
-font-size: 0.8rem;
-}
-​.control-row {
-display: flex;
-flex-direction: column;
-gap: 5px;
-}
-​.control-label {
-display: flex;
-justify-content: space-between;
-font-size: 0.82rem;
-color: #cbd5e1;
-}
-​.control-label span.val {
-font-weight: 700;
-color: #fff;
-font-variant-numeric: tabular-nums;
-}
-​input[type="range"] {
-width: 100%;
-accent-color: var(--accent);
-cursor: pointer;
-}
-​input[type="range"].uv-slider {
-accent-color: var(--uv);
-}
-​/* Telemetry Readouts */
-.telemetry-row {
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-size: 0.83rem;
-padding: 5px 8px;
-background: rgba(15, 23, 42, 0.75);
-border-radius: 6px;
-border: 1px solid rgba(51, 65, 85, 0.6);
-}
-​.telemetry-val {
-font-weight: 700;
-font-variant-numeric: tabular-nums;
-}
-​.status-pill {
-text-align: center;
-font-weight: 800;
-font-size: 0.84rem;
-padding: 7px;
-border-radius: 8px;
-letter-spacing: 0.04em;
-text-transform: uppercase;
-}
-​.status-spark {
-background: rgba(34, 197, 94, 0.18);
-color: #4ade80;
-border: 1px solid rgba(34, 197, 94, 0.5);
-}
-​.status-weak {
-background: rgba(245, 158, 11, 0.18);
-color: #fbbf24;
-border: 1px solid rgba(245, 158, 11, 0.5);
-}
-​.status-nospark {
-background: rgba(239, 68, 68, 0.15);
-color: #f87171;
-border: 1px solid rgba(239, 68, 68, 0.45);
-}
-​.status-ready {
-background: rgba(56, 189, 248, 0.16);
-color: #7dd3fc;
-border: 1px solid rgba(56, 189, 248, 0.45);
-}
-​.bar-track {
-width: 100%;
-height: 8px;
-background: #1e293b;
-border-radius: 99px;
-overflow: hidden;
-position: relative;
-}
-​.bar-fill {
-height: 100%;
-transition: width 0.12s ease, background-color 0.15s ease;
-}
-​/* Theory Notes at Lowest Point */
-.theory-section {
-margin-top: 8px;
-background: var(--panel);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 18px;
-}
-​.theory-header {
-font-size: 1rem;
-font-weight: 700;
-color: #fff;
-margin-bottom: 12px;
-}
-​.theory-grid {
-display: grid;
-grid-template-columns: repeat(2, 1fr);
-gap: 14px;
-}
-​@media (max-width: 768px) {
-.theory-grid {
-grid-template-columns: 1fr;
-}
-}
-​.theory-box {
-background: rgba(15, 23, 42, 0.6);
-border: 1px solid rgba(51, 65, 85, 0.7);
-border-radius: 9px;
-padding: 13px;
-}
-​.theory-box h3 {
-font-size: 0.9rem;
-color: var(--accent);
-margin-bottom: 5px;
-}
-​.theory-box p {
-font-size: 0.83rem;
-color: #cbd5e1;
-}
-​.footer-credit {
-text-align: center;
-font-size: 0.78rem;
-color: var(--muted);
-padding: 6px 0 12px;
-}
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --uv: #a855f7;
+    --uv-glow: rgba(168, 85, 247, 0.35);
+    --spark: #fde047;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header Bar */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+
+  .title-block h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .title-block p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    background: #26354d;
+  }
+
+  button.active {
+    background: var(--accent);
+    color: #09101d;
+    border-color: var(--accent);
+  }
+
+  button.play-primary {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #04130a;
+    border-color: #4ade80;
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
+    font-weight: 700;
+  }
+
+  button.play-primary:hover {
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    border-color: #86efac;
+  }
+
+  button.uv-active {
+    background: var(--uv);
+    color: #fff;
+    border-color: #c084fc;
+    box-shadow: 0 0 14px var(--uv-glow);
+  }
+
+  button.preset-btn {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+
+  button.preset-btn:hover {
+    background: rgba(56, 189, 248, 0.24);
+  }
+
+  /* Canvas Container */
+  .canvas-card {
+    background: #070b14;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 480px;
+  }
+
+  .canvas-badge {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Centered Play Overlay before Simulation Starts */
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 11, 20, 0.58);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 5;
+    transition: opacity 0.25s ease;
+  }
+
+  .play-overlay.hidden {
+    display: none;
+  }
+
+  .play-overlay-btn {
+    padding: 14px 28px;
+    font-size: 1.05rem;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .play-overlay-sub {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 1px solid rgba(51, 65, 85, 0.8);
+  }
+
+  /* Controls & Telemetry Deck Directly Below Canvas */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 1024px) {
+    .controls-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+    canvas {
+      height: 380px;
+    }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .card-title {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 7px;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-group button {
+    flex: 1;
+    padding: 7px 8px;
+    font-size: 0.8rem;
+  }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  .control-label span.val {
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  input[type="range"].uv-slider {
+    accent-color: var(--uv);
+  }
+
+  /* Telemetry Readouts */
+  .telemetry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    padding: 5px 8px;
+    background: rgba(15, 23, 42, 0.75);
+    border-radius: 6px;
+    border: 1px solid rgba(51, 65, 85, 0.6);
+  }
+
+  .telemetry-val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-pill {
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 8px;
+    border-radius: 8px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .status-ready {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+
+  .status-spark {
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.5);
+  }
+
+  .status-weak {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+  }
+
+  .status-nospark {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    background: #1e293b;
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    transition: width 0.15s ease, background-color 0.15s ease;
+  }
+
+  /* Theory Notes at Lowest Point */
+  .theory-section {
+    margin-top: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .theory-header {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .theory-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 768px) {
+    .theory-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .theory-box {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(51, 65, 85, 0.7);
+    border-radius: 9px;
+    padding: 13px;
+  }
+
+  .theory-box h3 {
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+
+  .theory-box p {
+    font-size: 0.83rem;
+    color: #cbd5e1;
+  }
+
+  .footer-credit {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding: 6px 0 12px;
+  }
 </style>
 </head>
 <body>
 <div class="container">
-​<!-- Top Header -->
-<header class="header">
-<div class="title-block">
-<h1>Heinrich Hertz's 1887 Observation — Photoelectric Effect</h1>
-<p>Interactive Spark-Gap & Ultraviolet Photoemission Experiment</p>
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="title-block">
+      <h1>Heinrich Hertz's 1887 Observation — Photoelectric Effect</h1>
+      <p>Interactive Spark-Gap &amp; Ultraviolet Photoemission Experiment</p>
+    </div>
+    <div class="header-actions">
+      <button id="btnPresetThreshold" class="preset-btn" title="Set induced voltage just below air breakdown so UV triggers the spark">Threshold Demo</button>
+      <button id="btnPresetDarkBox" class="preset-btn" title="Simulate Hertz placing a dark box / glass shield between sparks">Dark Box / Glass Test</button>
+      <button id="btnPlayPause" class="play-primary">&#9654; Play Simulation</button>
+      <button id="btnSlowMo">Slow-Mo: OFF</button>
+      <button id="btnReset">Reset</button>
+    </div>
+  </header>
+
+  <!-- Main Simulation Canvas -->
+  <div class="canvas-card">
+    <div class="canvas-badge" id="canvasStatusOverlay">Ready — Click Play Simulation to Start</div>
+    <div class="play-overlay" id="playOverlay">
+      <button id="btnCanvasPlay" class="play-primary play-overlay-btn">&#9654; Play Simulation</button>
+      <span class="play-overlay-sub">Click Play to energize the induction coil &amp; UV source</span>
+    </div>
+    <canvas id="simCanvas"></canvas>
+  </div>
+
+  <!-- Interactive Controls & Telemetry Directly Below Canvas -->
+  <section class="controls-grid">
+
+    <!-- Card 1: UV Arc Lamp -->
+    <div class="card">
+      <div class="card-title">1. Ultraviolet (UV) Source</div>
+      <button id="btnUvToggle" class="uv-active">UV Lamp: ON</button>
+      <div class="control-row">
+        <div class="control-label">
+          <span>UV Intensity</span>
+          <span class="val" id="uvIntensityVal">85%</span>
+        </div>
+        <input type="range" id="sliderUvIntensity" class="uv-slider" min="0" max="100" value="85" />
+      </div>
+      <div class="control-row">
+        <span class="control-label"><span>Target Electrode</span></span>
+        <div class="btn-group">
+          <button id="btnTargetCathode" class="active">Cathode (-)</button>
+          <button id="btnTargetAnode">Anode (+)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Optical Barrier -->
+    <div class="card">
+      <div class="card-title">2. Optical Barrier Filter</div>
+      <div class="btn-group" style="flex-direction: column;">
+        <button id="btnBarrierNone" class="active">None (Open Air — UV Passes)</button>
+        <button id="btnBarrierGlass">Ordinary Glass Plate (Blocks UV)</button>
+        <button id="btnBarrierQuartz">Quartz Plate (Transmits UV)</button>
+      </div>
+      <p id="barrierNote" style="font-size: 0.78rem; color: #94a3b8;">
+        Open air allows high-energy UV photons (&lambda; &lt; 280 nm) to reach the receiver electrode.
+      </p>
+    </div>
+
+    <!-- Card 3: Apparatus Parameters -->
+    <div class="card">
+      <div class="card-title">3. Coil &amp; Receiver Setup</div>
+      <div class="control-row">
+        <div class="control-label">
+          <span>Induction Coil Voltage</span>
+          <span class="val" id="coilVoltVal">21.5 kV</span>
+        </div>
+        <input type="range" id="sliderCoilVolt" min="10" max="35" step="0.5" value="21.5" />
+      </div>
+      <div class="control-row">
+        <div class="control-label">
+          <span>Receiver Distance</span>
+          <span class="val" id="distanceVal">28 cm</span>
+        </div>
+        <input type="range" id="sliderDistance" min="15" max="50" step="1" value="28" />
+      </div>
+    </div>
+
+    <!-- Card 4: Live Telemetry -->
+    <div class="card">
+      <div class="card-title">4. Live Detector Telemetry</div>
+      <div id="sparkStatusPill" class="status-pill status-ready">READY TO START</div>
+      <div class="telemetry-row">
+        <span>Induced Gap Voltage:</span>
+        <span class="telemetry-val" id="telInduced" style="color: #38bdf8;">0.00 kV</span>
+      </div>
+      <div class="telemetry-row">
+        <span>Breakdown Threshold:</span>
+        <span class="telemetry-val" id="telThreshold" style="color: #fbbf24;">0.00 kV</span>
+      </div>
+      <div class="telemetry-row">
+        <span>Effective UV at Cathode:</span>
+        <span class="telemetry-val" id="telUvFlux" style="color: #c084fc;">0%</span>
+      </div>
+      <div class="control-row">
+        <div class="control-label" style="font-size: 0.75rem;">
+          <span>Receiver Spark Intensity</span>
+          <span class="val" id="telSparkIntensity" style="color: #fde047;">0%</span>
+        </div>
+        <div class="bar-track">
+          <div id="sparkIntensityBarFill" class="bar-fill" style="width: 0%; background: #fde047;"></div>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-label" style="font-size: 0.75rem;">
+          <span>Voltage vs. Breakdown Ratio</span>
+          <span class="val" id="telRatio">100%</span>
+        </div>
+        <div class="bar-track">
+          <div id="voltageBarFill" class="bar-fill" style="width: 75%; background: #22c55e;"></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Explanatory Physics Notes at the Lowest Point -->
+  <section class="theory-section">
+    <div class="theory-header">Physics Concepts Behind Hertz's 1887 Observation</div>
+    <div class="theory-grid">
+      <div class="theory-box">
+        <h3>1. Role of the Induction Coil</h3>
+        <p>The induction (Ruhmkorff) coil steps up low-voltage DC into high-voltage pulses (~20–30 kV) across the primary brass spheres. This causes dielectric breakdown of air and rapid charge oscillations that radiate electromagnetic waves toward the detector loop.</p>
+      </div>
+      <div class="theory-box">
+        <h3>2. Why UV Light Enhances Spark Intensity</h3>
+        <p>When high-energy ultraviolet photons strike the negatively charged receiver sphere (<strong>cathode</strong>), they overcome the metal's work function (&phi;<sub>0</sub>) and eject abundant <strong>photoelectrons</strong>. These electrons trigger a strong Townsend ionization avalanche, dramatically boosting spark brightness, thickness, and continuity.</p>
+      </div>
+      <div class="theory-box">
+        <h3>3. Why Cathode vs. Anode Matters</h3>
+        <p>Photoelectrons carry negative charge. When ejected from the <strong>cathode (-)</strong>, the gap's electric field accelerates them straight across toward the anode, amplifying the discharge. If UV hits the <strong>anode (+)</strong>, positive attraction pulls emitted electrons immediately back into the metal.</p>
+      </div>
+      <div class="theory-box">
+        <h3>4. The Glass vs. Quartz Crucial Test</h3>
+        <p>Hertz noticed that enclosing the receiver in a dark box weakened or extinguished the spark. Placing an <strong>ordinary glass plate</strong> in the path blocked UV radiation and reduced the spark, whereas a <strong>quartz plate</strong> transmitted UV and immediately restored full spark intensity.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-credit">
+    Interactive Physics Simulation &bull; Hertz's Photoelectric Effect Observation (1887)
+  </div>
+
 </div>
-<div class="header-actions">
-<button id="btnPresetThreshold" class="preset-btn" title="Set induced voltage just below air breakdown so UV triggers the spark">Threshold Demo</button>
-<button id="btnPresetDarkBox" class="preset-btn" title="Simulate Hertz placing a dark box / glass shield between sparks">Dark Box / Glass Test</button>
-<button id="btnPause" class="play-primary">▶ Play Simulation</button>
-<button id="btnSlowMo">Slow-Mo: OFF</button>
-<button id="btnReset">Reset</button>
-</div>
-</header>
-​<!-- Main Simulation Canvas -->
-<div class="canvas-card">
-<div class="canvas-badge" id="canvasStatusOverlay">Ready — Click Play Simulation to Start</div>
-<div class="canvas-play-overlay" id="canvasPlayOverlay">
-<button id="btnCanvasPlay" class="canvas-play-btn">▶ Play Simulation</button>
-</div>
-<canvas id="simCanvas"></canvas>
-</div>
-​<!-- Interactive Controls & Telemetry Directly Below Canvas -->
-<section class="controls-grid">
-​<!-- Card 1: UV Arc Lamp -->
-<div class="card">
-<div class="card-title">1. Ultraviolet (UV) Source</div>
-<button id="btnUvToggle" class="uv-active">UV Lamp: ON</button>
-<div class="control-row">
-<div class="control-label">
-<span>UV Intensity</span>
-<span class="val" id="uvIntensityVal">85%</span>
-</div>
-<input type="range" id="sliderUvIntensity" class="uv-slider" min="0" max="100" value="85" />
-</div>
-<div class="control-row">
-<span class="control-label"><span>Target Electrode</span></span>
-<div class="btn-group">
-<button id="btnTargetCathode" class="active">Cathode (-)</button>
-<button id="btnTargetAnode">Anode (+)</button>
-</div>
-</div>
-</div>
-​<!-- Card 2: Optical Barrier -->
-<div class="card">
-<div class="card-title">2. Optical Barrier Filter</div>
-<div class="btn-group" style="flex-direction: column;">
-<button id="btnBarrierNone" class="active">None (Open Air — UV Passes)</button>
-<button id="btnBarrierGlass">Ordinary Glass Plate (Blocks UV)</button>
-<button id="btnBarrierQuartz">Quartz Plate (Transmits UV)</button>
-</div>
-<p id="barrierNote" style="font-size: 0.78rem; color: #94a3b8;">
-Open air allows high-energy UV photons (λ < 280 nm) to reach the receiver electrode.
-</p>
-</div>
-​<!-- Card 3: Apparatus Parameters -->
-<div class="card">
-<div class="card-title">3. Coil & Receiver Setup</div>
-<div class="control-row">
-<div class="control-label">
-<span>Induction Coil Voltage</span>
-<span class="val" id="coilVoltVal">21.5 kV</span>
-</div>
-<input type="range" id="sliderCoilVolt" min="10" max="35" step="0.5" value="21.5" />
-</div>
-<div class="control-row">
-<div class="control-label">
-<span>Receiver Distance</span>
-<span class="val" id="distanceVal">28 cm</span>
-</div>
-<input type="range" id="sliderDistance" min="15" max="50" step="1" value="28" />
-</div>
-</div>
-​<!-- Card 4: Live Telemetry -->
-<div class="card">
-<div class="card-title">4. Live Detector Telemetry</div>
-<div id="sparkStatusPill" class="status-pill status-spark">STRONG UV-ENHANCED SPARK</div>
-<div class="telemetry-row">
-<span>Induced Gap Voltage:</span>
-<span class="telemetry-val" id="telInduced" style="color: #38bdf8;">0.00 kV</span>
-</div>
-<div class="telemetry-row">
-<span>Breakdown Threshold:</span>
-<span class="telemetry-val" id="telThreshold" style="color: #fbbf24;">0.00 kV</span>
-</div>
-<div class="telemetry-row">
-<span>Effective UV at Cathode:</span>
-<span class="telemetry-val" id="telUvFlux" style="color: #c084fc;">0%</span>
-</div>
-<div class="control-row">
-<div class="control-label" style="font-size: 0.76rem;">
-<span>Receiver Spark Intensity</span>
-<span class="val" id="telSparkIntensity" style="color: #fde047;">0%</span>
-</div>
-<div class="bar-track">
-<div id="sparkIntensityBarFill" class="bar-fill" style="width: 90%; background: #fde047;"></div>
-</div>
-</div>
-<div class="control-row">
-<div class="control-label" style="font-size: 0.75rem;">
-<span>Voltage vs. Breakdown Ratio</span>
-<span class="val" id="telRatio">100%</span>
-</div>
-<div class="bar-track">
-<div id="voltageBarFill" class="bar-fill" style="width: 75%; background: #22c55e;"></div>
-</div>
-</div>
-</div>
-​</section>
-​<!-- Explanatory Physics Notes at the Lowest Point -->
-<section class="theory-section">
-<div class="theory-header">Physics Concepts Behind Hertz's 1887 Observation</div>
-<div class="theory-grid">
-<div class="theory-box">
-<h3>1. Role of the Induction Coil</h3>
-<p>The induction (Ruhmkorff) coil steps up low-voltage DC into high-voltage pulses (~20–30 kV) across the primary brass spheres. This causes dielectric breakdown of air and rapid charge oscillations that radiate electromagnetic waves toward the detector loop.</p>
-</div>
-<div class="theory-box">
-<h3>2. Why UV Light Enhances the Spark</h3>
-<p>When high-energy ultraviolet photons strike the negatively charged receiver sphere (<strong>cathode</strong>), they overcome the metal's work function (φ<sub>0</sub>) and eject free <strong>photoelectrons</strong>. These electrons accelerate across the gap, ionizing air molecules (Townsend avalanche), lowering the breakdown voltage, and dramatically intensifying spark brightness and continuity.</p>
-</div>
-<div class="theory-box">
-<h3>3. Why Cathode vs. Anode Matters</h3>
-<p>Photoelectrons carry negative charge. When ejected from the <strong>cathode (-)</strong>, the gap's electric field pulls them straight across toward the anode, triggering a vigorous spark. If UV hits the <strong>anode (+)</strong>, positive attraction pulls emitted electrons immediately back into the metal.</p>
-</div>
-<div class="theory-box">
-<h3>4. The Glass vs. Quartz Crucial Test</h3>
-<p>Hertz noticed that enclosing the receiver in a dark box weakened or extinguished the spark. Placing an <strong>ordinary glass plate</strong> in the path dimmed or quenched the spark because glass absorbs UV radiation, whereas a <strong>quartz plate</strong> is transparent to UV and immediately restored the intense spark.</p>
-</div>
-</div>
-</section>
-​<div class="footer-credit">
-Interactive Physics Simulation • Hertz's Photoelectric Effect Observation (1887)
-</div>
-​</div>
-​<script>
+
+<script>
 (function () {
-const canvas = document.getElementById("simCanvas");
-const ctx = canvas.getContext("2d");
-​// Simulation State
-const state = {
-started: false,
-uvOn: true,
-uvIntensity: 85,
-target: "cathode", // 'cathode' | 'anode'
-barrier: "none",   // 'none' | 'glass' | 'quartz'
-coilKv: 21.5,
-distanceCm: 28,
-paused: true,
-slowMo: false,
-time: 0,
-pulsePhase: 0,
-pulseIndex: 0,
-lastPulseActive: false,
-currentPulseFires: true,
-waves: [],
-photons: [],
-electrons: [],
-spatter: []
-};
-​// UI Elements
-const btnUvToggle = document.getElementById("btnUvToggle");
-const sliderUvIntensity = document.getElementById("sliderUvIntensity");
-const uvIntensityVal = document.getElementById("uvIntensityVal");
-const btnTargetCathode = document.getElementById("btnTargetCathode");
-const btnTargetAnode = document.getElementById("btnTargetAnode");
-​const btnBarrierNone = document.getElementById("btnBarrierNone");
-const btnBarrierGlass = document.getElementById("btnBarrierGlass");
-const btnBarrierQuartz = document.getElementById("btnBarrierQuartz");
-const barrierNote = document.getElementById("barrierNote");
-​const sliderCoilVolt = document.getElementById("sliderCoilVolt");
-const coilVoltVal = document.getElementById("coilVoltVal");
-const sliderDistance = document.getElementById("sliderDistance");
-const distanceVal = document.getElementById("distanceVal");
-​const btnPresetThreshold = document.getElementById("btnPresetThreshold");
-const btnPresetDarkBox = document.getElementById("btnPresetDarkBox");
-const btnPause = document.getElementById("btnPause");
-const btnCanvasPlay = document.getElementById("btnCanvasPlay");
-const canvasPlayOverlay = document.getElementById("canvasPlayOverlay");
-const btnSlowMo = document.getElementById("btnSlowMo");
-const btnReset = document.getElementById("btnReset");
-​const sparkStatusPill = document.getElementById("sparkStatusPill");
-const canvasStatusOverlay = document.getElementById("canvasStatusOverlay");
-const telInduced = document.getElementById("telInduced");
-const telThreshold = document.getElementById("telThreshold");
-const telUvFlux = document.getElementById("telUvFlux");
-const telSparkIntensity = document.getElementById("telSparkIntensity");
-const sparkIntensityBarFill = document.getElementById("sparkIntensityBarFill");
-const telRatio = document.getElementById("telRatio");
-const voltageBarFill = document.getElementById("voltageBarFill");
-​// Resize Canvas cleanly with DPR support
-function resizeCanvas() {
-const rect = canvas.getBoundingClientRect();
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-canvas.width = Math.max(600, Math.floor(rect.width * dpr));
-canvas.height = Math.floor(rect.height * dpr);
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
-​// Physics Model Calculation with realistic UV-driven Townsend avalanche amplification
-function computePhysics() {
-// Induced voltage across receiver gap (kV) decreases with separation distance
-// At default 21.5 kV & 28 cm => ~4.61 kV
-// At Threshold Demo 19.0 kV & 30 cm => ~3.80 kV
-const inducedKv = (state.coilKv * 0.24) * (25 / state.distanceCm);
-​// Optical transmission factor of barrier for UV (< 280 nm)
-let transmission = 1.0;
-if (state.barrier === "glass") transmission = 0.02;
-else if (state.barrier === "quartz") transmission = 0.94;
-​// Effective UV flux reaching target electrode (0 to 1)
-const rawUv = state.uvOn ? (state.uvIntensity / 100) : 0;
-const effectiveUv = rawUv * transmission;
-​// Effective cathode photoemission yield (only cathode ejects electrons into the gap)
-const cathodeUv = state.target === "cathode" ? effectiveUv : effectiveUv * 0.04;
-​// Base breakdown threshold in the dark (~4.45 kV)
-const baseThresholdKv = 4.45;
-​// UV photoelectrons lower the breakdown voltage via Townsend avalanche ionization
-const thresholdDrop = 1.55 * Math.pow(cathodeUv, 0.72);
-const breakdownKv = Math.max(2.75, baseThresholdKv - thresholdDrop);
-​const isSparking = inducedKv >= breakdownKv;
-​// Compute wide-dynamic-range Spark Intensity (0.0 to 1.0)
-// Without UV, overvoltage alone yields only a weak, starved streamer (~16% - 32% at moderate coil voltage).
-// With UV on the cathode, abundant seed photoelectrons multiply the discharge current up to ~95-100%.
-let sparkIntensity = 0;
-let sparkDutyCycle = 0;
-​if (isSparking) {
-const darkOvervoltage = Math.max(0, inducedKv - baseThresholdKv);
-// Base discharge without UV is weak & thin (starts around 0.16 at threshold, grows slowly with overvoltage)
-const baseDarkIntensity = 0.16 + Math.min(0.28, darkOvervoltage * 0.14);
-​// UV amplification adds massive photoelectron-seeded avalanche current (up to +0.74)
-const uvBoost = 0.74 * Math.pow(cathodeUv, 0.78);
-​sparkIntensity = Math.min(1.0, Math.max(0.12, baseDarkIntensity + uvBoost));
-​// Continuity / firing probability per pulse:
-// Weak dark sparks flicker/skip pulses (~45% continuity); UV-seeded sparks fire reliably (~100%)
-sparkDutyCycle = Math.min(1.0, 0.42 + cathodeUv * 0.58 + Math.min(0.25, darkOvervoltage * 0.15));
-}
-​return {
-inducedKv,
-breakdownKv,
-effectiveUv,
-cathodeUv,
-transmission,
-isSparking,
-sparkIntensity,
-sparkDutyCycle
-};
-}
-​// Sync UI state
-function updateUI() {
-btnUvToggle.textContent = state.uvOn ? "UV Lamp: ON" : "UV Lamp: OFF";
-btnUvToggle.className = state.uvOn ? "uv-active" : "";
-​uvIntensityVal.textContent = state.uvIntensity + "%";
-sliderUvIntensity.value = state.uvIntensity;
-​btnTargetCathode.className = state.target === "cathode" ? "active" : "";
-btnTargetAnode.className = state.target === "anode" ? "active" : "";
-​btnBarrierNone.className = state.barrier === "none" ? "active" : "";
-btnBarrierGlass.className = state.barrier === "glass" ? "active" : "";
-btnBarrierQuartz.className = state.barrier === "quartz" ? "active" : "";
-​if (state.barrier === "none") {
-barrierNote.textContent = "Open air allows high-energy UV photons (λ < 280 nm) to reach the receiver electrode.";
-} else if (state.barrier === "glass") {
-barrierNote.textContent = "Ordinary soda-lime glass absorbs UV radiation, halting photoemission and weakening/quenching the spark.";
-} else {
-barrierNote.textContent = "Crystalline quartz transmits UV radiation (~94%), preserving photoelectron emission and strong spark intensity.";
-}
-​coilVoltVal.textContent = state.coilKv.toFixed(1) + " kV";
-sliderCoilVolt.value = state.coilKv;
-​distanceVal.textContent = state.distanceCm + " cm";
-sliderDistance.value = state.distanceCm;
-​if (!state.started) {
-btnPause.innerHTML = "▶ Play Simulation";
-btnPause.className = "play-primary";
-canvasPlayOverlay.classList.remove("hidden");
-} else if (state.paused) {
-btnPause.textContent = "Resume";
-btnPause.className = "active";
-canvasPlayOverlay.classList.add("hidden");
-} else {
-btnPause.textContent = "Pause";
-btnPause.className = "";
-canvasPlayOverlay.classList.add("hidden");
-}
-​btnSlowMo.textContent = state.slowMo ? "Slow-Mo: ON" : "Slow-Mo: OFF";
-btnSlowMo.className = state.slowMo ? "active" : "";
-​const phys = computePhysics();
-telInduced.textContent = phys.inducedKv.toFixed(2) + " kV";
-telThreshold.textContent = phys.breakdownKv.toFixed(2) + " kV";
-telUvFlux.textContent = Math.round(phys.cathodeUv * 100) + "%";
-​const intensityPct = Math.round(phys.sparkIntensity * 100);
-telSparkIntensity.textContent = intensityPct + "%";
-sparkIntensityBarFill.style.width = intensityPct + "%";
-​if (!phys.isSparking) {
-sparkIntensityBarFill.style.background = "#ef4444";
-telSparkIntensity.style.color = "#f87171";
-} else if (phys.sparkIntensity < 0.45) {
-sparkIntensityBarFill.style.background = "#f59e0b";
-telSparkIntensity.style.color = "#fbbf24";
-} else {
-sparkIntensityBarFill.style.background = "#fde047";
-telSparkIntensity.style.color = "#fde047";
-}
-​const ratioPct = Math.min(130, Math.round((phys.inducedKv / phys.breakdownKv) * 100));
-telRatio.textContent = ratioPct + "%";
-voltageBarFill.style.width = Math.min(100, ratioPct) + "%";
-voltageBarFill.style.background = phys.isSparking ? "#22c55e" : "#f59e0b";
-​if (!state.started) {
-sparkStatusPill.textContent = "READY — CLICK PLAY TO START";
-sparkStatusPill.className = "status-pill status-ready";
-canvasStatusOverlay.textContent = "Ready — Click Play Simulation to Start";
-canvasStatusOverlay.style.color = "#7dd3fc";
-} else if (state.paused) {
-sparkStatusPill.textContent = "SIMULATION PAUSED";
-sparkStatusPill.className = "status-pill status-ready";
-canvasStatusOverlay.textContent = "Simulation Paused — Click Resume to Continue";
-canvasStatusOverlay.style.color = "#94a3b8";
-} else if (!phys.isSparking) {
-sparkStatusPill.textContent = "NO SPARK (BELOW THRESHOLD)";
-sparkStatusPill.className = "status-pill status-nospark";
-canvasStatusOverlay.textContent = "Receiver Detector: NO SPARK (Voltage Below Breakdown)";
-canvasStatusOverlay.style.color = "#f87171";
-} else if (phys.sparkIntensity < 0.45) {
-sparkStatusPill.textContent = WEAK / FLICKERING SPARK (${intensityPct}%);
-sparkStatusPill.className = "status-pill status-weak";
-canvasStatusOverlay.textContent = Receiver Detector: WEAK / INTERMITTENT SPARK (${intensityPct}% Intensity — Needs UV on Cathode);
-canvasStatusOverlay.style.color = "#fbbf24";
-} else {
-sparkStatusPill.textContent = STRONG UV-ENHANCED SPARK (${intensityPct}%);
-sparkStatusPill.className = "status-pill status-spark";
-canvasStatusOverlay.textContent = Receiver Detector: VIGOROUS UV-ENHANCED SPARK (${intensityPct}% Intensity);
-canvasStatusOverlay.style.color = "#4ade80";
-}
-}
-​function startSimulation() {
-state.started = true;
-state.paused = false;
-updateUI();
-}
-​// Event Listeners
-btnCanvasPlay.addEventListener("click", () => {
-startSimulation();
-});
-​btnUvToggle.addEventListener("click", () => {
-state.uvOn = !state.uvOn;
-updateUI();
-});
-​sliderUvIntensity.addEventListener("input", (e) => {
-state.uvIntensity = Number(e.target.value);
-if (state.uvIntensity > 0 && !state.uvOn) state.uvOn = true;
-updateUI();
-});
-​btnTargetCathode.addEventListener("click", () => {
-state.target = "cathode";
-updateUI();
-});
-​btnTargetAnode.addEventListener("click", () => {
-state.target = "anode";
-updateUI();
-});
-​btnBarrierNone.addEventListener("click", () => {
-state.barrier = "none";
-updateUI();
-});
-​btnBarrierGlass.addEventListener("click", () => {
-state.barrier = "glass";
-updateUI();
-});
-​btnBarrierQuartz.addEventListener("click", () => {
-state.barrier = "quartz";
-updateUI();
-});
-​sliderCoilVolt.addEventListener("input", (e) => {
-state.coilKv = Number(e.target.value);
-updateUI();
-});
-​sliderDistance.addEventListener("input", (e) => {
-state.distanceCm = Number(e.target.value);
-updateUI();
-});
-​// Preset 1: Threshold Demo (Induced ~3.80 kV -> Sparks ONLY when UV hits Cathode)
-btnPresetThreshold.addEventListener("click", () => {
-state.coilKv = 19.0;
-state.distanceCm = 30;
-state.uvOn = true;
-state.uvIntensity = 90;
-state.target = "cathode";
-state.barrier = "none";
-if (!state.started) {
-state.started = true;
-state.paused = false;
-}
-updateUI();
-});
-​// Preset 2: Dark Box / Glass Test
-btnPresetDarkBox.addEventListener("click", () => {
-state.coilKv = 19.0;
-state.distanceCm = 30;
-state.uvOn = true;
-state.uvIntensity = 90;
-state.target = "cathode";
-state.barrier = "glass";
-if (!state.started) {
-state.started = true;
-state.paused = false;
-}
-updateUI();
-});
-​btnPause.addEventListener("click", () => {
-if (!state.started) {
-startSimulation();
-} else {
-state.paused = !state.paused;
-updateUI();
-}
-});
-​btnSlowMo.addEventListener("click", () => {
-state.slowMo = !state.slowMo;
-updateUI();
-});
-​btnReset.addEventListener("click", () => {
-state.started = false;
-state.uvOn = true;
-state.uvIntensity = 85;
-state.target = "cathode";
-state.barrier = "none";
-state.coilKv = 21.5;
-state.distanceCm = 28;
-state.paused = true;
-state.slowMo = false;
-state.time = 0;
-state.pulsePhase = 0;
-state.pulseIndex = 0;
-state.lastPulseActive = false;
-state.waves = [];
-state.photons = [];
-state.electrons = [];
-state.spatter = [];
-updateUI();
-});
-​// Drawing Helpers
-function drawLightning(x1, y1, x2, y2, segments, jitter, color, glowColor, lineWidth, blur = 14, alpha = 1.0) {
-ctx.save();
-ctx.globalAlpha = alpha;
-ctx.strokeStyle = color;
-ctx.shadowColor = glowColor;
-ctx.shadowBlur = blur;
-ctx.lineWidth = lineWidth;
-ctx.lineCap = "round";
-ctx.lineJoin = "round";
-ctx.beginPath();
-ctx.moveTo(x1, y1);
-for (let i = 1; i < segments; i++) {
-const t = i / segments;
-const bx = x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter;
-const by = y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter;
-ctx.lineTo(bx, by);
-}
-ctx.lineTo(x2, y2);
-ctx.stroke();
-ctx.restore();
-}
-​function drawBrassSphere(x, y, r, polarity) {
-const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.15, x, y, r);
-grad.addColorStop(0, "#fef08a");
-grad.addColorStop(0.55, "#d97706");
-grad.addColorStop(1, "#78350f");
-ctx.fillStyle = grad;
-ctx.beginPath();
-ctx.arc(x, y, r, 0, Math.PI * 2);
-ctx.fill();
-ctx.strokeStyle = "#fbbf24";
-ctx.lineWidth = 1;
-ctx.stroke();
-​if (polarity) {
-ctx.fillStyle = "#fff";
-ctx.font = "bold 12px system-ui";
-ctx.textAlign = "center";
-ctx.textBaseline = "middle";
-ctx.fillText(polarity, x, y);
-}
-}
-​// Main Render Loop
-let lastTs = performance.now();
-function loop(ts) {
-const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
-lastTs = ts;
-const dt = state.paused ? 0 : rawDt * (state.slowMo ? 0.25 : 1.0);
-state.time += dt;
-​const w = canvas.getBoundingClientRect().width;
-const h = canvas.getBoundingClientRect().height;
-const phys = computePhysics();
-​// Clear Background
-ctx.fillStyle = "#070b14";
-ctx.fillRect(0, 0, w, h);
-​// Subtle Lab Grid
-ctx.strokeStyle = "rgba(30, 41, 59, 0.45)";
-ctx.lineWidth = 1;
-const step = 32;
-for (let gx = 0; gx < w; gx += step) {
-ctx.beginPath();
-ctx.moveTo(gx, 0);
-ctx.lineTo(gx, h);
-ctx.stroke();
-}
-for (let gy = 0; gy < h; gy += step) {
-ctx.beginPath();
-ctx.moveTo(0, gy);
-ctx.lineTo(w, gy);
-ctx.stroke();
-}
-​// Geometry coordinates
-const txX = Math.max(175, w * 0.23);
-const midY = h * 0.56;
-const rxOffset = ((state.distanceCm - 15) / 35) * (w * 0.26);
-const rxX = Math.min(w - 130, w * 0.62 + rxOffset);
-​// --- 1. INDUCTION COIL & BATTERY (Bottom Left) ---
-const coilX = txX - 115;
-const coilY = midY + 95;
-​// Battery
-ctx.fillStyle = "#1e293b";
-ctx.strokeStyle = "#475569";
-ctx.lineWidth = 1.5;
-ctx.fillRect(coilX - 38, coilY + 34, 76, 26);
-ctx.strokeRect(coilX - 38, coilY + 34, 76, 26);
-ctx.fillStyle = "#94a3b8";
-ctx.font = "11px system-ui";
-ctx.textAlign = "center";
-ctx.fillText("DC Battery", coilX, coilY + 51);
-​// Ruhmkorff Induction Coil Body
-const coilGrad = ctx.createLinearGradient(coilX - 46, coilY - 22, coilX + 46, coilY + 22);
-coilGrad.addColorStop(0, "#7c2d12");
-coilGrad.addColorStop(0.5, "#b45309");
-coilGrad.addColorStop(1, "#7c2d12");
-ctx.fillStyle = coilGrad;
-ctx.fillRect(coilX - 46, coilY - 20, 92, 40);
-ctx.strokeStyle = "#f59e0b";
-ctx.strokeRect(coilX - 46, coilY - 20, 92, 40);
-​// Copper winding lines
-ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
-for (let wx = coilX - 38; wx <= coilX + 38; wx += 6) {
-ctx.beginPath();
-ctx.moveTo(wx, coilY - 19);
-ctx.lineTo(wx, coilY + 19);
-ctx.stroke();
-}
-​ctx.fillStyle = "#e2e8f0";
-ctx.font = "bold 11px system-ui";
-ctx.fillText("Induction Coil", coilX, coilY - 28);
-ctx.fillStyle = "#38bdf8";
-ctx.fillText(state.coilKv.toFixed(1) + " kV", coilX, coilY + 5);
-​// High-voltage leads to Transmitter Spark Gap
-ctx.strokeStyle = "#64748b";
-ctx.lineWidth = 2;
-ctx.beginPath();
-ctx.moveTo(coilX + 46, coilY - 8);
-ctx.lineTo(txX, coilY - 8);
-ctx.lineTo(txX, midY + 18);
-ctx.moveTo(coilX - 46, coilY - 8);
-ctx.lineTo(coilX - 58, coilY - 8);
-ctx.lineTo(coilX - 58, midY - 115);
-ctx.lineTo(txX, midY - 115);
-ctx.lineTo(txX, midY - 18);
-ctx.stroke();
-​// --- 2. TRANSMITTER DIPOLE & SPARK GAP ---
-// Capacitor plates
-ctx.fillStyle = "#475569";
-ctx.strokeStyle = "#94a3b8";
-ctx.fillRect(txX - 24, midY - 105, 48, 12);
-ctx.strokeRect(txX - 24, midY - 105, 48, 12);
-ctx.fillRect(txX - 24, midY + 93, 48, 12);
-ctx.strokeRect(txX - 24, midY + 93, 48, 12);
-​// Vertical rods
-ctx.strokeStyle = "#cbd5e1";
-ctx.lineWidth = 4;
-ctx.beginPath();
-ctx.moveTo(txX, midY - 93);
-ctx.lineTo(txX, midY - 18);
-ctx.moveTo(txX, midY + 93);
-ctx.lineTo(txX, midY + 18);
-ctx.stroke();
-​drawBrassSphere(txX, midY - 18, 11, "+");
-drawBrassSphere(txX, midY + 18, 11, "-");
-​ctx.fillStyle = "#f8fafc";
-ctx.font = "bold 12px system-ui";
-ctx.textAlign = "center";
-ctx.fillText("Transmitter Spark Gap", txX, midY - 122);
-​// Transmitter Spark & EM Wave Emission
-state.pulsePhase += dt * (2.5 + state.coilKv * 0.08);
-const txSparkActive = state.started && Math.sin(state.pulsePhase * Math.PI * 2) > -0.35;
-​// Detect pulse edge to determine intermittent firing for weak dark sparks vs continuous UV-enhanced sparks
-if (txSparkActive && !state.lastPulseActive) {
-state.pulseIndex++;
-state.currentPulseFires = Math.random() < phys.sparkDutyCycle;
-}
-state.lastPulseActive = txSparkActive;
-​if (txSparkActive) {
-drawLightning(txX, midY - 8, txX, midY + 8, 6, 7, "#fef08a", "#38bdf8", 3);
-if (!state.paused && Math.random() < 0.25) {
-state.waves.push({ r: 16, alpha: 0.75 });
-}
-}
-​// Radiating Electromagnetic Wavefronts
-for (let i = state.waves.length - 1; i >= 0; i--) {
-const wave = state.waves[i];
-wave.r += dt * 195;
-wave.alpha -= dt * 0.26;
-if (wave.alpha <= 0 || wave.r > w) {
-state.waves.splice(i, 1);
-continue;
-}
-ctx.save();
-ctx.strokeStyle = rgba(56, 189, 248, ${wave.alpha * 0.55});
-ctx.lineWidth = 2;
-ctx.setLineDash([8, 6]);
-ctx.beginPath();
-ctx.arc(txX, midY, wave.r, -Math.PI * 0.42, Math.PI * 0.42);
-ctx.stroke();
-ctx.restore();
-}
-​// --- 3. RECEIVER DETECTOR LOOP (Right) ---
-const loopR = 62;
-const gapHalf = 14;
-const cathX = rxX - loopR;
-const cathY = midY - gapHalf;
-const anX = rxX - loopR;
-const anY = midY + gapHalf;
-​// Metallic detector ring with gap on left side
-ctx.save();
-ctx.strokeStyle = "#94a3b8";
-ctx.lineWidth = 5;
-const startAngle = Math.PI - 0.22;
-const endAngle = Math.PI + 0.22;
-ctx.beginPath();
-ctx.arc(rxX, midY, loopR, endAngle, startAngle + Math.PI * 2);
-ctx.stroke();
-ctx.restore();
-​// Receiver Brass Spheres: Top = Cathode (-), Bottom = Anode (+)
-drawBrassSphere(cathX, cathY, 10, "-");
-drawBrassSphere(anX, anY, 10, "+");
-​ctx.fillStyle = "#f8fafc";
-ctx.font = "bold 12px system-ui";
-ctx.textAlign = "center";
-ctx.fillText("Receiver Detector Loop", rxX + 10, midY - loopR - 18);
-​ctx.fillStyle = "#cbd5e1";
-ctx.font = "11px system-ui";
-ctx.textAlign = "right";
-ctx.fillText("Cathode (-)", cathX - 15, cathY - 4);
-ctx.fillText("Anode (+)", anX - 15, anY + 6);
-​// On-canvas Spark Intensity Badge below Receiver Loop
-const intensityPct = Math.round(phys.sparkIntensity * 100);
-ctx.save();
-ctx.font = "bold 11px system-ui";
-ctx.textAlign = "center";
-let labelText = Spark Intensity: ${intensityPct}%;
-let labelColor = "#f87171";
-if (!phys.isSparking) {
-labelText = "Spark: OFF (0%)";
-labelColor = "#f87171";
-} else if (phys.sparkIntensity < 0.45) {
-labelText = Weak / Dim Spark (${intensityPct}%);
-labelColor = "#fbbf24";
-} else {
-labelText = Strong UV Spark (${intensityPct}%);
-labelColor = "#fde047";
-}
-ctx.fillStyle = labelColor;
-ctx.fillText(labelText, rxX + 6, midY + loopR + 22);
-ctx.restore();
-​// --- 4. UV ARC LAMP (Top Center-Right) ---
-const lampX = rxX - 155;
-const lampY = 72;
-const targetX = state.target === "cathode" ? cathX : anX;
-const targetY = state.target === "cathode" ? cathY : anY;
-​// Lamp housing
-ctx.save();
-const angle = Math.atan2(targetY - lampY, targetX - lampX);
-ctx.translate(lampX, lampY);
-ctx.rotate(angle);
-ctx.fillStyle = "#1e293b";
-ctx.strokeStyle = state.uvOn ? "#c084fc" : "#475569";
-ctx.lineWidth = 2;
-ctx.fillRect(-24, -14, 48, 28);
-ctx.strokeRect(-24, -14, 48, 28);
-// Lens
-ctx.fillStyle = state.uvOn ? "#a855f7" : "#334155";
-ctx.fillRect(20, -11, 6, 22);
-ctx.restore();
-​ctx.fillStyle = state.uvOn ? "#d8b4fe" : "#94a3b8";
-ctx.font = "bold 11px system-ui";
-ctx.textAlign = "center";
-ctx.fillText("UV Arc Lamp", lampX, lampY - 22);
-​// --- 5. OPTICAL BARRIER (Between UV Lamp & Receiver Gap) ---
-const barrierX = (lampX + targetX) * 0.5;
-const barrierY = (lampY + targetY) * 0.5;
-​if (state.barrier !== "none") {
-ctx.save();
-ctx.translate(barrierX, barrierY);
-ctx.rotate(angle + Math.PI / 2);
-if (state.barrier === "glass") {
-ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
-ctx.strokeStyle = "#38bdf8";
-} else {
-ctx.fillStyle = "rgba(216, 180, 254, 0.24)";
-ctx.strokeStyle = "#e879f9";
-}
-ctx.lineWidth = 2;
-ctx.fillRect(-46, -5, 92, 10);
-ctx.strokeRect(-46, -5, 92, 10);
-ctx.restore();
-​ctx.fillStyle = state.barrier === "glass" ? "#7dd3fc" : "#f0abfc";
-ctx.font = "bold 11px system-ui";
-ctx.textAlign = "center";
-ctx.fillText(
-state.barrier === "glass" ? "Glass Barrier (Blocks UV)" : "Quartz Barrier (Passes UV)",
-barrierX,
-barrierY - 38
-);
-}
-​// --- 6. UV BEAM & PHOTONS ---
-if (state.started && state.uvOn && state.uvIntensity > 0) {
-const alpha = (state.uvIntensity / 100) * 0.24;
-ctx.save();
-const beamGrad = ctx.createLinearGradient(lampX, lampY, targetX, targetY);
-beamGrad.addColorStop(0, rgba(168, 85, 247, ${alpha * 1.45}));
-if (state.barrier === "glass") {
-beamGrad.addColorStop(0.49, rgba(168, 85, 247, ${alpha}));
-beamGrad.addColorStop(0.52, "rgba(168, 85, 247, 0.02)");
-beamGrad.addColorStop(1, "rgba(168, 85, 247, 0.01)");
-} else {
-beamGrad.addColorStop(1, rgba(168, 85, 247, ${alpha * 0.85}));
-}
-ctx.fillStyle = beamGrad;
-ctx.beginPath();
-ctx.moveTo(lampX, lampY);
-ctx.lineTo(targetX - 12, targetY - 14);
-ctx.lineTo(targetX + 12, targetY + 14);
-ctx.closePath();
-ctx.fill();
-ctx.restore();
-​// Spawn UV photons
-if (!state.paused && Math.random() < (state.uvIntensity / 100) * 0.55) {
-const spread = (Math.random() - 0.5) * 14;
-state.photons.push({
-x: lampX + Math.cos(angle) * 24,
-y: lampY + Math.sin(angle) * 24,
-tx: targetX + spread * 0.5,
-ty: targetY + spread * 0.5,
-progress: 0
-});
-}
-}
-​// Update & Draw Photons
-for (let i = state.photons.length - 1; i >= 0; i--) {
-const p = state.photons[i];
-p.progress += dt * 1.85;
-const curX = p.x + (p.tx - p.x) * p.progress;
-const curY = p.y + (p.ty - p.y) * p.progress;
-​// Absorb at glass barrier
-if (state.barrier === "glass" && p.progress >= 0.48 && Math.random() > 0.02) {
-state.photons.splice(i, 1);
-continue;
-}
-​if (p.progress >= 1) {
-state.photons.splice(i, 1);
-// Eject photoelectron on impact
-if (state.target === "cathode") {
-state.electrons.push({
-x: cathX + (Math.random() - 0.5) * 6,
-y: cathY + 6,
-vx: (Math.random() - 0.5) * 16,
-vy: 38 + Math.random() * 28,
-life: 1.0,
-escaped: true
-});
-} else {
-// Anode attracts electrons right back
-state.electrons.push({
-x: anX + (Math.random() - 0.5) * 6,
-y: anY - 6,
-vx: (Math.random() - 0.5) * 10,
-vy: -18,
-life: 0.35,
-escaped: false
-});
-}
-continue;
-}
-​// UV photon packet
-ctx.save();
-ctx.strokeStyle = "#e879f9";
-ctx.lineWidth = 2;
-ctx.beginPath();
-ctx.arc(curX, curY, 3, 0, Math.PI * 2);
-ctx.stroke();
-ctx.restore();
-}
-​// Update & Draw Photoelectrons in Receiver Gap
-for (let i = state.electrons.length - 1; i >= 0; i--) {
-const el = state.electrons[i];
-el.x += el.vx * dt;
-el.y += el.vy * dt;
-if (!el.escaped) {
-el.vy += 90 * dt; // Pulled back into positive anode
-}
-el.life -= dt * 1.5;
-if (el.life <= 0 || el.y >= anY - 4) {
-state.electrons.splice(i, 1);
-continue;
-}
-ctx.fillStyle = "#38bdf8";
-ctx.beginPath();
-ctx.arc(el.x, el.y, 2.8, 0, Math.PI * 2);
-ctx.fill();
-}
-​// --- 7. RECEIVER GAP SPARK DISCHARGE (Dramatic Intensity Scaling) ---
-const receiverFiring = phys.isSparking && txSparkActive && (phys.sparkIntensity > 0.45 || state.currentPulseFires);
-​if (receiverFiring) {
-const s = phys.sparkIntensity; // 0.12 -> 1.0
-​// 1) Multi-layered Radial Plasma Glow scaled strongly by sparkIntensity
-const glowRadius = 12 + s * 42;
-const coreAlpha = 0.22 + s * 0.72;
-const glow = ctx.createRadialGradient(cathX, midY, 1, cathX, midY, glowRadius);
-glow.addColorStop(0, rgba(255, 255, 255, ${coreAlpha}));
-glow.addColorStop(0.35, rgba(253, 224, 71, ${coreAlpha * 0.85}));
-glow.addColorStop(0.7, rgba(56, 189, 248, ${s * 0.42}));
-glow.addColorStop(1, "rgba(253, 224, 71, 0)");
-ctx.fillStyle = glow;
-ctx.beginPath();
-ctx.arc(cathX, midY, glowRadius, 0, Math.PI * 2);
-ctx.fill();
-​// 2) Outer Plasma Sheath (visible for moderate to strong UV sparks)
-if (s > 0.35) {
-drawLightning(
-cathX,
-cathY + 8,
-anX,
-anY - 8,
-7,
-5 + s * 6,
-"rgba(56, 189, 248, 0.75)",
-"#38bdf8",
-2.5 + s * 4.8,
-10 + s * 18,
-0.45 + s * 0.45
-);
-}
-​// 3) Secondary Forked Ionization Streamers (when UV strongly ionizes the gap)
-if (s > 0.55) {
-const branchCount = s > 0.82 ? 2 : 1;
-for (let b = 0; b < branchCount; b++) {
-const offsetSide = (b === 0 ? -1 : 1) * (4 + Math.random() * 5 * s);
-drawLightning(
-cathX + offsetSide * 0.4,
-cathY + 9,
-anX + offsetSide * 0.4,
-anY - 9,
-6,
-7 * s,
-"#fde047",
-"#22c55e",
-1.1 + s * 1.4,
-12,
-0.55 + s * 0.4
-);
-}
-}
-​// 4) Main Primary Discharge Channel
-// Weak spark (s ~ 0.2): thin 1.3px, dim amber-blue, slight flicker
-// Strong UV spark (s ~ 0.9+): thick 5.2px white-hot core with intense glow
-const flickerAlpha = s < 0.4 ? (0.45 + Math.random() * 0.45) : 1.0;
-const coreColor = s < 0.4 ? "#fcd34d" : "#ffffff";
-const glowColor = s < 0.4 ? "#f59e0b" : "#fde047";
-const lineWidth = 1.1 + Math.pow(s, 1.15) * 4.4;
-const shadowBlur = 4 + s * 22;
-​drawLightning(
-cathX,
-cathY + 8,
-anX,
-anY - 8,
-6,
-3.5 + s * 4.5,
-coreColor,
-glowColor,
-lineWidth,
-shadowBlur,
-flickerAlpha
-);
-​// 5) Spawn micro-spatter plasma sparks at high UV intensity
-if (!state.paused && s > 0.6 && Math.random() < s * 0.65) {
-const ang = Math.random() * Math.PI * 2;
-const spd = 25 + Math.random() * 55 * s;
-state.spatter.push({
-x: cathX + (Math.random() - 0.5) * 4,
-y: midY + (Math.random() - 0.5) * 8,
-vx: Math.cos(ang) * spd,
-vy: Math.sin(ang) * spd,
-life: 0.35 + Math.random() * 0.25
-});
-}
-}
-​// Update & Draw Micro-spatter Plasma Particles
-for (let i = state.spatter.length - 1; i >= 0; i--) {
-const sp = state.spatter[i];
-sp.x += sp.vx * dt;
-sp.y += sp.vy * dt;
-sp.life -= dt * 1.8;
-if (sp.life <= 0) {
-state.spatter.splice(i, 1);
-continue;
-}
-ctx.save();
-ctx.globalAlpha = Math.max(0, sp.life * 2);
-ctx.fillStyle = "#fef08a";
-ctx.beginPath();
-ctx.arc(sp.x, sp.y, 1.6, 0, Math.PI * 2);
-ctx.fill();
-ctx.restore();
-}
-​// Distance ruler indicator between Transmitter and Receiver
-const rulerY = h - 26;
-ctx.strokeStyle = "#475569";
-ctx.lineWidth = 1;
-ctx.beginPath();
-ctx.moveTo(txX, rulerY);
-ctx.lineTo(rxX - loopR, rulerY);
-ctx.stroke();
-ctx.fillStyle = "#94a3b8";
-ctx.font = "11px system-ui";
-ctx.textAlign = "center";
-ctx.fillText("Separation Distance: " + state.distanceCm + " cm", (txX + rxX - loopR) * 0.5, rulerY - 6);
-​requestAnimationFrame(loop);
-}
-​// Initialize UI and Start Animation Loop
-updateUI();
-requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
+  const canvas = document.getElementById("simCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // Simulation State (Starts idle until user clicks Play Simulation)
+  const state = {
+    started: false,
+    uvOn: true,
+    uvIntensity: 85,
+    target: "cathode", // 'cathode' | 'anode'
+    barrier: "none",   // 'none' | 'glass' | 'quartz'
+    coilKv: 21.5,
+    distanceCm: 28,
+    paused: true,
+    slowMo: false,
+    time: 0,
+    pulsePhase: 0,
+    waves: [],
+    photons: [],
+    electrons: [],
+    sparkSparks: []
+  };
+
+  // UI Elements
+  const btnUvToggle = document.getElementById("btnUvToggle");
+  const sliderUvIntensity = document.getElementById("sliderUvIntensity");
+  const uvIntensityVal = document.getElementById("uvIntensityVal");
+  const btnTargetCathode = document.getElementById("btnTargetCathode");
+  const btnTargetAnode = document.getElementById("btnTargetAnode");
+
+  const btnBarrierNone = document.getElementById("btnBarrierNone");
+  const btnBarrierGlass = document.getElementById("btnBarrierGlass");
+  const btnBarrierQuartz = document.getElementById("btnBarrierQuartz");
+  const barrierNote = document.getElementById("barrierNote");
+
+  const sliderCoilVolt = document.getElementById("sliderCoilVolt");
+  const coilVoltVal = document.getElementById("coilVoltVal");
+  const sliderDistance = document.getElementById("sliderDistance");
+  const distanceVal = document.getElementById("distanceVal");
+
+  const btnPresetThreshold = document.getElementById("btnPresetThreshold");
+  const btnPresetDarkBox = document.getElementById("btnPresetDarkBox");
+  const btnPlayPause = document.getElementById("btnPlayPause");
+  const btnCanvasPlay = document.getElementById("btnCanvasPlay");
+  const playOverlay = document.getElementById("playOverlay");
+  const btnSlowMo = document.getElementById("btnSlowMo");
+  const btnReset = document.getElementById("btnReset");
+
+  const sparkStatusPill = document.getElementById("sparkStatusPill");
+  const canvasStatusOverlay = document.getElementById("canvasStatusOverlay");
+  const telInduced = document.getElementById("telInduced");
+  const telThreshold = document.getElementById("telThreshold");
+  const telUvFlux = document.getElementById("telUvFlux");
+  const telSparkIntensity = document.getElementById("telSparkIntensity");
+  const sparkIntensityBarFill = document.getElementById("sparkIntensityBarFill");
+  const telRatio = document.getElementById("telRatio");
+  const voltageBarFill = document.getElementById("voltageBarFill");
+
+  // Resize Canvas cleanly with DPR support
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(600, Math.floor(rect.width * dpr));
+    canvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  // Start Simulation Helper
+  function startSimulation() {
+    state.started = true;
+    state.paused = false;
+    playOverlay.classList.add("hidden");
+    updateUI();
+  }
+
+  // Physics Model Calculation
+  function computePhysics() {
+    // Induced voltage across receiver gap (kV) decreases with distance
+    const inducedKv = (state.coilKv * 0.24) * (25 / state.distanceCm);
+
+    // Transmission factor of optical barrier
+    let transmission = 1.0;
+    if (state.barrier === "glass") transmission = 0.02;
+    else if (state.barrier === "quartz") transmission = 0.94;
+
+    // Effective UV reaching the target electrode (0 to 1)
+    const rawUv = state.uvOn ? (state.uvIntensity / 100) : 0;
+    const effectiveUv = rawUv * transmission;
+
+    // Effective photoemission boost only occurs when UV hits the negative cathode
+    const cathodeUv = state.target === "cathode" ? effectiveUv : 0;
+
+    // Base breakdown threshold of the small receiver gap in the dark (kV)
+    const baseThresholdKv = 4.45;
+
+    // Cathode illumination lowers breakdown threshold significantly; anode has negligible effect
+    const thresholdDrop = state.target === "cathode"
+      ? 1.65 * Math.pow(effectiveUv, 0.72)
+      : 0.08 * effectiveUv;
+
+    const breakdownKv = Math.max(2.55, baseThresholdKv - thresholdDrop);
+    const isSparking = inducedKv >= breakdownKv;
+
+    // Realistic Spark Intensity (0 to 1):
+    // Without UV on cathode, overvoltage alone gives a weak, thin, intermittent spark (~0.15 - 0.38).
+    // With UV on cathode, abundant photoelectrons trigger a dense Townsend avalanche,
+    // dramatically boosting spark intensity, thickness, plasma glow, and pulse continuity up to 1.0.
+    let sparkIntensity = 0;
+    let sparkContinuity = 0;
+    if (isSparking) {
+      const overvoltageFactor = Math.min(0.42, Math.max(0.08, (inducedKv - breakdownKv) / 5.5));
+      const uvAvalancheBoost = 0.68 * Math.pow(cathodeUv, 0.65);
+      sparkIntensity = Math.min(1.0, overvoltageFactor + uvAvalancheBoost);
+
+      // Without UV, spark flickers intermittently; UV makes discharge steady & reliable
+      sparkContinuity = Math.min(1.0, 0.35 + (overvoltageFactor * 0.6) + 0.65 * Math.pow(cathodeUv, 0.
