@@ -130,6 +130,13 @@
     border-color: #38bdf8;
   }
 
+  button.slomo-active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #040711;
+    border-color: #fde68a;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+  }
+
   /* Canvas Container */
   .canvas-card {
     background: #050914;
@@ -398,6 +405,7 @@
       <button id="btnPresetSaturation" class="preset-btn">Saturation Current</button>
       <button id="btnPresetStopping" class="preset-btn">Find Stopping Potential (-V<sub>0</sub>)</button>
       <button id="btnPresetThreshold" class="preset-btn">Below Threshold (&nu; &lt; &nu;<sub>0</sub>)</button>
+      <button id="btnSloMo">Slo-Mo (0.2&times;)</button>
       <button id="btnPause">Pause</button>
       <button id="btnReset">Reset</button>
     </div>
@@ -405,7 +413,7 @@
 
   <!-- Main Simulation Canvas -->
   <div class="canvas-card">
-    <div class="canvas-badge" id="canvasStatusOverlay">Apparatus: Evacuated Glass/Quartz Tube — Photocurrent Flowing</div>
+    <div class="canvas-badge" id="canvasStatusOverlay">Status: Light Source Off — Click "Light Source: OFF" to Start</div>
     <canvas id="simCanvas"></canvas>
   </div>
 
@@ -415,7 +423,7 @@
     <!-- Card 1: Incident Radiation (Frequency & Intensity) -->
     <div class="card">
       <div class="card-title">1. Incident Light Source</div>
-      <button id="btnLightToggle" class="uv-active">Light Source: ON</button>
+      <button id="btnLightToggle">Light Source: OFF</button>
       <div class="control-row">
         <div class="control-label">
           <span>Frequency (&nu;) / Wavelength</span>
@@ -448,6 +456,9 @@
     <!-- Card 3: Collector Potential (V) -->
     <div class="card">
       <div class="card-title">3. Collector Potential (V<sub>A</sub>)</div>
+      <button id="btnPolarityToggle" style="background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">
+        Commutator Polarity: +V &rightleftarrows; -V
+      </button>
       <div class="control-row">
         <div class="control-label">
           <span>Potential at Collector (A)</span>
@@ -468,7 +479,7 @@
     <!-- Card 4: Live Microammeter & Voltmeter Telemetry -->
     <div class="card">
       <div class="card-title">4. Live Circuit Readings</div>
-      <div id="flowStatusPill" class="status-pill status-flow">PHOTOCURRENT ACTIVE</div>
+      <div id="flowStatusPill" class="status-pill status-stop">LIGHT OFF — NO EMISSION</div>
       <div class="telemetry-row">
         <span>Microammeter (&mu;A):</span>
         <span class="telemetry-val" id="telCurrent" style="color: #4ade80;">0.0 &mu;A</span>
@@ -528,13 +539,14 @@
     Zn: { name: "Zinc (Zn)",   phi: 4.30, colorTop: "#bae6fd", colorBot: "#0284c7" }
   };
 
-  // Simulation State
+  // Simulation State (Starts with Light Source OFF)
   const state = {
-    lightOn: true,
+    lightOn: false,
     freq15: 1.20,
     intensity: 80,
     metalKey: "Cs",
     voltage: 2.00,
+    sloMo: false,
     paused: false,
     time: 0,
     wirePhase: 0,
@@ -554,6 +566,7 @@
   const btnMetalZn = document.getElementById("btnMetalZn");
   const metalNote = document.getElementById("metalNote");
 
+  const btnPolarityToggle = document.getElementById("btnPolarityToggle");
   const sliderVolt = document.getElementById("sliderVolt");
   const voltVal = document.getElementById("voltVal");
   const btnPolNeg = document.getElementById("btnPolNeg");
@@ -563,6 +576,7 @@
   const btnPresetSaturation = document.getElementById("btnPresetSaturation");
   const btnPresetStopping = document.getElementById("btnPresetStopping");
   const btnPresetThreshold = document.getElementById("btnPresetThreshold");
+  const btnSloMo = document.getElementById("btnSloMo");
   const btnPause = document.getElementById("btnPause");
   const btnReset = document.getElementById("btnReset");
 
@@ -636,7 +650,7 @@
   function updateUI() {
     const phys = computePhysics();
 
-    btnLightToggle.textContent = state.lightOn ? "Light Source: ON" : "Light Source: OFF";
+    btnLightToggle.textContent = state.lightOn ? "Light Source: ON" : "Light Source: OFF (Click to Start)";
     btnLightToggle.className = state.lightOn ? "uv-active" : "";
 
     freqVal.innerHTML = `${state.freq15.toFixed(2)} &times; 10<sup>15</sup> Hz (${phys.lambdaNm} nm)`;
@@ -659,6 +673,7 @@
     btnPolZero.className = Math.abs(state.voltage) <= 0.05 ? "active" : "";
     btnPolPos.className = state.voltage > 0.05 ? "active" : "";
 
+    btnSloMo.className = state.sloMo ? "slomo-active" : "";
     btnPause.textContent = state.paused ? "Resume" : "Pause";
     btnPause.className = state.paused ? "active" : "";
 
@@ -666,25 +681,27 @@
     telKmax.textContent = phys.kMax.toFixed(2) + " eV";
     telV0.textContent = phys.v0 > 0 ? "-" + phys.v0.toFixed(2) + " V" : "0.00 V";
 
+    const sloMoTag = state.sloMo ? " [SLO-MO 0.2×]" : "";
+
     if (!state.lightOn) {
       flowStatusPill.textContent = "LIGHT OFF — NO EMISSION";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = "Status: Light Source Off — Photocurrent = 0.0 μA";
+      canvasStatusOverlay.textContent = "Status: Light Source Off — Click 'Light Source: OFF' to Start" + sloMoTag;
       canvasStatusOverlay.style.color = "#94a3b8";
     } else if (!phys.canEmit) {
       flowStatusPill.textContent = "NO EMISSION (ν < ν₀)";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = `Status: hν (${phys.photonEnergy.toFixed(2)} eV) < φ₀ (${phys.metal.phi.toFixed(2)} eV) — 0.0 μA`;
+      canvasStatusOverlay.textContent = `Status: hν (${phys.photonEnergy.toFixed(2)} eV) < φ₀ (${phys.metal.phi.toFixed(2)} eV) — 0.0 μA` + sloMoTag;
       canvasStatusOverlay.style.color = "#f87171";
     } else if (phys.current <= 0.05) {
       flowStatusPill.textContent = "STOPPED AT RETARDING POTENTIAL";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = `Status: Electrons Repelled (V ≤ -V₀ = -${phys.v0.toFixed(2)} V) — 0.0 μA`;
+      canvasStatusOverlay.textContent = `Status: Electrons Repelled (V ≤ -V₀ = -${phys.v0.toFixed(2)} V) — 0.0 μA` + sloMoTag;
       canvasStatusOverlay.style.color = "#fbbf24";
     } else {
       flowStatusPill.textContent = "PHOTOCURRENT FLOWING";
       flowStatusPill.className = "status-pill status-flow";
-      canvasStatusOverlay.textContent = `Status: Photocurrent Flowing — I = ${phys.current.toFixed(1)} μA`;
+      canvasStatusOverlay.textContent = `Status: Photocurrent Flowing — I = ${phys.current.toFixed(1)} μA` + sloMoTag;
       canvasStatusOverlay.style.color = "#4ade80";
     }
   }
@@ -697,6 +714,15 @@
   btnMetalCs.addEventListener("click", () => { state.metalKey = "Cs"; updateUI(); });
   btnMetalNa.addEventListener("click", () => { state.metalKey = "Na"; updateUI(); });
   btnMetalZn.addEventListener("click", () => { state.metalKey = "Zn"; updateUI(); });
+
+  btnPolarityToggle.addEventListener("click", () => {
+    if (Math.abs(state.voltage) < 0.05) {
+      state.voltage = 1.50;
+    } else {
+      state.voltage = Number((-state.voltage).toFixed(2));
+    }
+    updateUI();
+  });
 
   sliderVolt.addEventListener("input", (e) => { state.voltage = Number(e.target.value); updateUI(); });
   btnPolNeg.addEventListener("click", () => { state.voltage = -1.50; updateUI(); });
@@ -720,10 +746,11 @@
     updateUI();
   });
 
+  btnSloMo.addEventListener("click", () => { state.sloMo = !state.sloMo; updateUI(); });
   btnPause.addEventListener("click", () => { state.paused = !state.paused; updateUI(); });
   btnReset.addEventListener("click", () => {
-    state.lightOn = true; state.freq15 = 1.20; state.intensity = 80; state.metalKey = "Cs";
-    state.voltage = 2.00; state.paused = false; state.photons = []; state.electrons = [];
+    state.lightOn = false; state.freq15 = 1.20; state.intensity = 80; state.metalKey = "Cs";
+    state.voltage = 2.00; state.sloMo = false; state.paused = false; state.photons = []; state.electrons = [];
     updateUI();
   });
 
@@ -732,7 +759,6 @@
     ctx.save();
     const r = 34;
 
-    // Outer Metallic Bezel
     const bezelGrad = ctx.createLinearGradient(mx - r, my - r, mx + r, my + r);
     bezelGrad.addColorStop(0, "#475569");
     bezelGrad.addColorStop(0.5, "#1e293b");
@@ -742,7 +768,6 @@
     ctx.arc(mx, my, r + 4, 0, Math.PI * 2);
     ctx.fill();
 
-    // Dial Background with subtle backlight glow when active
     ctx.fillStyle = "#060b16";
     ctx.strokeStyle = currentUa > 0.05 ? "#22c55e" : "#475569";
     ctx.lineWidth = 2;
@@ -751,7 +776,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Scale Arc (0 to 70 uA)
     const startAng = Math.PI * 0.8;
     const endAng = Math.PI * 2.2;
     ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
@@ -760,7 +784,6 @@
     ctx.arc(mx, my, r - 7, startAng, endAng);
     ctx.stroke();
 
-    // Active Green Scale Arc
     const frac = Math.min(1, Math.max(0, currentUa / 70));
     const needleAng = startAng + frac * (endAng - startAng);
     if (frac > 0.005) {
@@ -771,7 +794,6 @@
       ctx.stroke();
     }
 
-    // Tick Marks
     for (let t = 0; t <= 7; t++) {
       const a = startAng + (t / 7) * (endAng - startAng);
       ctx.strokeStyle = t === 0 ? "#94a3b8" : "#cbd5e1";
@@ -782,7 +804,6 @@
       ctx.stroke();
     }
 
-    // Needle with glow
     ctx.save();
     ctx.strokeStyle = "#4ade80";
     ctx.shadowColor = "rgba(74, 222, 128, 0.7)";
@@ -794,19 +815,16 @@
     ctx.stroke();
     ctx.restore();
 
-    // Pivot Cap
     ctx.fillStyle = "#f8fafc";
     ctx.beginPath();
     ctx.arc(mx, my + 2, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Unit Label inside Dial
     ctx.fillStyle = "#94a3b8";
     ctx.font = "bold 9px system-ui";
     ctx.textAlign = "center";
     ctx.fillText("μA", mx, my + 18);
 
-    // Digital LED Readout Box
     const boxW = 84;
     const boxH = 22;
     ctx.fillStyle = "#040812";
@@ -834,7 +852,6 @@
     ctx.save();
     const r = 34;
 
-    // Outer Metallic Bezel
     const bezelGrad = ctx.createLinearGradient(vx - r, vy - r, vx + r, vy + r);
     bezelGrad.addColorStop(0, "#475569");
     bezelGrad.addColorStop(0.5, "#1e293b");
@@ -853,7 +870,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Scale Arc (-4V to +4V)
     const startAng = Math.PI * 0.8;
     const endAng = Math.PI * 2.2;
     const midAng = (startAng + endAng) * 0.5;
@@ -873,7 +889,6 @@
       ctx.stroke();
     }
 
-    // Center-zero Needle
     const frac = (volts + 4) / 8;
     const needleAng = startAng + Math.min(1, Math.max(0, frac)) * (endAng - startAng);
 
@@ -1008,7 +1023,6 @@
         curvePoints.push({ x: toPxX(v), y: toPxY(c) });
       }
 
-      // Area Fill beneath Curve
       const areaGrad = ctx.createLinearGradient(0, plotY, 0, zeroY);
       areaGrad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
       areaGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
@@ -1020,7 +1034,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Glowing Curve Stroke
       ctx.save();
       ctx.strokeStyle = "#38bdf8";
       ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
@@ -1030,6 +1043,13 @@
       curvePoints.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
       ctx.stroke();
       ctx.restore();
+
+      // Saturation Current Label
+      const satY = toPxY(phys.iSat);
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "bold 9.5px system-ui";
+      ctx.textAlign = "right";
+      ctx.fillText(`I_sat = ${phys.iSat.toFixed(1)} μA`, plotX + plotW - 4, satY - 6);
 
       // Stopping Potential (-V0) Highlight Marker
       if (phys.v0 <= 4.0) {
@@ -1131,7 +1151,8 @@
   function loop(ts) {
     const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
-    const dt = state.paused ? 0 : rawDt;
+    const timeScale = state.paused ? 0 : (state.sloMo ? 0.2 : 1.0);
+    const dt = rawDt * timeScale;
     state.time += dt;
 
     const w = canvas.getBoundingClientRect().width;
@@ -1140,14 +1161,12 @@
     const beamStyle = freqToStyle(state.freq15);
     const beamColor = beamStyle.hex;
 
-    // Deep Optical Bench Background
     const bgGrad = ctx.createRadialGradient(w * 0.35, h * 0.45, 20, w * 0.45, h * 0.5, w * 0.75);
     bgGrad.addColorStop(0, "#0b1326");
     bgGrad.addColorStop(1, "#040711");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle Blueprint Grid
     ctx.strokeStyle = "rgba(51, 65, 85, 0.25)";
     ctx.lineWidth = 1;
     for (let gx = 0; gx < w; gx += 32) {
@@ -1182,7 +1201,6 @@
     const lampY = 92;
     const aimAngle = Math.atan2(tubeCenterY - lampY, emitterX - lampX);
 
-    // Lamp Support Stand
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -1195,7 +1213,6 @@
     ctx.translate(lampX, lampY);
     ctx.rotate(aimAngle);
 
-    // Metallic Lamp Housing with Cooling Fins
     const housingGrad = ctx.createLinearGradient(-24, -15, 24, 15);
     housingGrad.addColorStop(0, "#334155");
     housingGrad.addColorStop(0.5, "#1e293b");
@@ -1208,7 +1225,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Cooling fins
     ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
     ctx.lineWidth = 1.5;
     for (let fx = -14; fx <= 6; fx += 6) {
@@ -1218,7 +1234,6 @@
       ctx.stroke();
     }
 
-    // Glowing Collimator Lens
     ctx.save();
     if (state.lightOn) {
       ctx.shadowColor = beamColor;
@@ -1241,7 +1256,6 @@
     const tubeLeft = tubeCenterX - tubeW * 0.5;
     const tubeTop = tubeCenterY - tubeH * 0.5;
 
-    // Cylindrical Glass Body Gradient
     const glassGrad = ctx.createLinearGradient(0, tubeTop, 0, tubeTop + tubeH);
     glassGrad.addColorStop(0, "rgba(148, 163, 184, 0.16)");
     glassGrad.addColorStop(0.18, "rgba(30, 41, 59, 0.22)");
@@ -1256,7 +1270,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Specular Top Glass Reflection Highlight
     ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1264,7 +1277,6 @@
     ctx.lineTo(tubeLeft + tubeW - tubeH * 0.45, tubeTop + 10);
     ctx.stroke();
 
-    // Glowing Quartz Window Aperture on Top
     ctx.save();
     ctx.strokeStyle = "#d8b4fe";
     ctx.shadowColor = "rgba(192, 132, 252, 0.8)";
@@ -1337,7 +1349,7 @@
       ctx.fill();
       ctx.restore();
 
-      if (!state.paused && Math.random() < intensityFrac * 0.52) {
+      if (!state.paused && Math.random() < intensityFrac * 0.52 * (state.sloMo ? 0.25 : 1.0)) {
         const targetY = tubeCenterY + (Math.random() - 0.5) * 54;
         state.photons.push({
           x: lampX + Math.cos(aimAngle) * 24,
@@ -1373,7 +1385,6 @@
         continue;
       }
 
-      // Draw Photon Wave-Packet
       const dx = p.tx - p.x;
       const dy = p.ty - p.y;
       const len = Math.hypot(dx, dy) || 1;
@@ -1415,7 +1426,6 @@
         continue;
       }
 
-      // Electron Motion Trail
       if (el.trail.length > 1) {
         ctx.save();
         ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
@@ -1426,7 +1436,6 @@
         ctx.restore();
       }
 
-      // Glowing Electron Core
       ctx.save();
       ctx.fillStyle = "#7dd3fc";
       ctx.shadowColor = "#38bdf8";
@@ -1444,7 +1453,6 @@
     const ammeterX = tubeCenterX - 66;
     const voltmeterX = tubeCenterX + 66;
 
-    // Circuit Wiring
     ctx.strokeStyle = "#475569";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1462,7 +1470,6 @@
     ctx.lineTo(collectorX + 7, tubeCenterY);
     ctx.stroke();
 
-    // Animated Conventional Current Pulses
     if (phys.current > 0.05) {
       state.wirePhase = (state.wirePhase + dt * (1.2 + phys.current * 0.05)) % 1;
       ctx.save();
