@@ -27,78 +27,84 @@
     padding: 0;
   }
 
-  body {
+  html, body {
+    background-color: #0b1120 !important;
+    color: #f8fafc !important;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
     line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  body {
     padding: 16px;
   }
 
-  .container {
+  #hertz-sim-root {
     max-width: 1200px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 16px;
+    color: #f8fafc;
   }
 
-  /* Header Bar */
-  .header {
+  #hertz-sim-root .header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: #111827;
+    border: 1px solid #334155;
     border-radius: 12px;
     padding: 14px 18px;
   }
 
-  .title-block h1 {
+  #hertz-sim-root .title-block h1 {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #fff;
+    color: #ffffff;
     letter-spacing: -0.01em;
+    margin: 0;
   }
 
-  .title-block p {
+  #hertz-sim-root .title-block p {
     font-size: 0.85rem;
-    color: var(--muted);
+    color: #94a3b8;
+    margin: 2px 0 0 0;
   }
 
-  .header-actions {
+  #hertz-sim-root .header-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  button {
+  #hertz-sim-root button {
     font-family: inherit;
     font-size: 0.85rem;
     font-weight: 600;
     padding: 8px 13px;
     border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
     cursor: pointer;
     transition: all 0.15s ease;
   }
 
-  button:hover {
-    border-color: var(--accent);
+  #hertz-sim-root button:hover {
+    border-color: #38bdf8;
     background: #26354d;
   }
 
-  button.active {
-    background: var(--accent);
+  #hertz-sim-root button.active {
+    background: #38bdf8;
     color: #09101d;
-    border-color: var(--accent);
+    border-color: #38bdf8;
   }
 
-  button.play-primary {
+  #hertz-sim-root button.play-primary {
     background: linear-gradient(135deg, #22c55e, #16a34a);
     color: #04130a;
     border-color: #4ade80;
@@ -106,78 +112,76 @@
     font-weight: 700;
   }
 
-  button.play-primary:hover {
+  #hertz-sim-root button.play-primary:hover {
     background: linear-gradient(135deg, #4ade80, #22c55e);
     border-color: #86efac;
   }
 
-  button.uv-active {
-    background: var(--uv);
-    color: #fff;
+  #hertz-sim-root button.uv-active {
+    background: #a855f7;
+    color: #ffffff;
     border-color: #c084fc;
-    box-shadow: 0 0 14px var(--uv-glow);
+    box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
   }
 
-  button.preset-btn {
-    background: rgba(56, 189, 248, 0.12);
+  #hertz-sim-root button.preset-btn {
+    background: rgba(56, 189, 248, 0.14);
     border-color: rgba(56, 189, 248, 0.45);
     color: #7dd3fc;
   }
 
-  button.preset-btn:hover {
-    background: rgba(56, 189, 248, 0.24);
+  #hertz-sim-root button.preset-btn:hover {
+    background: rgba(56, 189, 248, 0.25);
   }
 
-  /* Canvas Container */
-  .canvas-card {
+  #hertz-sim-root .canvas-card {
     background: #070b14;
-    border: 1px solid var(--border);
+    border: 1px solid #334155;
     border-radius: 14px;
     overflow: hidden;
     position: relative;
+    min-height: 460px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   }
 
-  canvas {
+  #hertz-sim-root canvas {
     display: block;
     width: 100%;
     height: 480px;
+    background: #070b14;
   }
 
-  .canvas-badge {
+  #hertz-sim-root .canvas-badge {
     position: absolute;
     top: 12px;
     left: 14px;
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
     padding: 5px 11px;
     border-radius: 6px;
     font-size: 0.78rem;
-    color: var(--muted);
+    color: #7dd3fc;
     pointer-events: none;
     z-index: 2;
   }
 
-  /* Centered Play Overlay before Simulation Starts */
-  .play-overlay {
+  #hertz-sim-root .play-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(7, 11, 20, 0.58);
-    backdrop-filter: blur(2px);
+    background: rgba(7, 11, 20, 0.52);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 10px;
     z-index: 5;
-    transition: opacity 0.25s ease;
   }
 
-  .play-overlay.hidden {
+  #hertz-sim-root .play-overlay.hidden {
     display: none;
   }
 
-  .play-overlay-btn {
+  #hertz-sim-root .play-overlay-btn {
     padding: 14px 28px;
     font-size: 1.05rem;
     border-radius: 12px;
@@ -187,40 +191,42 @@
     letter-spacing: 0.02em;
   }
 
-  .play-overlay-sub {
+  #hertz-sim-root .play-overlay-sub {
     font-size: 0.82rem;
-    color: #cbd5e1;
-    background: rgba(15, 23, 42, 0.85);
-    padding: 4px 12px;
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 5px 14px;
     border-radius: 99px;
-    border: 1px solid rgba(51, 65, 85, 0.8);
+    border: 1px solid rgba(51, 65, 85, 0.9);
   }
 
-  /* Controls & Telemetry Deck Directly Below Canvas */
-  .controls-grid {
+  #hertz-sim-root .controls-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
   }
 
   @media (max-width: 1024px) {
-    .controls-grid {
+    #hertz-sim-root .controls-grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 600px) {
-    .controls-grid {
+    #hertz-sim-root .controls-grid {
       grid-template-columns: 1fr;
     }
-    canvas {
+    #hertz-sim-root canvas {
       height: 380px;
+    }
+    #hertz-sim-root .canvas-card {
+      min-height: 380px;
     }
   }
 
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
+  #hertz-sim-root .card {
+    background: #111827;
+    border: 1px solid #334155;
     border-radius: 12px;
     padding: 15px;
     display: flex;
@@ -228,74 +234,74 @@
     gap: 11px;
   }
 
-  .card-title {
+  #hertz-sim-root .card-title {
     font-size: 0.82rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--accent);
+    color: #38bdf8;
     font-weight: 700;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #334155;
     padding-bottom: 7px;
   }
 
-  .btn-group {
+  #hertz-sim-root .btn-group {
     display: flex;
     gap: 6px;
   }
 
-  .btn-group button {
+  #hertz-sim-root .btn-group button {
     flex: 1;
     padding: 7px 8px;
     font-size: 0.8rem;
   }
 
-  .control-row {
+  #hertz-sim-root .control-row {
     display: flex;
     flex-direction: column;
     gap: 5px;
   }
 
-  .control-label {
+  #hertz-sim-root .control-label {
     display: flex;
     justify-content: space-between;
     font-size: 0.82rem;
     color: #cbd5e1;
   }
 
-  .control-label span.val {
+  #hertz-sim-root .control-label span.val {
     font-weight: 700;
-    color: #fff;
+    color: #ffffff;
     font-variant-numeric: tabular-nums;
   }
 
-  input[type="range"] {
+  #hertz-sim-root input[type="range"] {
     width: 100%;
-    accent-color: var(--accent);
+    accent-color: #38bdf8;
     cursor: pointer;
   }
 
-  input[type="range"].uv-slider {
-    accent-color: var(--uv);
+  #hertz-sim-root input[type="range"].uv-slider {
+    accent-color: #a855f7;
   }
 
-  /* Telemetry Readouts */
-  .telemetry-row {
+  #hertz-sim-root .telemetry-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: 0.83rem;
     padding: 5px 8px;
-    background: rgba(15, 23, 42, 0.75);
+    background: rgba(15, 23, 42, 0.85);
     border-radius: 6px;
-    border: 1px solid rgba(51, 65, 85, 0.6);
+    border: 1px solid rgba(51, 65, 85, 0.7);
+    color: #e2e8f0;
   }
 
-  .telemetry-val {
+  #hertz-sim-root .telemetry-val {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
-  .status-pill {
+  #hertz-sim-root .status-pill {
     text-align: center;
     font-weight: 800;
     font-size: 0.82rem;
@@ -305,31 +311,31 @@
     text-transform: uppercase;
   }
 
-  .status-ready {
-    background: rgba(56, 189, 248, 0.16);
+  #hertz-sim-root .status-ready {
+    background: rgba(56, 189, 248, 0.18);
     color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    border: 1px solid rgba(56, 189, 248, 0.5);
   }
 
-  .status-spark {
+  #hertz-sim-root .status-spark {
     background: rgba(34, 197, 94, 0.18);
     color: #4ade80;
     border: 1px solid rgba(34, 197, 94, 0.5);
   }
 
-  .status-weak {
+  #hertz-sim-root .status-weak {
     background: rgba(245, 158, 11, 0.18);
     color: #fbbf24;
     border: 1px solid rgba(245, 158, 11, 0.5);
   }
 
-  .status-nospark {
-    background: rgba(239, 68, 68, 0.15);
+  #hertz-sim-root .status-nospark {
+    background: rgba(239, 68, 68, 0.18);
     color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.45);
+    border: 1px solid rgba(239, 68, 68, 0.5);
   }
 
-  .bar-track {
+  #hertz-sim-root .bar-track {
     width: 100%;
     height: 8px;
     background: #1e293b;
@@ -338,67 +344,67 @@
     position: relative;
   }
 
-  .bar-fill {
+  #hertz-sim-root .bar-fill {
     height: 100%;
     transition: width 0.15s ease, background-color 0.15s ease;
   }
 
-  /* Theory Notes at Lowest Point */
-  .theory-section {
+  #hertz-sim-root .theory-section {
     margin-top: 8px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: #111827;
+    border: 1px solid #334155;
     border-radius: 12px;
     padding: 18px;
   }
 
-  .theory-header {
+  #hertz-sim-root .theory-header {
     font-size: 1rem;
     font-weight: 700;
-    color: #fff;
+    color: #ffffff;
     margin-bottom: 12px;
   }
 
-  .theory-grid {
+  #hertz-sim-root .theory-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
   }
 
   @media (max-width: 768px) {
-    .theory-grid {
+    #hertz-sim-root .theory-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  .theory-box {
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid rgba(51, 65, 85, 0.7);
+  #hertz-sim-root .theory-box {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(51, 65, 85, 0.75);
     border-radius: 9px;
     padding: 13px;
   }
 
-  .theory-box h3 {
+  #hertz-sim-root .theory-box h3 {
     font-size: 0.9rem;
-    color: var(--accent);
-    margin-bottom: 5px;
+    color: #38bdf8;
+    margin: 0 0 5px 0;
   }
 
-  .theory-box p {
+  #hertz-sim-root .theory-box p {
     font-size: 0.83rem;
     color: #cbd5e1;
+    margin: 0;
   }
 
-  .footer-credit {
+  #hertz-sim-root .footer-credit {
     text-align: center;
     font-size: 0.78rem;
-    color: var(--muted);
+    color: #94a3b8;
     padding: 6px 0 12px;
   }
 </style>
 </head>
-<body>
-<div class="container">
+<body style="background:#0b1120;color:#f8fafc;margin:0;padding:16px;">
+<div id="hertz-sim-root" class="container">
 
   <!-- Top Header -->
   <header class="header">
@@ -407,11 +413,11 @@
       <p>Interactive Spark-Gap &amp; Ultraviolet Photoemission Experiment</p>
     </div>
     <div class="header-actions">
-      <button id="btnPresetThreshold" class="preset-btn" title="Set induced voltage just below air breakdown so UV triggers the spark">Threshold Demo</button>
-      <button id="btnPresetDarkBox" class="preset-btn" title="Simulate Hertz placing a dark box / glass shield between sparks">Dark Box / Glass Test</button>
-      <button id="btnPlayPause" class="play-primary">&#9654; Play Simulation</button>
-      <button id="btnSlowMo">Slow-Mo: OFF</button>
-      <button id="btnReset">Reset</button>
+      <button type="button" id="btnPresetThreshold" class="preset-btn" title="Set induced voltage just below air breakdown so UV triggers the spark">Threshold Demo</button>
+      <button type="button" id="btnPresetDarkBox" class="preset-btn" title="Simulate Hertz placing a dark box / glass shield between sparks">Dark Box / Glass Test</button>
+      <button type="button" id="btnPlayPause" class="play-primary">&#9654; Play Simulation</button>
+      <button type="button" id="btnSlowMo">Slow-Mo: OFF</button>
+      <button type="button" id="btnReset">Reset</button>
     </div>
   </header>
 
@@ -419,10 +425,10 @@
   <div class="canvas-card">
     <div class="canvas-badge" id="canvasStatusOverlay">Ready — Click Play Simulation to Start</div>
     <div class="play-overlay" id="playOverlay">
-      <button id="btnCanvasPlay" class="play-primary play-overlay-btn">&#9654; Play Simulation</button>
+      <button type="button" id="btnCanvasPlay" class="play-primary play-overlay-btn">&#9654; Play Simulation</button>
       <span class="play-overlay-sub">Click Play to energize the induction coil &amp; UV source</span>
     </div>
-    <canvas id="simCanvas"></canvas>
+    <canvas id="simCanvas" width="1100" height="480"></canvas>
   </div>
 
   <!-- Interactive Controls & Telemetry Directly Below Canvas -->
@@ -431,7 +437,7 @@
     <!-- Card 1: UV Arc Lamp -->
     <div class="card">
       <div class="card-title">1. Ultraviolet (UV) Source</div>
-      <button id="btnUvToggle" class="uv-active">UV Lamp: ON</button>
+      <button type="button" id="btnUvToggle" class="uv-active">UV Lamp: ON</button>
       <div class="control-row">
         <div class="control-label">
           <span>UV Intensity</span>
@@ -442,8 +448,8 @@
       <div class="control-row">
         <span class="control-label"><span>Target Electrode</span></span>
         <div class="btn-group">
-          <button id="btnTargetCathode" class="active">Cathode (-)</button>
-          <button id="btnTargetAnode">Anode (+)</button>
+          <button type="button" id="btnTargetCathode" class="active">Cathode (-)</button>
+          <button type="button" id="btnTargetAnode">Anode (+)</button>
         </div>
       </div>
     </div>
@@ -452,9 +458,9 @@
     <div class="card">
       <div class="card-title">2. Optical Barrier Filter</div>
       <div class="btn-group" style="flex-direction: column;">
-        <button id="btnBarrierNone" class="active">None (Open Air — UV Passes)</button>
-        <button id="btnBarrierGlass">Ordinary Glass Plate (Blocks UV)</button>
-        <button id="btnBarrierQuartz">Quartz Plate (Transmits UV)</button>
+        <button type="button" id="btnBarrierNone" class="active">None (Open Air — UV Passes)</button>
+        <button type="button" id="btnBarrierGlass">Ordinary Glass Plate (Blocks UV)</button>
+        <button type="button" id="btnBarrierQuartz">Quartz Plate (Transmits UV)</button>
       </div>
       <p id="barrierNote" style="font-size: 0.78rem; color: #94a3b8;">
         Open air allows high-energy UV photons (&lambda; &lt; 280 nm) to reach the receiver electrode.
@@ -483,7 +489,7 @@
     <!-- Card 4: Live Telemetry -->
     <div class="card">
       <div class="card-title">4. Live Detector Telemetry</div>
-      <div id="sparkStatusPill" class="status-pill status-ready">READY TO START</div>
+      <div id="sparkStatusPill" class="status-pill status-ready">READY — CLICK PLAY TO START</div>
       <div class="telemetry-row">
         <span>Induced Gap Voltage:</span>
         <span class="telemetry-val" id="telInduced" style="color: #38bdf8;">0.00 kV</span>
@@ -549,120 +555,822 @@
 
 <script>
 (function () {
-  const canvas = document.getElementById("simCanvas");
-  const ctx = canvas.getContext("2d");
+  function initHertzSimulation() {
+    const canvas = document.getElementById("simCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
 
-  // Simulation State (Starts idle until user clicks Play Simulation)
-  const state = {
-    started: false,
-    uvOn: true,
-    uvIntensity: 85,
-    target: "cathode", // 'cathode' | 'anode'
-    barrier: "none",   // 'none' | 'glass' | 'quartz'
-    coilKv: 21.5,
-    distanceCm: 28,
-    paused: true,
-    slowMo: false,
-    time: 0,
-    pulsePhase: 0,
-    waves: [],
-    photons: [],
-    electrons: [],
-    sparkSparks: []
-  };
+    const state = {
+      started: false,
+      uvOn: true,
+      uvIntensity: 85,
+      target: "cathode",
+      barrier: "none",
+      coilKv: 21.5,
+      distanceCm: 28,
+      paused: true,
+      slowMo: false,
+      time: 0,
+      pulsePhase: 0,
+      waves: [],
+      photons: [],
+      electrons: [],
+      sparkSparks: []
+    };
 
-  // UI Elements
-  const btnUvToggle = document.getElementById("btnUvToggle");
-  const sliderUvIntensity = document.getElementById("sliderUvIntensity");
-  const uvIntensityVal = document.getElementById("uvIntensityVal");
-  const btnTargetCathode = document.getElementById("btnTargetCathode");
-  const btnTargetAnode = document.getElementById("btnTargetAnode");
+    const btnUvToggle = document.getElementById("btnUvToggle");
+    const sliderUvIntensity = document.getElementById("sliderUvIntensity");
+    const uvIntensityVal = document.getElementById("uvIntensityVal");
+    const btnTargetCathode = document.getElementById("btnTargetCathode");
+    const btnTargetAnode = document.getElementById("btnTargetAnode");
 
-  const btnBarrierNone = document.getElementById("btnBarrierNone");
-  const btnBarrierGlass = document.getElementById("btnBarrierGlass");
-  const btnBarrierQuartz = document.getElementById("btnBarrierQuartz");
-  const barrierNote = document.getElementById("barrierNote");
+    const btnBarrierNone = document.getElementById("btnBarrierNone");
+    const btnBarrierGlass = document.getElementById("btnBarrierGlass");
+    const btnBarrierQuartz = document.getElementById("btnBarrierQuartz");
+    const barrierNote = document.getElementById("barrierNote");
 
-  const sliderCoilVolt = document.getElementById("sliderCoilVolt");
-  const coilVoltVal = document.getElementById("coilVoltVal");
-  const sliderDistance = document.getElementById("sliderDistance");
-  const distanceVal = document.getElementById("distanceVal");
+    const sliderCoilVolt = document.getElementById("sliderCoilVolt");
+    const coilVoltVal = document.getElementById("coilVoltVal");
+    const sliderDistance = document.getElementById("sliderDistance");
+    const distanceVal = document.getElementById("distanceVal");
 
-  const btnPresetThreshold = document.getElementById("btnPresetThreshold");
-  const btnPresetDarkBox = document.getElementById("btnPresetDarkBox");
-  const btnPlayPause = document.getElementById("btnPlayPause");
-  const btnCanvasPlay = document.getElementById("btnCanvasPlay");
-  const playOverlay = document.getElementById("playOverlay");
-  const btnSlowMo = document.getElementById("btnSlowMo");
-  const btnReset = document.getElementById("btnReset");
+    const btnPresetThreshold = document.getElementById("btnPresetThreshold");
+    const btnPresetDarkBox = document.getElementById("btnPresetDarkBox");
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const btnCanvasPlay = document.getElementById("btnCanvasPlay");
+    const playOverlay = document.getElementById("playOverlay");
+    const btnSlowMo = document.getElementById("btnSlowMo");
+    const btnReset = document.getElementById("btnReset");
 
-  const sparkStatusPill = document.getElementById("sparkStatusPill");
-  const canvasStatusOverlay = document.getElementById("canvasStatusOverlay");
-  const telInduced = document.getElementById("telInduced");
-  const telThreshold = document.getElementById("telThreshold");
-  const telUvFlux = document.getElementById("telUvFlux");
-  const telSparkIntensity = document.getElementById("telSparkIntensity");
-  const sparkIntensityBarFill = document.getElementById("sparkIntensityBarFill");
-  const telRatio = document.getElementById("telRatio");
-  const voltageBarFill = document.getElementById("voltageBarFill");
+    const sparkStatusPill = document.getElementById("sparkStatusPill");
+    const canvasStatusOverlay = document.getElementById("canvasStatusOverlay");
+    const telInduced = document.getElementById("telInduced");
+    const telThreshold = document.getElementById("telThreshold");
+    const telUvFlux = document.getElementById("telUvFlux");
+    const telSparkIntensity = document.getElementById("telSparkIntensity");
+    const sparkIntensityBarFill = document.getElementById("sparkIntensityBarFill");
+    const telRatio = document.getElementById("telRatio");
+    const voltageBarFill = document.getElementById("voltageBarFill");
 
-  // Resize Canvas cleanly with DPR support
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(600, Math.floor(rect.width * dpr));
-    canvas.height = Math.floor(rect.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
+    function getCanvasLogicalSize() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width > 50 ? rect.width : (canvas.parentElement ? canvas.parentElement.clientWidth : 900) || 900;
+      const h = rect.height > 50 ? rect.height : 480;
+      return { w, h };
+    }
 
-  // Start Simulation Helper
-  function startSimulation() {
-    state.started = true;
-    state.paused = false;
-    playOverlay.classList.add("hidden");
+    function resizeCanvas() {
+      const { w, h } = getCanvasLogicalSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.floor(w * dpr));
+      const targetH = Math.max(260, Math.floor(h * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => resizeCanvas());
+      ro.observe(canvas);
+    }
+    resizeCanvas();
+
+    function startSimulation() {
+      state.started = true;
+      state.paused = false;
+      if (playOverlay) playOverlay.classList.add("hidden");
+      resizeCanvas();
+      updateUI();
+    }
+
+    function computePhysics() {
+      const inducedKv = (state.coilKv * 0.24) * (25 / state.distanceCm);
+
+      let transmission = 1.0;
+      if (state.barrier === "glass") transmission = 0.02;
+      else if (state.barrier === "quartz") transmission = 0.94;
+
+      const rawUv = state.uvOn ? (state.uvIntensity / 100) : 0;
+      const effectiveUv = rawUv * transmission;
+      const cathodeUv = state.target === "cathode" ? effectiveUv : 0;
+
+      const baseThresholdKv = 4.45;
+      const thresholdDrop = state.target === "cathode"
+        ? 1.65 * Math.pow(effectiveUv, 0.72)
+        : 0.08 * effectiveUv;
+
+      const breakdownKv = Math.max(2.55, baseThresholdKv - thresholdDrop);
+      const isSparking = inducedKv >= breakdownKv;
+
+      let sparkIntensity = 0;
+      let sparkContinuity = 0;
+      if (isSparking) {
+        const overvoltageFactor = Math.min(0.42, Math.max(0.08, (inducedKv - breakdownKv) / 5.5));
+        const uvAvalancheBoost = 0.68 * Math.pow(cathodeUv, 0.65);
+        sparkIntensity = Math.min(1.0, overvoltageFactor + uvAvalancheBoost);
+        sparkContinuity = Math.min(1.0, 0.35 + (overvoltageFactor * 0.6) + 0.65 * Math.pow(cathodeUv, 0.5));
+      }
+
+      return {
+        inducedKv,
+        breakdownKv,
+        effectiveUv,
+        cathodeUv,
+        transmission,
+        isSparking,
+        sparkIntensity,
+        sparkContinuity
+      };
+    }
+
+    function updateUI() {
+      btnUvToggle.textContent = state.uvOn ? "UV Lamp: ON" : "UV Lamp: OFF";
+      btnUvToggle.className = state.uvOn ? "uv-active" : "";
+
+      uvIntensityVal.textContent = state.uvIntensity + "%";
+      sliderUvIntensity.value = state.uvIntensity;
+
+      btnTargetCathode.className = state.target === "cathode" ? "active" : "";
+      btnTargetAnode.className = state.target === "anode" ? "active" : "";
+
+      btnBarrierNone.className = state.barrier === "none" ? "active" : "";
+      btnBarrierGlass.className = state.barrier === "glass" ? "active" : "";
+      btnBarrierQuartz.className = state.barrier === "quartz" ? "active" : "";
+
+      if (state.barrier === "none") {
+        barrierNote.textContent = "Open air allows high-energy UV photons (λ < 280 nm) to reach the receiver electrode.";
+      } else if (state.barrier === "glass") {
+        barrierNote.textContent = "Ordinary soda-lime glass absorbs UV radiation, halting photoemission and weakening or quenching the spark.";
+      } else {
+        barrierNote.textContent = "Crystalline quartz transmits UV radiation (~94%), preserving photoelectron emission and strong spark discharge.";
+      }
+
+      coilVoltVal.textContent = state.coilKv.toFixed(1) + " kV";
+      sliderCoilVolt.value = state.coilKv;
+
+      distanceVal.textContent = state.distanceCm + " cm";
+      sliderDistance.value = state.distanceCm;
+
+      if (!state.started) {
+        btnPlayPause.innerHTML = "&#9654; Play Simulation";
+        btnPlayPause.className = "play-primary";
+        playOverlay.classList.remove("hidden");
+      } else if (state.paused) {
+        btnPlayPause.innerHTML = "&#9654; Resume";
+        btnPlayPause.className = "play-primary";
+        playOverlay.classList.add("hidden");
+      } else {
+        btnPlayPause.innerHTML = "&#10074;&#10074; Pause";
+        btnPlayPause.className = "active";
+        playOverlay.classList.add("hidden");
+      }
+
+      btnSlowMo.textContent = state.slowMo ? "Slow-Mo: ON" : "Slow-Mo: OFF";
+      btnSlowMo.className = state.slowMo ? "active" : "";
+
+      const phys = computePhysics();
+      telInduced.textContent = phys.inducedKv.toFixed(2) + " kV";
+      telThreshold.textContent = phys.breakdownKv.toFixed(2) + " kV";
+      telUvFlux.textContent = Math.round(phys.cathodeUv * 100) + "%";
+
+      const intensityPct = state.started ? Math.round(phys.sparkIntensity * 100) : 0;
+      telSparkIntensity.textContent = intensityPct + "%";
+      sparkIntensityBarFill.style.width = intensityPct + "%";
+
+      if (intensityPct >= 65) {
+        telSparkIntensity.style.color = "#fde047";
+        sparkIntensityBarFill.style.background = "linear-gradient(90deg, #f59e0b, #fef08a)";
+      } else if (intensityPct > 0) {
+        telSparkIntensity.style.color = "#fb923c";
+        sparkIntensityBarFill.style.background = "#f97316";
+      } else {
+        telSparkIntensity.style.color = "#94a3b8";
+        sparkIntensityBarFill.style.background = "#475569";
+      }
+
+      const ratioPct = Math.min(130, Math.round((phys.inducedKv / phys.breakdownKv) * 100));
+      telRatio.textContent = ratioPct + "%";
+      voltageBarFill.style.width = Math.min(100, ratioPct) + "%";
+      voltageBarFill.style.background = phys.isSparking ? "#22c55e" : "#f59e0b";
+
+      if (!state.started) {
+        sparkStatusPill.textContent = "READY — CLICK PLAY TO START";
+        sparkStatusPill.className = "status-pill status-ready";
+        canvasStatusOverlay.textContent = "Ready — Click Play Simulation to Start";
+        canvasStatusOverlay.style.color = "#7dd3fc";
+      } else if (state.paused) {
+        sparkStatusPill.textContent = "SIMULATION PAUSED";
+        sparkStatusPill.className = "status-pill status-ready";
+        canvasStatusOverlay.textContent = "Simulation Paused — Click Resume to Continue";
+        canvasStatusOverlay.style.color = "#7dd3fc";
+      } else if (phys.isSparking) {
+        if (phys.sparkIntensity >= 0.65) {
+          sparkStatusPill.textContent = "STRONG UV-ENHANCED SPARK";
+          sparkStatusPill.className = "status-pill status-spark";
+          canvasStatusOverlay.textContent = `Receiver Detector: STRONG SPARK (${intensityPct}% Intensity — UV Photoemission Boost)`;
+          canvasStatusOverlay.style.color = "#4ade80";
+        } else {
+          sparkStatusPill.textContent = "WEAK / FAINT SPARK (LOW UV)";
+          sparkStatusPill.className = "status-pill status-weak";
+          canvasStatusOverlay.textContent = `Receiver Detector: WEAK SPARK (${intensityPct}% Intensity — Turn ON UV on Cathode to Boost)`;
+          canvasStatusOverlay.style.color = "#fbbf24";
+        }
+      } else {
+        sparkStatusPill.textContent = "NO SPARK (BELOW THRESHOLD)";
+        sparkStatusPill.className = "status-pill status-nospark";
+        canvasStatusOverlay.textContent = "Receiver Detector: NO SPARK (Voltage Below Breakdown)";
+        canvasStatusOverlay.style.color = "#f87171";
+      }
+    }
+
+    btnUvToggle.addEventListener("click", () => {
+      state.uvOn = !state.uvOn;
+      updateUI();
+    });
+
+    sliderUvIntensity.addEventListener("input", (e) => {
+      state.uvIntensity = Number(e.target.value);
+      if (state.uvIntensity > 0 && !state.uvOn) state.uvOn = true;
+      updateUI();
+    });
+
+    btnTargetCathode.addEventListener("click", () => {
+      state.target = "cathode";
+      updateUI();
+    });
+
+    btnTargetAnode.addEventListener("click", () => {
+      state.target = "anode";
+      updateUI();
+    });
+
+    btnBarrierNone.addEventListener("click", () => {
+      state.barrier = "none";
+      updateUI();
+    });
+
+    btnBarrierGlass.addEventListener("click", () => {
+      state.barrier = "glass";
+      updateUI();
+    });
+
+    btnBarrierQuartz.addEventListener("click", () => {
+      state.barrier = "quartz";
+      updateUI();
+    });
+
+    sliderCoilVolt.addEventListener("input", (e) => {
+      state.coilKv = Number(e.target.value);
+      updateUI();
+    });
+
+    sliderDistance.addEventListener("input", (e) => {
+      state.distanceCm = Number(e.target.value);
+      updateUI();
+    });
+
+    btnPresetThreshold.addEventListener("click", () => {
+      state.coilKv = 19.5;
+      state.distanceCm = 30;
+      state.uvOn = true;
+      state.uvIntensity = 90;
+      state.target = "cathode";
+      state.barrier = "none";
+      updateUI();
+    });
+
+    btnPresetDarkBox.addEventListener("click", () => {
+      state.coilKv = 19.5;
+      state.distanceCm = 30;
+      state.uvOn = true;
+      state.uvIntensity = 90;
+      state.target = "cathode";
+      state.barrier = "glass";
+      updateUI();
+    });
+
+    btnPlayPause.addEventListener("click", () => {
+      if (!state.started) {
+        startSimulation();
+      } else {
+        state.paused = !state.paused;
+        updateUI();
+      }
+    });
+
+    btnCanvasPlay.addEventListener("click", () => {
+      startSimulation();
+    });
+
+    btnSlowMo.addEventListener("click", () => {
+      state.slowMo = !state.slowMo;
+      updateUI();
+    });
+
+    btnReset.addEventListener("click", () => {
+      state.started = false;
+      state.uvOn = true;
+      state.uvIntensity = 85;
+      state.target = "cathode";
+      state.barrier = "none";
+      state.coilKv = 21.5;
+      state.distanceCm = 28;
+      state.paused = true;
+      state.slowMo = false;
+      state.time = 0;
+      state.pulsePhase = 0;
+      state.waves = [];
+      state.photons = [];
+      state.electrons = [];
+      state.sparkSparks = [];
+      updateUI();
+    });
+
+    function drawLightning(x1, y1, x2, y2, segments, jitter, color, glowColor, lineWidth, blur = 14) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = blur;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      for (let i = 1; i < segments; i++) {
+        const t = i / segments;
+        const bx = x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter;
+        const by = y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter;
+        ctx.lineTo(bx, by);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBrassSphere(x, y, r, polarity) {
+      const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.15, x, y, r);
+      grad.addColorStop(0, "#fef08a");
+      grad.addColorStop(0.55, "#d97706");
+      grad.addColorStop(1, "#78350f");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      if (polarity) {
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(polarity, x, y);
+      }
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      const isRunning = state.started && !state.paused;
+      const dt = isRunning ? rawDt * (state.slowMo ? 0.25 : 1.0) : 0;
+      state.time += dt;
+
+      resizeCanvas();
+      const { w, h } = getCanvasLogicalSize();
+      const phys = computePhysics();
+
+      ctx.fillStyle = "#070b14";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.45)";
+      ctx.lineWidth = 1;
+      const step = 32;
+      for (let gx = 0; gx < w; gx += step) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      const txX = Math.max(150, w * 0.23);
+      const midY = h * 0.56;
+      const rxOffset = ((state.distanceCm - 15) / 35) * (w * 0.25);
+      const rxX = Math.min(w - 110, w * 0.62 + rxOffset);
+
+      const coilX = txX - 105;
+      const coilY = midY + 95;
+
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(coilX - 36, coilY + 34, 72, 26);
+      ctx.strokeRect(coilX - 36, coilY + 34, 72, 26);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("DC Battery", coilX, coilY + 51);
+
+      const coilGrad = ctx.createLinearGradient(coilX - 44, coilY - 22, coilX + 44, coilY + 22);
+      coilGrad.addColorStop(0, "#7c2d12");
+      coilGrad.addColorStop(0.5, "#b45309");
+      coilGrad.addColorStop(1, "#7c2d12");
+      ctx.fillStyle = coilGrad;
+      ctx.fillRect(coilX - 44, coilY - 20, 88, 40);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.strokeRect(coilX - 44, coilY - 20, 88, 40);
+
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
+      for (let wx = coilX - 36; wx <= coilX + 36; wx += 6) {
+        ctx.beginPath();
+        ctx.moveTo(wx, coilY - 19);
+        ctx.lineTo(wx, coilY + 19);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 11px system-ui";
+      ctx.fillText("Induction Coil", coilX, coilY - 28);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText(state.coilKv.toFixed(1) + " kV", coilX, coilY + 5);
+
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(coilX + 44, coilY - 8);
+      ctx.lineTo(txX, coilY - 8);
+      ctx.lineTo(txX, midY + 18);
+      ctx.moveTo(coilX - 44, coilY - 8);
+      ctx.lineTo(coilX - 54, coilY - 8);
+      ctx.lineTo(coilX - 54, midY - 115);
+      ctx.lineTo(txX, midY - 115);
+      ctx.lineTo(txX, midY - 18);
+      ctx.stroke();
+
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.fillRect(txX - 24, midY - 105, 48, 12);
+      ctx.strokeRect(txX - 24, midY - 105, 48, 12);
+      ctx.fillRect(txX - 24, midY + 93, 48, 12);
+      ctx.strokeRect(txX - 24, midY + 93, 48, 12);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(txX, midY - 93);
+      ctx.lineTo(txX, midY - 18);
+      ctx.moveTo(txX, midY + 93);
+      ctx.lineTo(txX, midY + 18);
+      ctx.stroke();
+
+      drawBrassSphere(txX, midY - 18, 11, "+");
+      drawBrassSphere(txX, midY + 18, 11, "-");
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 12px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Transmitter Spark Gap", txX, midY - 122);
+
+      state.pulsePhase += dt * (2.5 + state.coilKv * 0.08);
+      const txSparkActive = state.started && Math.sin(state.pulsePhase * Math.PI * 2) > -0.35;
+
+      if (txSparkActive) {
+        drawLightning(txX, midY - 8, txX, midY + 8, 6, 7, "#fef08a", "#38bdf8", 3, 14);
+        if (isRunning && Math.random() < 0.25) {
+          state.waves.push({ r: 16, alpha: 0.75 });
+        }
+      }
+
+      for (let i = state.waves.length - 1; i >= 0; i--) {
+        const wave = state.waves[i];
+        wave.r += dt * 195;
+        wave.alpha -= dt * 0.26;
+        if (wave.alpha <= 0 || wave.r > w) {
+          state.waves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${wave.alpha * 0.55})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(txX, midY, wave.r, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const loopR = 62;
+      const gapHalf = 14;
+      const cathX = rxX - loopR;
+      const cathY = midY - gapHalf;
+      const anX = rxX - loopR;
+      const anY = midY + gapHalf;
+
+      ctx.save();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 5;
+      const startAngle = Math.PI - 0.22;
+      const endAngle = Math.PI + 0.22;
+      ctx.beginPath();
+      ctx.arc(rxX, midY, loopR, endAngle, startAngle + Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      drawBrassSphere(cathX, cathY, 10, "-");
+      drawBrassSphere(anX, anY, 10, "+");
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 12px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Receiver Detector Loop", rxX + 10, midY - loopR - 18);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "11px system-ui";
+      ctx.textAlign = "right";
+      ctx.fillText("Cathode (-)", cathX - 15, cathY - 4);
+      ctx.fillText("Anode (+)", anX - 15, anY + 6);
+
+      ctx.fillStyle = !state.started
+        ? "#94a3b8"
+        : !phys.isSparking
+          ? "#64748b"
+          : phys.sparkIntensity >= 0.65
+            ? "#fde047"
+            : "#fb923c";
+      ctx.font = "bold 11px system-ui";
+      ctx.textAlign = "center";
+      const loopLabel = !state.started
+        ? "Spark: Standby"
+        : !phys.isSparking
+          ? "Spark: 0% (Off)"
+          : `Spark Intensity: ${Math.round(phys.sparkIntensity * 100)}%`;
+      ctx.fillText(loopLabel, rxX + 10, midY + loopR + 22);
+
+      const lampX = rxX - 150;
+      const lampY = 72;
+      const targetX = state.target === "cathode" ? cathX : anX;
+      const targetY = state.target === "cathode" ? cathY : anY;
+      const lampActiveVisual = state.started && state.uvOn;
+
+      ctx.save();
+      const angle = Math.atan2(targetY - lampY, targetX - lampX);
+      ctx.translate(lampX, lampY);
+      ctx.rotate(angle);
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = lampActiveVisual ? "#c084fc" : "#475569";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-24, -14, 48, 28);
+      ctx.strokeRect(-24, -14, 48, 28);
+      ctx.fillStyle = lampActiveVisual ? "#a855f7" : "#334155";
+      ctx.fillRect(20, -11, 6, 22);
+      ctx.restore();
+
+      ctx.fillStyle = lampActiveVisual ? "#d8b4fe" : "#94a3b8";
+      ctx.font = "bold 11px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("UV Arc Lamp", lampX, lampY - 22);
+
+      const barrierX = (lampX + targetX) * 0.5;
+      const barrierY = (lampY + targetY) * 0.5;
+
+      if (state.barrier !== "none") {
+        ctx.save();
+        ctx.translate(barrierX, barrierY);
+        ctx.rotate(angle + Math.PI / 2);
+        if (state.barrier === "glass") {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+          ctx.strokeStyle = "#38bdf8";
+        } else {
+          ctx.fillStyle = "rgba(216, 180, 254, 0.24)";
+          ctx.strokeStyle = "#e879f9";
+        }
+        ctx.lineWidth = 2;
+        ctx.fillRect(-46, -5, 92, 10);
+        ctx.strokeRect(-46, -5, 92, 10);
+        ctx.restore();
+
+        ctx.fillStyle = state.barrier === "glass" ? "#7dd3fc" : "#f0abfc";
+        ctx.font = "bold 11px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          state.barrier === "glass" ? "Glass Barrier (Blocks UV)" : "Quartz Barrier (Passes UV)",
+          barrierX,
+          barrierY - 38
+        );
+      }
+
+      if (state.started && state.uvOn && state.uvIntensity > 0) {
+        const alpha = (state.uvIntensity / 100) * 0.24;
+        ctx.save();
+        const beamGrad = ctx.createLinearGradient(lampX, lampY, targetX, targetY);
+        beamGrad.addColorStop(0, `rgba(168, 85, 247, ${alpha * 1.4})`);
+        if (state.barrier === "glass") {
+          beamGrad.addColorStop(0.49, `rgba(168, 85, 247, ${alpha})`);
+          beamGrad.addColorStop(0.52, "rgba(168, 85, 247, 0.02)");
+          beamGrad.addColorStop(1, "rgba(168, 85, 247, 0.01)");
+        } else {
+          beamGrad.addColorStop(1, `rgba(168, 85, 247, ${alpha * 0.85})`);
+        }
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(lampX, lampY);
+        ctx.lineTo(targetX - 12, targetY - 14);
+        ctx.lineTo(targetX + 12, targetY + 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        if (isRunning && Math.random() < (state.uvIntensity / 100) * 0.55) {
+          const spread = (Math.random() - 0.5) * 14;
+          state.photons.push({
+            x: lampX + Math.cos(angle) * 24,
+            y: lampY + Math.sin(angle) * 24,
+            tx: targetX + spread * 0.5,
+            ty: targetY + spread * 0.5,
+            progress: 0
+          });
+        }
+      }
+
+      for (let i = state.photons.length - 1; i >= 0; i--) {
+        const p = state.photons[i];
+        p.progress += dt * 1.85;
+        const curX = p.x + (p.tx - p.x) * p.progress;
+        const curY = p.y + (p.ty - p.y) * p.progress;
+
+        if (state.barrier === "glass" && p.progress >= 0.48 && Math.random() > 0.03) {
+          state.photons.splice(i, 1);
+          continue;
+        }
+
+        if (p.progress >= 1) {
+          state.photons.splice(i, 1);
+          if (state.target === "cathode") {
+            const burstCount = 1 + (Math.random() < (state.uvIntensity / 100) ? 1 : 0);
+            for (let b = 0; b < burstCount; b++) {
+              state.electrons.push({
+                x: cathX + (Math.random() - 0.5) * 6,
+                y: cathY + 6,
+                vx: (Math.random() - 0.5) * 16,
+                vy: 38 + Math.random() * 28,
+                life: 1.0,
+                escaped: true
+              });
+            }
+          } else {
+            state.electrons.push({
+              x: anX,
+              y: anY - 6,
+              vx: (Math.random() - 0.5) * 10,
+              vy: -18,
+              life: 0.35,
+              escaped: false
+            });
+          }
+          continue;
+        }
+
+        ctx.save();
+        ctx.strokeStyle = "#e879f9";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = state.electrons.length - 1; i >= 0; i--) {
+        const el = state.electrons[i];
+        el.x += el.vx * dt;
+        el.y += el.vy * dt;
+        if (!el.escaped) {
+          el.vy += 90 * dt;
+        }
+        el.life -= dt * 1.5;
+        if (el.life <= 0 || el.y >= anY - 4) {
+          state.electrons.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(el.x, el.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const pulseFlicker = isRunning ? (Math.random() < phys.sparkContinuity) : true;
+      if (phys.isSparking && txSparkActive && pulseFlicker) {
+        const intensity = phys.sparkIntensity;
+
+        const haloRadius = 10 + intensity * 34;
+        const haloAlpha = 0.14 + intensity * 0.62;
+        const glow = ctx.createRadialGradient(cathX, midY, 1, cathX, midY, haloRadius);
+        glow.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, haloAlpha + 0.25)})`);
+        glow.addColorStop(0.35, `rgba(253, 224, 71, ${haloAlpha})`);
+        glow.addColorStop(0.7, `rgba(56, 189, 248, ${haloAlpha * 0.45})`);
+        glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cathX, midY, haloRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (intensity > 0.48) {
+          drawLightning(
+            cathX - 2,
+            cathY + 8,
+            anX + 2,
+            anY - 8,
+            6,
+            7 + intensity * 5,
+            `rgba(125, 211, 252, ${0.35 + intensity * 0.55})`,
+            "#38bdf8",
+            1.2 + intensity * 1.6,
+            10 + intensity * 12
+          );
+        }
+
+        const coreThickness = 1.1 + intensity * 4.2;
+        const coreColor = intensity > 0.6
+          ? "#ffffff"
+          : intensity > 0.35
+            ? "#fef08a"
+            : "rgba(253, 186, 116, 0.78)";
+        const coreGlow = intensity > 0.55 ? "#fde047" : "#f97316";
+        drawLightning(
+          cathX,
+          cathY + 8,
+          anX,
+          anY - 8,
+          6,
+          4 + intensity * 4,
+          coreColor,
+          coreGlow,
+          coreThickness,
+          6 + intensity * 20
+        );
+
+        if (isRunning && intensity > 0.55 && Math.random() < intensity * 0.65) {
+          const ang = (Math.random() - 0.5) * Math.PI * 1.4 + Math.PI;
+          const spd = 28 + Math.random() * 55 * intensity;
+          state.sparkSparks.push({
+            x: cathX + (Math.random() - 0.5) * 4,
+            y: midY + (Math.random() - 0.5) * 8,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.35 + Math.random() * 0.25
+          });
+        }
+      }
+
+      for (let i = state.sparkSparks.length - 1; i >= 0; i--) {
+        const sp = state.sparkSparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt * 1.8;
+        if (sp.life <= 0) {
+          state.sparkSparks.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(1, sp.life * 2)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const rulerY = h - 26;
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(txX, rulerY);
+      ctx.lineTo(rxX - loopR, rulerY);
+      ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Separation Distance: " + state.distanceCm + " cm", (txX + rxX - loopR) * 0.5, rulerY - 6);
+
+      requestAnimationFrame(loop);
+    }
+
     updateUI();
+    requestAnimationFrame(loop);
   }
 
-  // Physics Model Calculation
-  function computePhysics() {
-    // Induced voltage across receiver gap (kV) decreases with distance
-    const inducedKv = (state.coilKv * 0.24) * (25 / state.distanceCm);
-
-    // Transmission factor of optical barrier
-    let transmission = 1.0;
-    if (state.barrier === "glass") transmission = 0.02;
-    else if (state.barrier === "quartz") transmission = 0.94;
-
-    // Effective UV reaching the target electrode (0 to 1)
-    const rawUv = state.uvOn ? (state.uvIntensity / 100) : 0;
-    const effectiveUv = rawUv * transmission;
-
-    // Effective photoemission boost only occurs when UV hits the negative cathode
-    const cathodeUv = state.target === "cathode" ? effectiveUv : 0;
-
-    // Base breakdown threshold of the small receiver gap in the dark (kV)
-    const baseThresholdKv = 4.45;
-
-    // Cathode illumination lowers breakdown threshold significantly; anode has negligible effect
-    const thresholdDrop = state.target === "cathode"
-      ? 1.65 * Math.pow(effectiveUv, 0.72)
-      : 0.08 * effectiveUv;
-
-    const breakdownKv = Math.max(2.55, baseThresholdKv - thresholdDrop);
-    const isSparking = inducedKv >= breakdownKv;
-
-    // Realistic Spark Intensity (0 to 1):
-    // Without UV on cathode, overvoltage alone gives a weak, thin, intermittent spark (~0.15 - 0.38).
-    // With UV on cathode, abundant photoelectrons trigger a dense Townsend avalanche,
-    // dramatically boosting spark intensity, thickness, plasma glow, and pulse continuity up to 1.0.
-    let sparkIntensity = 0;
-    let sparkContinuity = 0;
-    if (isSparking) {
-      const overvoltageFactor = Math.min(0.42, Math.max(0.08, (inducedKv - breakdownKv) / 5.5));
-      const uvAvalancheBoost = 0.68 * Math.pow(cathodeUv, 0.65);
-      sparkIntensity = Math.min(1.0, overvoltageFactor + uvAvalancheBoost);
-
-      // Without UV, spark flickers intermittently; UV makes discharge steady & reliable
-      sparkContinuity = Math.min(1.0, 0.35 + (overvoltageFactor * 0.6) + 0.65 * Math.pow(cathodeUv, 0.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initHertzSimulation);
+  } else {
+    initHertzSimulation();
+  }
+})();
+</script>
+</body>
+</html>
