@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Philipp Lenard's Photoelectric Effect Experiment (1902) — Interactive Simulation</title>
+<style>
+  :root {
+    --bg-deep: #040711;
+    --bg-radial: #0c1428;
+    --glass: rgba(15, 23, 42, 0.72);
+    --glass-card: rgba(17, 25, 45, 0.84);
+    --border: rgba(148, 163, 184, 0.16);
+    --border-bright: rgba(56, 189, 248, 0.45);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --uv: #a855f7;
+    --uv-glow: rgba(168, 85, 247, 0.4);
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, var(--bg-radial) 0%, var(--bg-deep) 75%);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 18px;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Glassmorphic Header Bar */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .title-block h1 {
+    font-size: 1.24rem;
+    font-weight: 750;
+    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.015em;
+  }
+
+  .title-block p {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    background: rgba(51, 65, 85, 0.95);
+    transform: translateY(-1px);
+  }
+
+  button:active {
+    transform: translateY(0);
+  }
+
+  button.active {
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #040914;
+    border-color: #7dd3fc;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+  }
+
+  button.uv-active {
+    background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+    color: #fff;
+    border-color: #d8b4fe;
+    box-shadow: 0 0 18px var(--uv-glow);
+  }
+
+  button.preset-btn {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+
+  button.preset-btn:hover {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+  }
+
+  /* Canvas Container */
+  .canvas-card {
+    background: #050914;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 515px;
+  }
+
+  .canvas-badge {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    background: rgba(11, 17, 32, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Controls & Telemetry Deck Directly Below Canvas */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 1024px) {
+    .controls-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 859px) {
+    canvas {
+      height: 670px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+    canvas {
+      height: 690px;
+    }
+  }
+
+  .card {
+    background: var(--glass-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: rgba(148, 163, 184, 0.32);
+  }
+
+  .card-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    padding-bottom: 8px;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-group button {
+    flex: 1;
+    padding: 7px 6px;
+    font-size: 0.78rem;
+  }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  .control-label span.val {
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Custom Styled Range Sliders */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(51, 65, 85, 0.75);
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #38bdf8;
+    border: 2px solid #f8fafc;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  input[type="range"].uv-slider::-webkit-slider-thumb {
+    background: #c084fc;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.75);
+  }
+
+  /* Telemetry Readouts */
+  .telemetry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    padding: 7px 10px;
+    background: rgba(9, 14, 28, 0.78);
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .telemetry-val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-pill {
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 8px;
+    border-radius: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .status-flow {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.15);
+  }
+
+  .status-stop {
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+
+  /* Theory Notes at Lowest Point */
+  .theory-section {
+    margin-top: 6px;
+    background: var(--glass-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .theory-header {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theory-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 768px) {
+    .theory-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .theory-box {
+    background: rgba(9, 14, 28, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    padding: 14px;
+    transition: border-color 0.2s ease;
+  }
+
+  .theory-box:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
+  .theory-box h3 {
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .theory-box p {
+    font-size: 0.83rem;
+    color: #cbd5e1;
+  }
+
+  .footer-credit {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding: 6px 0 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="title-block">
+      <h1>Philipp Lenard's Observation (1902) — Photoelectric Current &amp; Stopping Potential</h1>
+      <p>Evacuated Quartz Tube Apparatus with Analog/Digital Microammeter &amp; Live I–V Curve</p>
+    </div>
+    <div class="header-actions">
+      <button id="btnPresetSaturation" class="preset-btn">Saturation Current</button>
+      <button id="btnPresetStopping" class="preset-btn">Find Stopping Potential (-V<sub>0</sub>)</button>
+      <button id="btnPresetThreshold" class="preset-btn">Below Threshold (&nu; &lt; &nu;<sub>0</sub>)</button>
+      <button id="btnPause">Pause</button>
+      <button id="btnReset">Reset</button>
+    </div>
+  </header>
+
+  <!-- Main Simulation Canvas -->
+  <div class="canvas-card">
+    <div class="canvas-badge" id="canvasStatusOverlay">Apparatus: Evacuated Glass/Quartz Tube — Photocurrent Flowing</div>
+    <canvas id="simCanvas"></canvas>
+  </div>
+
+  <!-- Interactive Controls & Telemetry Directly Below Canvas -->
+  <section class="controls-grid">
+
+    <!-- Card 1: Incident Radiation (Frequency & Intensity) -->
+    <div class="card">
+      <div class="card-title">1. Incident Light Source</div>
+      <button id="btnLightToggle" class="uv-active">Light Source: ON</button>
+      <div class="control-row">
+        <div class="control-label">
+          <span>Frequency (&nu;) / Wavelength</span>
+          <span class="val" id="freqVal">1.20 &times; 10<sup>15</sup> Hz</span>
+        </div>
+        <input type="range" id="sliderFreq" class="uv-slider" min="0.45" max="1.60" step="0.05" value="1.20" />
+      </div>
+      <div class="control-row">
+        <div class="control-label">
+          <span>Light Intensity (I)</span>
+          <span class="val" id="intensityVal">80%</span>
+        </div>
+        <input type="range" id="sliderIntensity" min="10" max="100" step="5" value="80" />
+      </div>
+    </div>
+
+    <!-- Card 2: Emitter Metal Plate (Work Function) -->
+    <div class="card">
+      <div class="card-title">2. Emitter Plate (C) Material</div>
+      <div class="btn-group" style="flex-direction: column;">
+        <button id="btnMetalCs" class="active">Cesium (Cs) — &phi;<sub>0</sub> = 2.14 eV</button>
+        <button id="btnMetalNa">Sodium (Na) — &phi;<sub>0</sub> = 2.75 eV</button>
+        <button id="btnMetalZn">Zinc (Zn) — &phi;<sub>0</sub> = 4.30 eV</button>
+      </div>
+      <p id="metalNote" style="font-size: 0.77rem; color: #94a3b8;">
+        Threshold frequency &nu;<sub>0</sub> = 0.52 &times; 10<sup>15</sup> Hz (&lambda;<sub>0</sub> = 579 nm).
+      </p>
+    </div>
+
+    <!-- Card 3: Collector Potential (V) -->
+    <div class="card">
+      <div class="card-title">3. Collector Potential (V<sub>A</sub>)</div>
+      <div class="control-row">
+        <div class="control-label">
+          <span>Potential at Collector (A)</span>
+          <span class="val" id="voltVal">+2.00 V</span>
+        </div>
+        <input type="range" id="sliderVolt" min="-4.0" max="4.0" step="0.05" value="2.0" />
+      </div>
+      <div class="btn-group">
+        <button id="btnPolNeg">Retarding (-V)</button>
+        <button id="btnPolZero">0 V</button>
+        <button id="btnPolPos" class="active">Accelerating (+V)</button>
+      </div>
+      <p style="font-size: 0.76rem; color: #94a3b8;">
+        Negative potential repels photoelectrons; at <strong>V = -V<sub>0</sub></strong>, even the fastest electrons stop.
+      </p>
+    </div>
+
+    <!-- Card 4: Live Microammeter & Voltmeter Telemetry -->
+    <div class="card">
+      <div class="card-title">4. Live Circuit Readings</div>
+      <div id="flowStatusPill" class="status-pill status-flow">PHOTOCURRENT ACTIVE</div>
+      <div class="telemetry-row">
+        <span>Microammeter (&mu;A):</span>
+        <span class="telemetry-val" id="telCurrent" style="color: #4ade80;">0.0 &mu;A</span>
+      </div>
+      <div class="telemetry-row">
+        <span>Max Kinetic Energy (K<sub>max</sub>):</span>
+        <span class="telemetry-val" id="telKmax" style="color: #38bdf8;">0.00 eV</span>
+      </div>
+      <div class="telemetry-row">
+        <span>Stopping Potential (V<sub>0</sub>):</span>
+        <span class="telemetry-val" id="telV0" style="color: #fbbf24;">0.00 V</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Explanatory Physics Notes at the Lowest Point -->
+  <section class="theory-section">
+    <div class="theory-header">Lenard's Experimental Observations (Class 12 Physics)</div>
+    <div class="theory-grid">
+      <div class="theory-box">
+        <h3>1. Experimental Setup (Evacuated Quartz Tube)</h3>
+        <p>Lenard enclosed a photosensitive emitter plate (<strong>C</strong>) and a collector plate (<strong>A</strong>) inside an evacuated glass tube with a quartz window. A commutator and rheostat allowed him to vary the potential <strong>V</strong> of collector A from positive (accelerating) to negative (retarding) while measuring current on a microammeter (&mu;A).</p>
+      </div>
+      <div class="theory-box">
+        <h3>2. Effect of Light Intensity on Photocurrent</h3>
+        <p>Keeping frequency (&nu; &gt; &nu;<sub>0</sub>) and accelerating potential fixed, increasing light intensity increases the number of photoelectrons emitted per second—so the <strong>saturation current increases proportionally</strong>, while the stopping potential (<strong>-V<sub>0</sub></strong>) stays completely unchanged.</p>
+      </div>
+      <div class="theory-box">
+        <h3>3. Stopping Potential (V<sub>0</sub>) &amp; Frequency (&nu;)</h3>
+        <p>When collector A is made negative, slower electrons are repelled back to emitter C. At a critical retarding potential <strong>V = -V<sub>0</sub></strong>, even the fastest electrons fail to reach A and photocurrent drops to zero (<strong>K<sub>max</sub> = eV<sub>0</sub></strong>). Higher light frequency (&nu;) increases V<sub>0</sub> linearly.</p>
+      </div>
+      <div class="theory-box">
+        <h3>4. Threshold Frequency (&nu;<sub>0</sub>)</h3>
+        <p>Below a minimum cut-off frequency <strong>&nu;<sub>0</sub></strong> (characteristic of each metal's work function &phi;<sub>0</sub> = h&nu;<sub>0</sub>), <strong>no photoelectrons are emitted at all</strong>—regardless of how high the light intensity is or how long the metal is illuminated.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-credit">
+    Interactive Physics Simulation &bull; Philipp Lenard's Photoelectric Effect Experiment (1902)
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById("simCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // Physical Constants (in eV and 10^15 Hz)
+  const h_eVs = 4.135667696;
+
+  const metals = {
+    Cs: { name: "Cesium (Cs)", phi: 2.14, colorTop: "#fef08a", colorBot: "#ca8a04" },
+    Na: { name: "Sodium (Na)", phi: 2.75, colorTop: "#e2e8f0", colorBot: "#64748b" },
+    Zn: { name: "Zinc (Zn)",   phi: 4.30, colorTop: "#bae6fd", colorBot: "#0284c7" }
+  };
+
+  // Simulation State
+  const state = {
+    lightOn: true,
+    freq15: 1.20,
+    intensity: 80,
+    metalKey: "Cs",
+    voltage: 2.00,
+    paused: false,
+    time: 0,
+    wirePhase: 0,
+    photons: [],
+    electrons: []
+  };
+
+  // UI References
+  const btnLightToggle = document.getElementById("btnLightToggle");
+  const sliderFreq = document.getElementById("sliderFreq");
+  const freqVal = document.getElementById("freqVal");
+  const sliderIntensity = document.getElementById("sliderIntensity");
+  const intensityVal = document.getElementById("intensityVal");
+
+  const btnMetalCs = document.getElementById("btnMetalCs");
+  const btnMetalNa = document.getElementById("btnMetalNa");
+  const btnMetalZn = document.getElementById("btnMetalZn");
+  const metalNote = document.getElementById("metalNote");
+
+  const sliderVolt = document.getElementById("sliderVolt");
+  const voltVal = document.getElementById("voltVal");
+  const btnPolNeg = document.getElementById("btnPolNeg");
+  const btnPolZero = document.getElementById("btnPolZero");
+  const btnPolPos = document.getElementById("btnPolPos");
+
+  const btnPresetSaturation = document.getElementById("btnPresetSaturation");
+  const btnPresetStopping = document.getElementById("btnPresetStopping");
+  const btnPresetThreshold = document.getElementById("btnPresetThreshold");
+  const btnPause = document.getElementById("btnPause");
+  const btnReset = document.getElementById("btnReset");
+
+  const flowStatusPill = document.getElementById("flowStatusPill");
+  const canvasStatusOverlay = document.getElementById("canvasStatusOverlay");
+  const telCurrent = document.getElementById("telCurrent");
+  const telKmax = document.getElementById("telKmax");
+  const telV0 = document.getElementById("telV0");
+
+  // Resize Canvas cleanly with DPR
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+    canvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  // Convert frequency (10^15 Hz) to visual wavelength color + RGB components
+  function freqToStyle(f15) {
+    if (f15 < 0.52) return { hex: "#ef4444", rgb: "239, 68, 68" };     // Red
+    if (f15 < 0.60) return { hex: "#eab308", rgb: "234, 179, 8" };      // Yellow/Green
+    if (f15 < 0.72) return { hex: "#38bdf8", rgb: "56, 189, 248" };     // Blue
+    if (f15 < 0.85) return { hex: "#818cf8", rgb: "129, 140, 248" };    // Violet
+    return { hex: "#c084fc", rgb: "192, 132, 252" };                    // Ultraviolet
+  }
+
+  // Exact Photoelectric Calculation
+  function computePhysics() {
+    const metal = metals[state.metalKey];
+    const nu0 = metal.phi / h_eVs;
+    const lambda0Nm = Math.round(1240 / metal.phi);
+    const photonEnergy = h_eVs * state.freq15;
+    const lambdaNm = Math.round(300 / state.freq15);
+
+    const canEmit = state.lightOn && (photonEnergy > metal.phi);
+    const kMax = canEmit ? Math.max(0, photonEnergy - metal.phi) : 0;
+    const v0 = kMax;
+
+    const iSat = canEmit ? (state.intensity * 0.65) : 0;
+
+    let current = 0;
+    if (canEmit) {
+      if (state.voltage <= -v0) {
+        current = 0;
+      } else if (state.voltage >= 1.2) {
+        current = iSat;
+      } else {
+        const span = 1.2 + v0;
+        const frac = (state.voltage + v0) / span;
+        current = iSat * Math.pow(frac, 0.72);
+      }
+    }
+
+    return {
+      metal,
+      nu0,
+      lambda0Nm,
+      photonEnergy,
+      lambdaNm,
+      canEmit,
+      kMax,
+      v0,
+      iSat,
+      current
+    };
+  }
+
+  function updateUI() {
+    const phys = computePhysics();
+
+    btnLightToggle.textContent = state.lightOn ? "Light Source: ON" : "Light Source: OFF";
+    btnLightToggle.className = state.lightOn ? "uv-active" : "";
+
+    freqVal.innerHTML = `${state.freq15.toFixed(2)} &times; 10<sup>15</sup> Hz (${phys.lambdaNm} nm)`;
+    sliderFreq.value = state.freq15;
+
+    intensityVal.textContent = `${state.intensity}%`;
+    sliderIntensity.value = state.intensity;
+
+    btnMetalCs.className = state.metalKey === "Cs" ? "active" : "";
+    btnMetalNa.className = state.metalKey === "Na" ? "active" : "";
+    btnMetalZn.className = state.metalKey === "Zn" ? "active" : "";
+
+    metalNote.innerHTML = `Threshold &nu;<sub>0</sub> = ${phys.nu0.toFixed(2)} &times; 10<sup>15</sup> Hz (&lambda;<sub>0</sub> = ${phys.lambda0Nm} nm).`;
+
+    const sign = state.voltage > 0 ? "+" : "";
+    voltVal.textContent = `${sign}${state.voltage.toFixed(2)} V`;
+    sliderVolt.value = state.voltage;
+
+    btnPolNeg.className = state.voltage < -0.05 ? "active" : "";
+    btnPolZero.className = Math.abs(state.voltage) <= 0.05 ? "active" : "";
+    btnPolPos.className = state.voltage > 0.05 ? "active" : "";
+
+    btnPause.textContent = state.paused ? "Resume" : "Pause";
+    btnPause.className = state.paused ? "active" : "";
+
+    telCurrent.textContent = phys.current.toFixed(1) + " μA";
+    telKmax.textContent = phys.kMax.toFixed(2) + " eV";
+    telV0.textContent = phys.v0 > 0 ? "-" + phys.v0.toFixed(2) + " V" : "0.00 V";
+
+    if (!state.lightOn) {
+      flowStatusPill.textContent = "LIGHT OFF — NO EMISSION";
+      flowStatusPill.className = "status-pill status-stop";
+      canvasStatusOverlay.textContent = "Status: Light Source Off — Photocurrent = 0.0 μA";
+      canvasStatusOverlay.style.color = "#94a3b8";
+    } else if (!phys.canEmit) {
+      flowStatusPill.textContent = "NO EMISSION (ν < ν₀)";
+      flowStatusPill.className = "status-pill status-stop";
+      canvasStatusOverlay.textContent = `Status: hν (${phys.photonEnergy.toFixed(2)} eV) < φ₀ (${phys.metal.phi.toFixed(2)} eV) — 0.0 μA`;
+      canvasStatusOverlay.style.color = "#f87171";
+    } else if (phys.current <= 0.05) {
+      flowStatusPill.textContent = "STOPPED AT RETARDING POTENTIAL";
+      flowStatusPill.className = "status-pill status-stop";
+      canvasStatusOverlay.textContent = `Status: Electrons Repelled (V ≤ -V₀ = -${phys.v0.toFixed(2)} V) — 0.0 μA`;
+      canvasStatusOverlay.style.color = "#fbbf24";
+    } else {
+      flowStatusPill.textContent = "PHOTOCURRENT FLOWING";
+      flowStatusPill.className = "status-pill status-flow";
+      canvasStatusOverlay.textContent = `Status: Photocurrent Flowing — I = ${phys.current.toFixed(1)} μA`;
+      canvasStatusOverlay.style.color = "#4ade80";
+    }
+  }
+
+  // Event Listeners
+  btnLightToggle.addEventListener("click", () => { state.lightOn = !state.lightOn; updateUI(); });
+  sliderFreq.addEventListener("input", (e) => { state.freq15 = Number(e.target.value); updateUI(); });
+  sliderIntensity.addEventListener("input", (e) => { state.intensity = Number(e.target.value); updateUI(); });
+
+  btnMetalCs.addEventListener("click", () => { state.metalKey = "Cs"; updateUI(); });
+  btnMetalNa.addEventListener("click", () => { state.metalKey = "Na"; updateUI(); });
+  btnMetalZn.addEventListener("click", () => { state.metalKey = "Zn"; updateUI(); });
+
+  sliderVolt.addEventListener("input", (e) => { state.voltage = Number(e.target.value); updateUI(); });
+  btnPolNeg.addEventListener("click", () => { state.voltage = -1.50; updateUI(); });
+  btnPolZero.addEventListener("click", () => { state.voltage = 0.00; updateUI(); });
+  btnPolPos.addEventListener("click", () => { state.voltage = 2.00; updateUI(); });
+
+  btnPresetSaturation.addEventListener("click", () => {
+    state.lightOn = true; state.metalKey = "Cs"; state.freq15 = 1.15; state.intensity = 90; state.voltage = 2.50;
+    updateUI();
+  });
+
+  btnPresetStopping.addEventListener("click", () => {
+    state.lightOn = true; state.metalKey = "Na"; state.freq15 = 1.15; state.intensity = 85;
+    const phys = computePhysics();
+    state.voltage = -Number(phys.v0.toFixed(2));
+    updateUI();
+  });
+
+  btnPresetThreshold.addEventListener("click", () => {
+    state.lightOn = true; state.metalKey = "Zn"; state.freq15 = 0.85; state.intensity = 100; state.voltage = 3.00;
+    updateUI();
+  });
+
+  btnPause.addEventListener("click", () => { state.paused = !state.paused; updateUI(); });
+  btnReset.addEventListener("click", () => {
+    state.lightOn = true; state.freq15 = 1.20; state.intensity = 80; state.metalKey = "Cs";
+    state.voltage = 2.00; state.paused = false; state.photons = []; state.electrons = [];
+    updateUI();
+  });
+
+  // --- POLISHED ANALOG + DIGITAL MICROAMMETER GAUGE ---
+  function drawMicroammeter(mx, my, currentUa) {
+    ctx.save();
+    const r = 34;
+
+    // Outer Metallic Bezel
+    const bezelGrad = ctx.createLinearGradient(mx - r, my - r, mx + r, my + r);
+    bezelGrad.addColorStop(0, "#475569");
+    bezelGrad.addColorStop(0.5, "#1e293b");
+    bezelGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = bezelGrad;
+    ctx.beginPath();
+    ctx.arc(mx, my, r + 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dial Background with subtle backlight glow when active
+    ctx.fillStyle = "#060b16";
+    ctx.strokeStyle = currentUa > 0.05 ? "#22c55e" : "#475569";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mx, my, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Scale Arc (0 to 70 uA)
+    const startAng = Math.PI * 0.8;
+    const endAng = Math.PI * 2.2;
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mx, my, r - 7, startAng, endAng);
+    ctx.stroke();
+
+    // Active Green Scale Arc
+    const frac = Math.min(1, Math.max(0, currentUa / 70));
+    const needleAng = startAng + frac * (endAng - startAng);
+    if (frac > 0.005) {
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(mx, my, r - 7, startAng, needleAng);
+      ctx.stroke();
+    }
+
+    // Tick Marks
+    for (let t = 0; t <= 7; t++) {
+      const a = startAng + (t / 7) * (endAng - startAng);
+      ctx.strokeStyle = t === 0 ? "#94a3b8" : "#cbd5e1";
+      ctx.lineWidth = t % 2 === 0 ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(mx + Math.cos(a) * (r - 11), my + Math.sin(a) * (r - 11));
+      ctx.lineTo(mx + Math.cos(a) * (r - 5), my + Math.sin(a) * (r - 5));
+      ctx.stroke();
+    }
+
+    // Needle with glow
+    ctx.save();
+    ctx.strokeStyle = "#4ade80";
+    ctx.shadowColor = "rgba(74, 222, 128, 0.7)";
+    ctx.shadowBlur = 6;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(mx, my + 2);
+    ctx.lineTo(mx + Math.cos(needleAng) * (r - 9), my + 2 + Math.sin(needleAng) * (r - 9));
+    ctx.stroke();
+    ctx.restore();
+
+    // Pivot Cap
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(mx, my + 2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Unit Label inside Dial
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 9px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText("μA", mx, my + 18);
+
+    // Digital LED Readout Box
+    const boxW = 84;
+    const boxH = 22;
+    ctx.fillStyle = "#040812";
+    ctx.strokeStyle = currentUa > 0.05 ? "#22c55e" : "#334155";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(mx - boxW / 2, my + r + 8, boxW, boxH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = currentUa > 0.05 ? "#4ade80" : "#94a3b8";
+    ctx.font = "bold 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(currentUa.toFixed(1) + " μA", mx, my + r + 19);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "bold 10px system-ui";
+    ctx.fillText("Microammeter", mx, my + r + 39);
+    ctx.restore();
+  }
+
+  // --- POLISHED VOLTMETER GAUGE ---
+  function drawVoltmeter(vx, vy, volts) {
+    ctx.save();
+    const r = 34;
+
+    // Outer Metallic Bezel
+    const bezelGrad = ctx.createLinearGradient(vx - r, vy - r, vx + r, vy + r);
+    bezelGrad.addColorStop(0, "#475569");
+    bezelGrad.addColorStop(0.5, "#1e293b");
+    bezelGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = bezelGrad;
+    ctx.beginPath();
+    ctx.arc(vx, vy, r + 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    const accentCol = volts > 0.05 ? "#38bdf8" : (volts < -0.05 ? "#f87171" : "#64748b");
+    ctx.fillStyle = "#060b16";
+    ctx.strokeStyle = accentCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(vx, vy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Scale Arc (-4V to +4V)
+    const startAng = Math.PI * 0.8;
+    const endAng = Math.PI * 2.2;
+    const midAng = (startAng + endAng) * 0.5;
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(vx, vy, r - 7, startAng, endAng);
+    ctx.stroke();
+
+    for (let t = 0; t <= 8; t++) {
+      const a = startAng + (t / 8) * (endAng - startAng);
+      ctx.strokeStyle = t === 4 ? "#fbbf24" : "#94a3b8";
+      ctx.lineWidth = t === 4 ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(vx + Math.cos(a) * (r - 11), vy + Math.sin(a) * (r - 11));
+      ctx.lineTo(vx + Math.cos(a) * (r - 5), vy + Math.sin(a) * (r - 5));
+      ctx.stroke();
+    }
+
+    // Center-zero Needle
+    const frac = (volts + 4) / 8;
+    const needleAng = startAng + Math.min(1, Math.max(0, frac)) * (endAng - startAng);
+
+    if (Math.abs(volts) > 0.05) {
+      ctx.strokeStyle = accentCol;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(vx, vy, r - 7, Math.min(midAng, needleAng), Math.max(midAng, needleAng));
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.strokeStyle = accentCol;
+    ctx.shadowColor = accentCol;
+    ctx.shadowBlur = 6;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(vx, vy + 2);
+    ctx.lineTo(vx + Math.cos(needleAng) * (r - 9), vy + 2 + Math.sin(needleAng) * (r - 9));
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(vx, vy + 2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 9px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText("VOLTS", vx, vy + 18);
+
+    const boxW = 84;
+    const boxH = 22;
+    ctx.fillStyle = "#040812";
+    ctx.strokeStyle = accentCol;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(vx - boxW / 2, vy + r + 8, boxW, boxH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = accentCol;
+    ctx.font = "bold 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const vText = (volts > 0 ? "+" : "") + volts.toFixed(2) + " V";
+    ctx.fillText(vText, vx, vy + r + 19);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "bold 10px system-ui";
+    ctx.fillText("Collector Vₐ", vx, vy + r + 39);
+    ctx.restore();
+  }
+
+  // --- POLISHED LIVE I-V CHARACTERISTIC GRAPH ---
+  function drawIVGraph(gx, gy, gw, gh, phys) {
+    ctx.save();
+    const cardGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+    cardGrad.addColorStop(0, "rgba(15, 23, 42, 0.92)");
+    cardGrad.addColorStop(1, "rgba(9, 14, 28, 0.96)");
+    ctx.fillStyle = cardGrad;
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, gw, gh, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 12px system-ui";
+    ctx.textAlign = "left";
+    ctx.fillText("Live Photocurrent (I) vs. Collector Potential (V)", gx + 14, gy + 22);
+
+    const padL = 36, padR = 16, padT = 38, padB = 32;
+    const plotX = gx + padL;
+    const plotY = gy + padT;
+    const plotW = gw - padL - padR;
+    const plotH = gh - padT - padB;
+
+    const vMin = -4.0, vMax = 4.0;
+    const iMax = 70.0;
+
+    const toPxX = (v) => plotX + ((v - vMin) / (vMax - vMin)) * plotW;
+    const toPxY = (curr) => plotY + plotH - (Math.min(iMax, curr) / iMax) * plotH;
+
+    // Subtle Graph Grid
+    ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
+    ctx.lineWidth = 1;
+    for (let v = -4; v <= 4; v += 1) {
+      const x = toPxX(v);
+      ctx.beginPath(); ctx.moveTo(x, plotY); ctx.lineTo(x, plotY + plotH); ctx.stroke();
+    }
+    for (let c = 0; c <= 60; c += 20) {
+      const y = toPxY(c);
+      ctx.beginPath(); ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); ctx.stroke();
+    }
+
+    // Primary X & Y Axes
+    const zeroX = toPxX(0);
+    const zeroY = toPxY(0);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(plotX, zeroY);
+    ctx.lineTo(plotX + plotW, zeroY);
+    ctx.moveTo(zeroX, plotY);
+    ctx.lineTo(zeroX, plotY + plotH);
+    ctx.stroke();
+
+    // Axis Tick Labels
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px system-ui";
+    ctx.textAlign = "center";
+    for (let v = -4; v <= 4; v += 2) {
+      if (v !== 0) ctx.fillText((v > 0 ? "+" : "") + v + "V", toPxX(v), zeroY + 14);
+    }
+    ctx.textAlign = "right";
+    ctx.fillText("I (μA)", zeroX - 6, plotY + 8);
+    ctx.fillText("0", zeroX - 6, zeroY + 12);
+
+    // Draw I-V Curve with Gradient Area Fill
+    if (phys.canEmit) {
+      const curvePoints = [];
+      for (let s = 0; s <= 90; s++) {
+        const v = vMin + (s / 90) * (vMax - vMin);
+        let c = 0;
+        if (v > -phys.v0) {
+          if (v >= 1.2) c = phys.iSat;
+          else c = phys.iSat * Math.pow((v + phys.v0) / (1.2 + phys.v0), 0.72);
+        }
+        curvePoints.push({ x: toPxX(v), y: toPxY(c) });
+      }
+
+      // Area Fill beneath Curve
+      const areaGrad = ctx.createLinearGradient(0, plotY, 0, zeroY);
+      areaGrad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+      areaGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+      ctx.fillStyle = areaGrad;
+      ctx.beginPath();
+      ctx.moveTo(curvePoints[0].x, zeroY);
+      for (const pt of curvePoints) ctx.lineTo(pt.x, pt.y);
+      ctx.lineTo(curvePoints[curvePoints.length - 1].x, zeroY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing Curve Stroke
+      ctx.save();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      curvePoints.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.stroke();
+      ctx.restore();
+
+      // Stopping Potential (-V0) Highlight Marker
+      if (phys.v0 <= 4.0) {
+        const stopX = toPxX(-phys.v0);
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(stopX, zeroY, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.5)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(stopX - 38, zeroY - 25, 76, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 9.5px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(`-V₀ = -${phys.v0.toFixed(1)}V`, stopX, zeroY - 14);
+      }
+    }
+
+    // Dashed Crosshairs & Operating Point Dot (V, I)
+    const opX = toPxX(state.voltage);
+    const opY = toPxY(phys.current);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(opX, zeroY);
+    ctx.lineTo(opX, opY);
+    ctx.lineTo(zeroX, opY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = "#22c55e";
+    ctx.shadowColor = "rgba(34, 197, 94, 0.85)";
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(opX, opY, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // --- VISUAL COLOR KEY ---
+  function drawLegend(lx, ly, lw, beamColor) {
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, lw, 88, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "bold 11px system-ui";
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "left";
+    ctx.fillText("Visual Color Key", lx + 14, ly + 19);
+
+    ctx.strokeStyle = beamColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(lx + 20, ly + 37, 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "11px system-ui";
+    ctx.fillText("Incident Photons (hν)", lx + 32, ly + 41);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(lx + 20, ly + 56, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText("Ejected Photoelectrons (e⁻)", lx + 32, ly + 60);
+
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.arc(lx + 20, ly + 74, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText("Live Operating Point (V, I)", lx + 32, ly + 78);
+
+    ctx.restore();
+  }
+
+  // Main Animation Loop
+  let lastTs = performance.now();
+  function loop(ts) {
+    const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const dt = state.paused ? 0 : rawDt;
+    state.time += dt;
+
+    const w = canvas.getBoundingClientRect().width;
+    const h = canvas.getBoundingClientRect().height;
+    const phys = computePhysics();
+    const beamStyle = freqToStyle(state.freq15);
+    const beamColor = beamStyle.hex;
+
+    // Deep Optical Bench Background
+    const bgGrad = ctx.createRadialGradient(w * 0.35, h * 0.45, 20, w * 0.45, h * 0.5, w * 0.75);
+    bgGrad.addColorStop(0, "#0b1326");
+    bgGrad.addColorStop(1, "#040711");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle Blueprint Grid
+    ctx.strokeStyle = "rgba(51, 65, 85, 0.25)";
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 32) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += 32) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    const isWide = w >= 860;
+    const leftAreaW = isWide ? w * 0.58 : w;
+
+    if (isWide) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(leftAreaW, 14);
+      ctx.lineTo(leftAreaW, h - 14);
+      ctx.stroke();
+    }
+
+    const tubeCenterX = leftAreaW * 0.5;
+    const tubeCenterY = isWide ? 245 : 230;
+    const tubeW = Math.min(390, leftAreaW - 110);
+    const tubeH = 128;
+
+    const emitterX = tubeCenterX - tubeW * 0.33;
+    const collectorX = tubeCenterX + tubeW * 0.33;
+
+    // --- 1. OPTICAL COLLIMATOR LIGHT SOURCE ---
+    const lampX = tubeCenterX + 8;
+    const lampY = 92;
+    const aimAngle = Math.atan2(tubeCenterY - lampY, emitterX - lampX);
+
+    // Lamp Support Stand
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(lampX + 24, lampY - 12);
+    ctx.lineTo(lampX + 54, lampY - 26);
+    ctx.lineTo(lampX + 54, lampY + 14);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(lampX, lampY);
+    ctx.rotate(aimAngle);
+
+    // Metallic Lamp Housing with Cooling Fins
+    const housingGrad = ctx.createLinearGradient(-24, -15, 24, 15);
+    housingGrad.addColorStop(0, "#334155");
+    housingGrad.addColorStop(0.5, "#1e293b");
+    housingGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = housingGrad;
+    ctx.strokeStyle = state.lightOn ? beamColor : "#475569";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-24, -15, 48, 30, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cooling fins
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = 1.5;
+    for (let fx = -14; fx <= 6; fx += 6) {
+      ctx.beginPath();
+      ctx.moveTo(fx, -13);
+      ctx.lineTo(fx, 13);
+      ctx.stroke();
+    }
+
+    // Glowing Collimator Lens
+    ctx.save();
+    if (state.lightOn) {
+      ctx.shadowColor = beamColor;
+      ctx.shadowBlur = 16;
+    }
+    ctx.fillStyle = state.lightOn ? beamColor : "#334155";
+    ctx.beginPath();
+    ctx.roundRect(21, -11, 7, 22, 3);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 11.5px system-ui";
+    ctx.textAlign = "left";
+    ctx.fillText("Monochromatic Light Source", lampX + 34, lampY - 4);
+
+    // --- 2. 3D EVACUATED QUARTZ TUBE ---
+    ctx.save();
+    const tubeLeft = tubeCenterX - tubeW * 0.5;
+    const tubeTop = tubeCenterY - tubeH * 0.5;
+
+    // Cylindrical Glass Body Gradient
+    const glassGrad = ctx.createLinearGradient(0, tubeTop, 0, tubeTop + tubeH);
+    glassGrad.addColorStop(0, "rgba(148, 163, 184, 0.16)");
+    glassGrad.addColorStop(0.18, "rgba(30, 41, 59, 0.22)");
+    glassGrad.addColorStop(0.82, "rgba(15, 23, 42, 0.36)");
+    glassGrad.addColorStop(1, "rgba(148, 163, 184, 0.14)");
+
+    ctx.fillStyle = glassGrad;
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(tubeLeft, tubeTop, tubeW, tubeH, tubeH * 0.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular Top Glass Reflection Highlight
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tubeLeft + tubeH * 0.45, tubeTop + 10);
+    ctx.lineTo(tubeLeft + tubeW - tubeH * 0.45, tubeTop + 10);
+    ctx.stroke();
+
+    // Glowing Quartz Window Aperture on Top
+    ctx.save();
+    ctx.strokeStyle = "#d8b4fe";
+    ctx.shadowColor = "rgba(192, 132, 252, 0.8)";
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(tubeCenterX - 48, tubeTop);
+    ctx.lineTo(tubeCenterX + 4, tubeTop);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#e9d5ff";
+    ctx.font = "bold 10.5px system-ui";
+    ctx.textAlign = "right";
+    ctx.fillText("Quartz Window", tubeCenterX - 54, tubeTop - 7);
+    ctx.restore();
+
+    // Metallic Emitter Plate (C)
+    const emGrad = ctx.createLinearGradient(emitterX - 7, tubeCenterY - 36, emitterX + 7, tubeCenterY + 36);
+    emGrad.addColorStop(0, phys.metal.colorTop);
+    emGrad.addColorStop(1, phys.metal.colorBot);
+    ctx.fillStyle = emGrad;
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(emitterX - 7, tubeCenterY - 36, 14, 72, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 11.5px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(`Emitter (C): ${state.metalKey}`, emitterX, tubeCenterY - 44);
+
+    // Metallic Collector Plate (A) with Polarity Glow
+    const colColor = state.voltage > 0.05 ? "#22c55e" : (state.voltage < -0.05 ? "#ef4444" : "#94a3b8");
+    ctx.save();
+    if (Math.abs(state.voltage) > 0.05) {
+      ctx.shadowColor = colColor;
+      ctx.shadowBlur = 12;
+    }
+    ctx.fillStyle = colColor;
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(collectorX - 7, tubeCenterY - 36, 14, 72, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = colColor;
+    const polStr = state.voltage > 0.05 ? "(+)" : (state.voltage < -0.05 ? "(-)" : "(0V)");
+    ctx.fillText(`Collector (A) ${polStr}`, collectorX, tubeCenterY - 44);
+
+    // --- 3. VOLUMETRIC LIGHT BEAM & WAVE-PACKET PHOTONS ---
+    if (state.lightOn) {
+      const intensityFrac = state.intensity / 100;
+      const beamGrad = ctx.createLinearGradient(lampX, lampY, emitterX, tubeCenterY);
+      beamGrad.addColorStop(0, `rgba(${beamStyle.rgb}, ${0.32 * intensityFrac})`);
+      beamGrad.addColorStop(1, `rgba(${beamStyle.rgb}, ${0.06 * intensityFrac})`);
+
+      ctx.save();
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(lampX + Math.cos(aimAngle) * 24, lampY + Math.sin(aimAngle) * 24);
+      ctx.lineTo(emitterX + 5, tubeCenterY - 32);
+      ctx.lineTo(emitterX + 5, tubeCenterY + 32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      if (!state.paused && Math.random() < intensityFrac * 0.52) {
+        const targetY = tubeCenterY + (Math.random() - 0.5) * 54;
+        state.photons.push({
+          x: lampX + Math.cos(aimAngle) * 24,
+          y: lampY + Math.sin(aimAngle) * 24,
+          tx: emitterX + 5,
+          ty: targetY,
+          progress: 0,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    for (let i = state.photons.length - 1; i >= 0; i--) {
+      const p = state.photons[i];
+      p.progress += dt * 2.3;
+      const cx = p.x + (p.tx - p.x) * p.progress;
+      const cy = p.y + (p.ty - p.y) * p.progress;
+
+      if (p.progress >= 1) {
+        state.photons.splice(i, 1);
+        if (phys.canEmit) {
+          const keFraction = Math.pow(Math.random(), 0.65);
+          const initKe = phys.kMax * keFraction;
+          const v0Speed = 75 + Math.sqrt(initKe) * 115;
+          state.electrons.push({
+            x: emitterX + 9,
+            y: p.ty,
+            vx: v0Speed,
+            vy: (Math.random() - 0.5) * 16,
+            trail: []
+          });
+        }
+        continue;
+      }
+
+      // Draw Photon Wave-Packet
+      const dx = p.tx - p.x;
+      const dy = p.ty - p.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const nx = -uy, ny = ux;
+
+      ctx.save();
+      ctx.strokeStyle = beamColor;
+      ctx.shadowColor = beamColor;
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let s = -10; s <= 10; s += 2.5) {
+        const env = Math.cos((s / 10) * (Math.PI * 0.5));
+        const osc = Math.sin(s * 0.85 - state.time * 22 + p.phase) * 3.5 * env;
+        const wx = cx + ux * s + nx * osc;
+        const wy = cy + uy * s + ny * osc;
+        if (s === -10) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // --- 4. LUMINOUS PHOTOELECTRONS WITH TRAILS ---
+    const accelX = state.voltage * 145;
+    for (let i = state.electrons.length - 1; i >= 0; i--) {
+      const el = state.electrons[i];
+      if (!state.paused) {
+        el.trail.push({ x: el.x, y: el.y });
+        if (el.trail.length > 6) el.trail.shift();
+        el.vx += accelX * dt;
+        el.x += el.vx * dt;
+        el.y += el.vy * dt;
+      }
+
+      if (el.x >= collectorX - 7 || el.x < emitterX + 6) {
+        state.electrons.splice(i, 1);
+        continue;
+      }
+
+      // Electron Motion Trail
+      if (el.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        el.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Glowing Electron Core
+      ctx.save();
+      ctx.fillStyle = "#7dd3fc";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(el.x, el.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // --- 5. EXTERNAL CIRCUIT & METERS ---
+    const meterRowY = tubeCenterY + tubeH * 0.5 + 78;
+    const wireLeftX = emitterX - 30;
+    const wireRightX = collectorX + 30;
+    const ammeterX = tubeCenterX - 66;
+    const voltmeterX = tubeCenterX + 66;
+
+    // Circuit Wiring
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(emitterX - 7, tubeCenterY);
+    ctx.lineTo(wireLeftX, tubeCenterY);
+    ctx.lineTo(wireLeftX, meterRowY);
+    ctx.lineTo(ammeterX - 38, meterRowY);
+
+    ctx.moveTo(ammeterX + 38, meterRowY);
+    ctx.lineTo(voltmeterX - 38, meterRowY);
+
+    ctx.moveTo(voltmeterX + 38, meterRowY);
+    ctx.lineTo(wireRightX, meterRowY);
+    ctx.lineTo(wireRightX, tubeCenterY);
+    ctx.lineTo(collectorX + 7, tubeCenterY);
+    ctx.stroke();
+
+    // Animated Conventional Current Pulses
+    if (phys.current > 0.05) {
+      state.wirePhase = (state.wirePhase + dt * (1.2 + phys.current * 0.05)) % 1;
+      ctx.save();
+      ctx.strokeStyle = "#4ade80";
+      ctx.shadowColor = "#22c55e";
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 22]);
+      ctx.lineDashOffset = state.wirePhase * 30;
+      ctx.beginPath();
+      ctx.moveTo(emitterX - 7, tubeCenterY);
+      ctx.lineTo(wireLeftX, tubeCenterY);
+      ctx.lineTo(wireLeftX, meterRowY);
+      ctx.lineTo(wireRightX, meterRowY);
+      ctx.lineTo(wireRightX, tubeCenterY);
+      ctx.lineTo(collectorX + 7, tubeCenterY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawMicroammeter(ammeterX, meterRowY, phys.current);
+    drawVoltmeter(voltmeterX, meterRowY, state.voltage);
+
+    // --- 6. RIGHT COLUMN: LEGEND + I-V GRAPH ---
+    if (isWide) {
+      const rightColX = leftAreaW + 16;
+      const rightColW = w - leftAreaW - 30;
+      drawLegend(rightColX, 14, rightColW, beamColor);
+      drawIVGraph(rightColX, 112, rightColW, h - 126, phys);
+    } else {
+      const graphY = meterRowY + 95;
+      const graphH = Math.max(195, h - graphY - 14);
+      drawIVGraph(16, graphY, w - 32, graphH, phys);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  updateUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
