@@ -151,31 +151,21 @@ const c12 = [
   ['14','Semiconductor Electronics',['PN junction','Diode','Rectifier','Transistor','Logic gates']]
 ];
 
-// Topic animations are configured in media.json.
-let mediaMap = {};
-
-function topicKey(name) {
-  return name.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-}
-
-function chapterHTML(ch, standard) {
+function chapterHTML(ch) {
   const [n, title, topics] = ch;
   let rows = '';
   topics.forEach(item => {
     if (Array.isArray(item)) {
-      rows += topic(item[0], item[1], standard, n, title);
+      rows += topic(item[0], item[1], title);
     } else {
-      rows += topic(item, '', standard, n, title);
+      rows += topic(item, '', title);
     }
   });
   return `<details class="chapter"><summary><span>${n}</span><strong>${title}</strong><i>⌄</i></summary><div class="topic-list">${rows}</div></details>`;
 }
 
-function topic(name, url, standard, chapterNo, chapterTitle) {
-  const key = `${standard}/${String(chapterNo).padStart(2,'0')}/${topicKey(name)}`;
-  const media = mediaMap[key];
+function topic(name, url, chapterTitle) {
   const safeAttrTitle = name.replace(/"/g, '&quot;');
-  const mediaButton = media ? `<button class="topic-media" data-media="${media}" data-title="${safeAttrTitle}">▶ Preview</button>` : `<span class="empty">Animation coming soon</span>`;
   
   let sim = '';
   if (url) {
@@ -186,7 +176,7 @@ function topic(name, url, standard, chapterNo, chapterTitle) {
     }
   }
 
-  return `<div class="topic"><div class="topic-name"><span>${name}</span><small>${chapterTitle}</small></div><div class="topic-actions">${mediaButton}${sim}</div></div>`;
+  return `<div class="topic"><div class="topic-name"><span>${name}</span><small>${chapterTitle}</small></div><div class="topic-actions">${sim}</div></div>`;
 }
 
 function openSim(url, title) {
@@ -198,38 +188,12 @@ function openSim(url, title) {
   document.body.style.overflow = 'hidden';
 }
 
-async function loadMedia() {
-  try {
-    const res = await fetch('media.json', {cache:'no-store'});
-    if (res.ok) mediaMap = await res.json();
-  } catch (e) {
-    console.warn('media.json could not be loaded; topics will show without animations.');
-  }
-  document.getElementById('chapters11').innerHTML = c11.map(ch => chapterHTML(ch, 'class11')).join('');
-  document.getElementById('chapters12').innerHTML = c12.map(ch => chapterHTML(ch, 'class12')).join('');
-  bindMediaButtons();
-}
-
-function bindMediaButtons() {
-  document.querySelectorAll('.topic-media').forEach(btn => btn.onclick = () => openMedia(btn.dataset.media, btn.dataset.title));
+function renderChapters() {
+  document.getElementById('chapters11').innerHTML = c11.map(ch => chapterHTML(ch)).join('');
+  document.getElementById('chapters12').innerHTML = c12.map(ch => chapterHTML(ch)).join('');
   document.querySelectorAll('button.topic-sim[data-sim-url]').forEach(btn => {
     btn.onclick = () => openSim(btn.dataset.simUrl, btn.dataset.simTitle);
   });
-}
-
-function openMedia(src, title) {
-  const overlay = document.getElementById('mediaModal');
-  const stage = document.getElementById('mediaStage');
-  document.getElementById('mediaTitle').textContent = title;
-  stage.innerHTML = '';
-  const lower = src.toLowerCase();
-  if (lower.endsWith('.gif')) {
-    stage.innerHTML = `<img src="${src}" alt="${title} animation">`;
-  } else {
-    stage.innerHTML = `<video src="${src}" autoplay muted loop playsinline controls></video>`;
-  }
-  overlay.classList.add('show');
-  document.body.style.overflow = 'hidden';
 }
 
 function closeMedia() {
@@ -260,13 +224,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('closeMedia').onclick = closeMedia;
   document.getElementById('mediaModal').addEventListener('click', e => { if (e.target.id === 'mediaModal') closeMedia(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMedia(); });
-  loadMedia();
+  renderChapters();
 });
 </script>
 
 <div class="media-modal" id="mediaModal" aria-hidden="true">
   <div class="media-dialog">
-    <div class="media-dialog-head"><strong id="mediaTitle">Animation</strong><button id="closeMedia" aria-label="Close">×</button></div>
+    <div class="media-dialog-head"><strong id="mediaTitle">Simulation</strong><button id="closeMedia" aria-label="Close">×</button></div>
     <div class="media-stage" id="mediaStage"></div>
   </div>
 </div>
