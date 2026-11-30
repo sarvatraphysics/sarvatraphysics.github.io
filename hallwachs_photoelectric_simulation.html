@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hallwachs's Photoelectric Effect Simulation (1888)</title>
+  <style>
+    :root {
+      --bg-primary: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-uv: #a855f7;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-block h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .title-block p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-cyan);
+      background: #273549;
+    }
+
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-cyan);
+      color: #7dd3fc;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 16px;
+      padding: 16px 24px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1050px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-section {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 530px;
+      background: radial-gradient(circle at 50% 45%, #162033 0%, #090e1a 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .badge-status-off {
+      background: rgba(30, 41, 59, 0.85);
+      color: #94a3b8;
+    }
+
+    .badge-status-on {
+      background: rgba(168, 85, 247, 0.25);
+      border-color: #a855f7;
+      color: #e9d5ff;
+    }
+
+    .badge-slomo {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #f59e0b;
+      color: #fde68a;
+      display: none;
+    }
+
+    .badge-paused {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: #f43f5e;
+      color: #fecdd3;
+      display: none;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-lamp-off {
+      background: #10b981;
+      border-color: #059669;
+      color: #042f2e;
+    }
+
+    .btn-lamp-off:hover {
+      background: #34d399;
+    }
+
+    .btn-lamp-on {
+      background: #ef4444;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    .btn-lamp-on:hover {
+      background: #f87171;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #2b3a4f;
+      border-color: #64748b;
+    }
+
+    .btn-slomo-active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #f59e0b;
+      color: #fcd34d;
+    }
+
+    .btn-pause-active {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+
+    .observation-box {
+      padding: 12px 16px;
+      background: #131c2e;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .observation-box strong {
+      color: #38bdf8;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .card h2 {
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+    }
+
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+
+    .control-label span.val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      background: var(--bg-card);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      border-color: #64748b;
+    }
+
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-item {
+      background: var(--bg-card);
+      border: 1px solid #293548;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .stat-item .label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .stat-item .value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-block">
+      <h1>Hallwachs's Photoelectric Effect Experiment (1888)</h1>
+      <p>Interactive Gold-Leaf Electroscope, UV Threshold &amp; Stopping Potential Simulation</p>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="neg_uv">1. (-) Plate + UV</button>
+      <button class="preset-btn" data-preset="neu_uv">2. (0) Neutral + UV</button>
+      <button class="preset-btn" data-preset="pos_uv">3. (+) Plate + UV</button>
+      <button class="preset-btn" data-preset="glass_quartz">4. Glass vs Quartz</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="canvas-section">
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="simCanvas"></canvas>
+        <div class="hud-badges">
+          <div id="badgeLamp" class="badge badge-status-off">● LAMP OFF (READY)</div>
+          <div id="badgeSlomo" class="badge badge-slomo">⏱ SLO-MO 0.2×</div>
+          <div id="badgePaused" class="badge badge-paused">⏸ PAUSED</div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-group">
+          <button id="btnLamp" class="btn btn-lamp-off">💡 Turn Lamp ON</button>
+          <button id="btnSlomo" class="btn btn-secondary">🐢 Slo-Mo (0.2×)</button>
+          <button id="btnPause" class="btn btn-secondary">⏸ Pause</button>
+          <button id="btnReset" class="btn btn-secondary">↺ Reset</button>
+        </div>
+        <div style="font-size: 0.78rem; color: #94a3b8;">
+          <span style="color:#10b981;">●</span> Escaping e⁻ &nbsp;|&nbsp;
+          <span style="color:#f59e0b;">●</span> Pulled-back e⁻ (V<sub>p</sub> ≥ V<sub>0</sub>)
+        </div>
+      </div>
+
+      <div class="observation-box" id="observationText">
+        <strong>Ready:</strong> The Zinc plate is negatively charged (<em>Q</em> = -1.00) and the gold leaf is deflected. Click <strong>Turn Lamp ON</strong> to illuminate with UV light (250 nm).
+      </div>
+    </section>
+
+    <aside class="controls-panel">
+      <div class="card">
+        <h2>1. Initial Plate Charge</h2>
+        <div class="btn-row" id="chargeBtns">
+          <button class="seg-btn active" data-charge="-1.0">Negative (-)</button>
+          <button class="seg-btn" data-charge="0.0">Neutral (0)</button>
+          <button class="seg-btn" data-charge="0.45">Positive (+)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Light Source &amp; Optical Filter</h2>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Wavelength (λ)</span>
+            <span class="val" id="valWavelength">250 nm (UV-C)</span>
+          </div>
+          <input type="range" id="sliderWavelength" min="150" max="650" step="5" value="250" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Light Intensity</span>
+            <span class="val" id="valIntensity">65%</span>
+          </div>
+          <input type="range" id="sliderIntensity" min="10" max="100" step="5" value="65" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Optical Filter</span></div>
+          <div class="btn-row" id="filterBtns">
+            <button class="seg-btn active" data-filter="none">None (Air)</button>
+            <button class="seg-btn" data-filter="glass">Glass Plate</button>
+            <button class="seg-btn" data-filter="quartz">Quartz Plate</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Emitter Plate Material</h2>
+        <div class="btn-row" id="metalBtns">
+          <button class="seg-btn active" data-metal="zinc">Zinc (4.30 eV)</button>
+          <button class="seg-btn" data-metal="copper">Copper (4.70 eV)</button>
+          <button class="seg-btn" data-metal="sodium">Sodium (2.28 eV)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Live Physics Telemetry</h2>
+        <div class="telemetry-grid">
+          <div class="stat-item">
+            <div class="label">Net Charge (Q)</div>
+            <div class="value" id="statCharge">-1.00</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">Leaf Deflection (θ)</div>
+            <div class="value" id="statAngle">36.0°</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">Photon Energy (hf)</div>
+            <div class="value" id="statPhotonE">4.96 eV</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">Work Function (φ)</div>
+            <div class="value" id="statWorkFn">4.30 eV</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">Plate Potential (V<sub>p</sub>)</div>
+            <div class="value" id="statPlateV">-1.25 V</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">Stopping Pot. (V<sub>0</sub>)</div>
+            <div class="value" id="statStopV">0.66 V</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const METALS = {
+        zinc:   { name: "Zinc",   phi: 4.30, color: "#94a3b8", highlight: "#cbd5e1" },
+        copper: { name: "Copper", phi: 4.70, color: "#d97706", highlight: "#fbbf24" },
+        sodium: { name: "Sodium", phi: 2.28, color: "#a1a1aa", highlight: "#e4e4e7" }
+      };
+
+      const HC_EV_NM = 1239.84;
+      const POTENTIAL_PER_Q = 1.25; // Volts per unit normalized charge Q
+
+      const state = {
+        preset: "neg_uv",
+        initialCharge: -1.0,
+        charge: -1.0,
+        leafAngle: 36.0,
+        wavelength: 250,
+        intensity: 65,
+        filter: "none",
+        metal: "zinc",
+        lampOn: false,
+        sloMo: false,
+        paused: false,
+        photons: [],
+        electrons: [],
+        sparks: [],
+        spawnAccumulator: 0,
+        time: 0
+      };
+
+      // DOM elements
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d");
+      const wrapper = document.getElementById("canvasWrapper");
+
+      const btnLamp = document.getElementById("btnLamp");
+      const btnSlomo = document.getElementById("btnSlomo");
+      const btnPause = document.getElementById("btnPause");
+      const btnReset = document.getElementById("btnReset");
+
+      const badgeLamp = document.getElementById("badgeLamp");
+      const badgeSlomo = document.getElementById("badgeSlomo");
+      const badgePaused = document.getElementById("badgePaused");
+      const observationText = document.getElementById("observationText");
+
+      const sliderWavelength = document.getElementById("sliderWavelength");
+      const sliderIntensity = document.getElementById("sliderIntensity");
+      const valWavelength = document.getElementById("valWavelength");
+      const valIntensity = document.getElementById("valIntensity");
+
+      const statCharge = document.getElementById("statCharge");
+      const statAngle = document.getElementById("statAngle");
+      const statPhotonE = document.getElementById("statPhotonE");
+      const statWorkFn = document.getElementById("statWorkFn");
+      const statPlateV = document.getElementById("statPlateV");
+      const statStopV = document.getElementById("statStopV");
+
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function wavelengthToColor(nm) {
+        if (nm < 380) return { hex: "#a855f7", rgb: "168, 85, 247", band: "UV-C/B" };
+        if (nm < 450) return { hex: "#6366f1", rgb: "99, 102, 241", band: "Violet" };
+        if (nm < 495) return { hex: "#3b82f6", rgb: "59, 130, 246", band: "Blue" };
+        if (nm < 570) return { hex: "#22c55e", rgb: "34, 197, 94", band: "Green" };
+        if (nm < 590) return { hex: "#eab308", rgb: "234, 179, 8", band: "Yellow" };
+        if (nm < 620) return { hex: "#f97316", rgb: "249, 115, 22", band: "Orange" };
+        return { hex: "#ef4444", rgb: "239, 68, 68", band: "Red" };
+      }
+
+      function computePhysics() {
+        const metalObj = METALS[state.metal];
+        const photonE = HC_EV_NM / state.wavelength;
+        const thresholdNm = HC_EV_NM / metalObj.phi;
+        const kMax = Math.max(0, photonE - metalObj.phi);
+        const stoppingV = kMax; // in Volts
+        const plateV = state.charge * POTENTIAL_PER_Q;
+        const canEmit = photonE > metalObj.phi;
+        const canEscape = canEmit && (kMax > plateV);
+        return { metalObj, photonE, thresholdNm, kMax, stoppingV, plateV, canEmit, canEscape };
+      }
+
+      function targetLeafAngle(q) {
+        return Math.min(68, Math.abs(q) * 36.0);
+      }
+
+      function updateUI() {
+        const phys = computePhysics();
+        const col = wavelengthToColor(state.wavelength);
+
+        valWavelength.textContent = `${state.wavelength} nm (${col.band})`;
+        valWavelength.style.color = col.hex;
+        valIntensity.textContent = `${state.intensity}%`;
+
+        // Lamp button & HUD
+        if (state.lampOn) {
+          btnLamp.textContent = "💡 Turn Lamp OFF";
+          btnLamp.className = "btn btn-lamp-on";
+          badgeLamp.textContent = "● LAMP ON (ILLUMINATING)";
+          badgeLamp.className = "badge badge-status-on";
+        } else {
+          btnLamp.textContent = "💡 Turn Lamp ON";
+          btnLamp.className = "btn btn-lamp-off";
+          badgeLamp.textContent = "● LAMP OFF (READY)";
+          badgeLamp.className = "badge badge-status-off";
+        }
+
+        // Slo-Mo button & HUD
+        if (state.sloMo) {
+          btnSlomo.className = "btn btn-slomo-active";
+          badgeSlomo.style.display = "inline-block";
+        } else {
+          btnSlomo.className = "btn btn-secondary";
+          badgeSlomo.style.display = "none";
+        }
+
+        // Pause button & HUD
+        if (state.paused) {
+          btnPause.textContent = "▶ Resume";
+          btnPause.className = "btn btn-pause-active";
+          badgePaused.style.display = "inline-block";
+        } else {
+          btnPause.textContent = "⏸ Pause";
+          btnPause.className = "btn btn-secondary";
+          badgePaused.style.display = "none";
+        }
+
+        // Telemetry
+        const signQ = state.charge > 0.005 ? "+" : "";
+        statCharge.textContent = `${signQ}${state.charge.toFixed(2)}`;
+        statCharge.style.color = state.charge < -0.02 ? "#38bdf8" : state.charge > 0.02 ? "#f43f5e" : "#94a3b8";
+
+        statAngle.textContent = `${state.leafAngle.toFixed(1)}°`;
+        statPhotonE.textContent = `${phys.photonE.toFixed(2)} eV`;
+        statWorkFn.textContent = `${phys.metalObj.phi.toFixed(2)} eV`;
+
+        const signV = phys.plateV > 0.005 ? "+" : "";
+        statPlateV.textContent = `${signV}${phys.plateV.toFixed(2)} V`;
+        statStopV.textContent = phys.canEmit ? `${phys.stoppingV.toFixed(2)} V` : "0.00 V";
+
+        // Dynamic Observation text
+        if (!state.lampOn) {
+          const chDesc = state.charge < -0.02
+            ? `negatively charged (<em>Q</em> = ${state.charge.toFixed(2)})`
+            : state.charge > 0.02
+              ? `positively charged (<em>Q</em> = +${state.charge.toFixed(2)})`
+              : `electrically neutral (<em>Q</em> = 0.00)`;
+          observationText.innerHTML = `<strong>Standby:</strong> The ${phys.metalObj.name} plate is ${chDesc}. Click <strong>Turn Lamp ON</strong> to emit ${state.wavelength} nm photons (<em>hf</em> = ${phys.photonE.toFixed(2)} eV).`;
+        } else if (state.filter === "glass" && state.wavelength < 320) {
+          observationText.innerHTML = `<strong>UV Blocked by Glass:</strong> Ordinary glass absorbs UV wavelengths below 320 nm. No photons reach the ${phys.metalObj.name} plate, so the electroscope leaf remains unchanged.`;
+        } else if (!phys.canEmit) {
+          observationText.innerHTML = `<strong>Below Threshold (hf &lt; φ):</strong> Photon energy (${phys.photonE.toFixed(2)} eV) is less than ${phys.metalObj.name}'s work function (${phys.metalObj.phi.toFixed(2)} eV). No photoelectrons are emitted regardless of intensity.`;
+        } else if (state.charge < -0.02) {
+          observationText.innerHTML = `<strong>Discharging Negative Plate:</strong> UV photons eject excess electrons (<em>K</em><sub>max</sub> = ${phys.kMax.toFixed(2)} eV). As electrons leave, negative charge drops toward zero and the gold leaf collapses!`;
+        } else if (phys.canEscape) {
+          observationText.innerHTML = `<strong>Positive Charging Active (K<sub>max</sub> &gt; eV<sub>p</sub>):</strong> High-energy photoelectrons (${phys.kMax.toFixed(2)} eV) overcome the plate's +${phys.plateV.toFixed(2)} V attraction and escape! Net positive charge <em>Q</em> and leaf deflection are increasing.`;
+        } else {
+          observationText.innerHTML = `<strong>Stopping Potential Reached (V<sub>p</sub> ≈ V<sub>0</sub> = ${phys.stoppingV.toFixed(2)} V):</strong> Newly emitted electrons lack kinetic energy to escape the positive plate and are pulled back by Coulomb attraction. Leaf deflection saturates.`;
+        }
+      }
+
+      function syncButtonGroups() {
+        document.querySelectorAll("#chargeBtns .seg-btn").forEach(btn => {
+          btn.classList.toggle("active", parseFloat(btn.dataset.charge) === state.initialCharge);
+        });
+        document.querySelectorAll("#filterBtns .seg-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.filter === state.filter);
+        });
+        document.querySelectorAll("#metalBtns .seg-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.metal === state.metal);
+        });
+      }
+
+      function resetSimulation() {
+        state.lampOn = false;
+        state.paused = false;
+        state.charge = state.initialCharge;
+        state.leafAngle = targetLeafAngle(state.charge);
+        state.photons = [];
+        state.electrons = [];
+        state.sparks = [];
+        state.spawnAccumulator = 0;
+        syncButtonGroups();
+        updateUI();
+      }
+
+      function applyPreset(presetName) {
+        state.preset = presetName;
+        document.querySelectorAll(".preset-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.preset === presetName);
+        });
+
+        if (presetName === "neg_uv") {
+          state.initialCharge = -1.0;
+          state.wavelength = 250;
+          state.filter = "none";
+          state.metal = "zinc";
+        } else if (presetName === "neu_uv") {
+          state.initialCharge = 0.0;
+          state.wavelength = 230;
+          state.filter = "none";
+          state.metal = "zinc";
+        } else if (presetName === "pos_uv") {
+          state.initialCharge = 0.45;
+          state.wavelength = 180;
+          state.filter = "none";
+          state.metal = "zinc";
+        } else if (presetName === "glass_quartz") {
+          state.initialCharge = -1.0;
+          state.wavelength = 240;
+          state.filter = "glass";
+          state.metal = "zinc";
+        }
+
+        sliderWavelength.value = state.wavelength;
+        resetSimulation();
+      }
+
+      // Event Listeners
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+      });
+
+      document.querySelectorAll("#chargeBtns .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.initialCharge = parseFloat(btn.dataset.charge);
+          state.charge = state.initialCharge;
+          state.leafAngle = targetLeafAngle(state.charge);
+          state.electrons = [];
+          syncButtonGroups();
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll("#filterBtns .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          syncButtonGroups();
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll("#metalBtns .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.metal = btn.dataset.metal;
+          syncButtonGroups();
+          updateUI();
+        });
+      });
+
+      sliderWavelength.addEventListener("input", (e) => {
+        state.wavelength = parseInt(e.target.value, 10);
+        updateUI();
+      });
+
+      sliderIntensity.addEventListener("input", (e) => {
+        state.intensity = parseInt(e.target.value, 10);
+        updateUI();
+      });
+
+      btnLamp.addEventListener("click", () => {
+        state.lampOn = !state.lampOn;
+        updateUI();
+      });
+
+      btnSlomo.addEventListener("click", () => {
+        state.sloMo = !state.sloMo;
+        updateUI();
+      });
+
+      btnPause.addEventListener("click", () => {
+        state.paused = !state.paused;
+        updateUI();
+      });
+
+      btnReset.addEventListener("click", () => {
+        resetSimulation();
+      });
+
+      // Geometry layout helper
+      function getLayout(w, h) {
+        return {
+          lampX: Math.max(95, w * 0.13),
+          lampY: h * 0.27,
+          filterX: Math.max(210, w * 0.28),
+          filterY: h * 0.36,
+          plateX: Math.max(330, w * 0.43),
+          plateY: h * 0.46,
+          plateH: 135,
+          scopeX: Math.max(560, w * 0.74),
+          scopeY: h * 0.56,
+          scopeR: Math.min(115, h * 0.22)
+        };
+      }
+
+      function spawnPhoton(L) {
+        const spread = (Math.random() - 0.5) * 85;
+        const targetY = L.plateY + spread;
+        const dx = L.plateX - (L.lampX + 34);
+        const dy = targetY - L.lampY;
+        const dist = Math.hypot(dx, dy);
+        const speed = 340;
+        state.photons.push({
+          x: L.lampX + 34,
+          y: L.lampY + (Math.random() - 0.5) * 14,
+          vx: (dx / dist) * speed,
+          vy: (dy / dist) * speed,
+          wavelength: state.wavelength,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function spawnPhotoelectron(x, y, phys) {
+        const angle = Math.PI + (Math.random() - 0.5) * 0.95; // ejects leftward away from plate
+        const vMag = 115 + Math.sqrt(Math.max(0.05, phys.kMax)) * 85;
+        const escapes = phys.canEscape;
+
+        state.electrons.push({
+          x: x - 6,
+          y: y,
+          vx: Math.cos(angle) * vMag,
+          vy: Math.sin(angle) * vMag * 0.75,
+          escapes: escapes,
+          life: 0,
+          maxLife: escapes ? 2.4 : 1.5
+        });
+
+        // Spark at emission site
+        state.sparks.push({ x: x - 4, y: y, r: 2, alpha: 1.0 });
+
+        // Update plate charge if electron escapes
+        if (escapes) {
+          const deltaQ = 0.018;
+          state.charge = Math.min(2.0, state.charge + deltaQ);
+          if (Math.abs(state.charge) < 0.008) state.charge = 0;
+        }
+      }
+
+      function stepSimulation(dt) {
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        const L = getLayout(w, h);
+        const phys = computePhysics();
+
+        state.time += dt;
+
+        // Smooth leaf angle response
+        const desiredAngle = targetLeafAngle(state.charge);
+        state.leafAngle += (desiredAngle - state.leafAngle) * Math.min(1, dt * 7);
+
+        // Emit photons when lamp is ON
+        if (state.lampOn) {
+          const rate = (state.intensity / 100) * 18; // photons per sec
+          state.spawnAccumulator += dt * rate;
+          while (state.spawnAccumulator >= 1) {
+            state.spawnAccumulator -= 1;
+            spawnPhoton(L);
+          }
+        }
+
+        // Update photons
+        for (let i = state.photons.length - 1; i >= 0; i--) {
+          const p = state.photons[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.phase += dt * 26;
+
+          // Check optical filter intersection
+          if (state.filter === "glass" && p.wavelength < 320) {
+            if (Math.abs(p.x - L.filterX) < 8 && Math.abs(p.y - L.filterY) < 95) {
+              state.sparks.push({ x: p.x, y: p.y, r: 1, alpha: 0.7, blocked: true });
+              state.photons.splice(i, 1);
+              continue;
+            }
+          }
+
+          // Check metal plate hit
+          if (p.x >= L.plateX - 6 && p.x <= L.plateX + 12 && Math.abs(p.y - L.plateY) <= L.plateH * 0.5) {
+            if (phys.canEmit && Math.random() < 0.78) {
+              spawnPhotoelectron(L.plateX - 6, p.y, phys);
+            } else {
+              state.sparks.push({ x: L.plateX - 5, y: p.y, r: 1, alpha: 0.5, blocked: true });
+            }
+            state.photons.splice(i, 1);
+            continue;
+          }
+
+          if (p.x > w + 30 || p.y < -30 || p.y > h + 30) {
+            state.photons.splice(i, 1);
+          }
+        }
+
+        // Update photoelectrons
+        for (let i = state.electrons.length - 1; i >= 0; i--) {
+          const e = state.electrons[i];
+          e.life += dt;
+
+          if (!e.escapes) {
+            // Coulomb attraction pulls electron back to positive plate
+            const pullAccel = 460 + Math.max(0, state.charge) * 260;
+            e.vx += pullAccel * dt;
+            e.vy *= Math.pow(0.4, dt);
+          } else if (state.charge > 0.05) {
+            // Slight deceleration while escaping positive field
+            e.vx += (state.charge * 55) * dt;
+          }
+
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+
+          // Re-absorbed by plate if pulled back
+          if (!e.escapes && e.vx > 0 && e.x >= L.plateX - 6) {
+            state.electrons.splice(i, 1);
+            continue;
+          }
+
+          if (e.life >= e.maxLife || e.x < -30 || e.y < -30 || e.y > h + 30) {
+            state.electrons.splice(i, 1);
+          }
+        }
+
+        // Update sparks
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const s = state.sparks[i];
+          s.r += dt * 28;
+          s.alpha -= dt * 2.4;
+          if (s.alpha <= 0) state.sparks.splice(i, 1);
+        }
+
+        updateUI();
+      }
+
+      function draw() {
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        const L = getLayout(w, h);
+        const col = wavelengthToColor(state.wavelength);
+        const metalObj = METALS[state.metal];
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Lab bench surface
+        const benchY = h - 46;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, benchY, w, 46);
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, benchY);
+        ctx.lineTo(w, benchY);
+        ctx.stroke();
+
+        // 1. Draw Connecting Copper Wire (Plate -> Electroscope)
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(L.plateX + 8, L.plateY + 25);
+        ctx.lineTo(L.plateX + 65, L.plateY + 25);
+        ctx.lineTo(L.plateX + 65, L.scopeY - L.scopeR - 36);
+        ctx.lineTo(L.scopeX, L.scopeY - L.scopeR - 36);
+        ctx.lineTo(L.scopeX, L.scopeY - L.scopeR - 18);
+        ctx.stroke();
+
+        // Wire label
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.fillText("Conducting Wire", (L.plateX + L.scopeX) * 0.5 - 35, L.scopeY - L.scopeR - 44);
+
+        // 2. Draw Light Cone if Lamp ON
+        if (state.lampOn) {
+          const endX = (state.filter === "glass" && state.wavelength < 320) ? L.filterX : L.plateX - 6;
+          const grad = ctx.createLinearGradient(L.lampX + 32, L.lampY, endX, L.plateY);
+          grad.addColorStop(0, `rgba(${col.rgb}, 0.28)`);
+          grad.addColorStop(1, `rgba(${col.rgb}, 0.05)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(L.lampX + 32, L.lampY - 14);
+          ctx.lineTo(endX, L.plateY - 68);
+          ctx.lineTo(endX, L.plateY + 68);
+          ctx.lineTo(L.lampX + 32, L.lampY + 14);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 3. Draw UV/Visible Arc Lamp Housing & Stand
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(L.lampX - 6, L.lampY + 20, 12, benchY - (L.lampY + 20));
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(L.lampX - 30, benchY - 10, 60, 10);
+
+        ctx.save();
+        ctx.translate(L.lampX, L.lampY);
+        ctx.rotate(0.24);
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-28, -22, 62, 44, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bulb aperture
+        ctx.fillStyle = state.lampOn ? col.hex : "#0f172a";
+        if (state.lampOn) {
+          ctx.shadowColor = col.hex;
+          ctx.shadowBlur = 18;
+        }
+        ctx.beginPath();
+        ctx.arc(32, 0, 13, -Math.PI / 2, Math.PI / 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Arc Lamp", L.lampX, L.lampY - 34);
+
+        // 4. Draw Optical Filter (if selected)
+        if (state.filter !== "none") {
+          const isGlass = state.filter === "glass";
+          ctx.fillStyle = isGlass ? "rgba(56, 189, 248, 0.22)" : "rgba(232, 121, 249, 0.22)";
+          ctx.strokeStyle = isGlass ? "#38bdf8" : "#e879f9";
+          ctx.lineWidth = 2;
+          ctx.fillRect(L.filterX - 5, L.filterY - 85, 10, 170);
+          ctx.strokeRect(L.filterX - 5, L.filterY - 85, 10, 170);
+
+          // Filter stand
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(L.filterX - 3, L.filterY + 85, 6, benchY - (L.filterY + 85));
+          ctx.fillRect(L.filterX - 20, benchY - 8, 40, 8);
+
+          ctx.fillStyle = isGlass ? "#7dd3fc" : "#f0abfc";
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText(isGlass ? "Glass Filter" : "Quartz Filter", L.filterX, L.filterY - 94);
+          ctx.font = "10px sans-serif";
+          ctx.fillText(isGlass ? "(Blocks UV < 320nm)" : "(UV Transparent)", L.filterX, L.filterY - 107);
+        }
+
+        // 5. Draw Insulated Metal Emitter Plate
+        // Insulating stand (ebonite/amber)
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(L.plateX - 4, L.plateY + L.plateH * 0.5, 8, benchY - (L.plateY + L.plateH * 0.5));
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(L.plateX - 28, benchY - 10, 56, 10);
+
+        // Plate body
+        const plateGrad = ctx.createLinearGradient(L.plateX - 8, 0, L.plateX + 8, 0);
+        plateGrad.addColorStop(0, metalObj.highlight);
+        plateGrad.addColorStop(1, metalObj.color);
+        ctx.fillStyle = plateGrad;
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(L.plateX - 8, L.plateY - L.plateH * 0.5, 16, L.plateH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`${metalObj.name} Plate`, L.plateX, L.plateY - L.plateH * 0.5 - 12);
+
+        // Draw surface charge symbols (+ or -) on Plate
+        const numSigns = Math.min(7, Math.round(Math.abs(state.charge) * 4.5));
+        if (numSigns > 0) {
+          const isNeg = state.charge < 0;
+          ctx.fillStyle = isNeg ? "#38bdf8" : "#fb7185";
+          ctx.font = "bold 14px monospace";
+          for (let i = 0; i < numSigns; i++) {
+            const sy = L.plateY - (numSigns - 1) * 9 + i * 18;
+            ctx.fillText(isNeg ? "−" : "+", L.plateX + 18, sy + 4);
+          }
+        }
+
+        // 6. Draw Gold-Leaf Electroscope
+        // Base & Stand
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(L.scopeX - 45, benchY - 12, 90, 12);
+        ctx.fillRect(L.scopeX - 10, L.scopeY + L.scopeR - 4, 20, benchY - (L.scopeY + L.scopeR - 4) - 12);
+
+        // Glass jar enclosure
+        ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(L.scopeX, L.scopeY, L.scopeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Protractor degree markings inside glass jar
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+        ctx.lineWidth = 1;
+        for (let deg = 0; deg <= 75; deg += 15) {
+          const rad = (deg * Math.PI) / 180;
+          const r1 = L.scopeR - 14;
+          const r2 = L.scopeR - 6;
+          const pivotY = L.scopeY - 22;
+          ctx.beginPath();
+          ctx.moveTo(L.scopeX + Math.sin(rad) * r1, pivotY + Math.cos(rad) * r1);
+          ctx.lineTo(L.scopeX + Math.sin(rad) * r2, pivotY + Math.cos(rad) * r2);
+          ctx.stroke();
+        }
+
+        // Insulating rubber plug at top of jar
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(L.scopeX - 16, L.scopeY - L.scopeR - 8, 32, 16);
+
+        // Brass terminal cap
+        ctx.fillStyle = "#eab308";
+        ctx.beginPath();
+        ctx.ellipse(L.scopeX, L.scopeY - L.scopeR - 16, 22, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Central fixed brass stem
+        const pivotY = L.scopeY - 22;
+        const leafLen = L.scopeR * 0.68;
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(L.scopeX, L.scopeY - L.scopeR - 14);
+        ctx.lineTo(L.scopeX, pivotY + leafLen);
+        ctx.stroke();
+
+        // Deflecting Gold Leaf
+        const thetaRad = (state.leafAngle * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(L.scopeX, pivotY);
+        ctx.rotate(-thetaRad);
+        ctx.strokeStyle = "#fde047";
+        ctx.shadowColor = "rgba(250, 204, 21, 0.5)";
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, leafLen);
+        ctx.stroke();
+        ctx.restore();
+
+        // Charge signs on Electroscope Leaf & Stem
+        if (numSigns > 0) {
+          const isNeg = state.charge < 0;
+          ctx.fillStyle = isNeg ? "#38bdf8" : "#fb7185";
+          ctx.font = "bold 13px monospace";
+          const midLeafX = L.scopeX + Math.sin(thetaRad) * (leafLen * 0.62) + 12;
+          const midLeafY = pivotY + Math.cos(thetaRad) * (leafLen * 0.62);
+          ctx.fillText(isNeg ? "− −" : "+ +", midLeafX, midLeafY);
+        }
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Gold-Leaf Electroscope", L.scopeX, L.scopeY + L.scopeR + 22);
+
+        // 7. Draw Photon Wave-Packets
+        for (const p of state.photons) {
+          const pCol = wavelengthToColor(p.wavelength);
+          const ang = Math.atan2(p.vy, p.vx);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(ang);
+          ctx.strokeStyle = pCol.hex;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = -14; x <= 14; x += 2) {
+            const y = Math.sin(x * 0.45 + p.phase) * 4;
+            if (x === -14) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Arrowhead
+          ctx.fillStyle = pCol.hex;
+          ctx.beginPath();
+          ctx.moveTo(18, 0);
+          ctx.lineTo(11, -3.5);
+          ctx.lineTo(11, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 8. Draw Photoelectrons
+        for (const e of state.electrons) {
+          const eColor = e.escapes ? "#10b981" : "#f59e0b";
+          ctx.fillStyle = eColor;
+          ctx.shadowColor = eColor;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 9px monospace";
+          ctx.fillText("e⁻", e.x, e.y - 7);
+        }
+
+        // 9. Draw Impact Sparks
+        for (const s of state.sparks) {
+          ctx.strokeStyle = s.blocked
+            ? `rgba(148, 163, 184, ${s.alpha})`
+            : `rgba(168, 85, 247, ${s.alpha})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      let lastTimestamp = null;
+      function loop(timestamp) {
+        if (lastTimestamp === null) lastTimestamp = timestamp;
+        const rawDt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        if (!state.paused) {
+          const timeScale = state.sloMo ? 0.2 : 1.0;
+          stepSimulation(rawDt * timeScale);
+        }
+
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize clean standby state (Lamp OFF)
+      applyPreset("neg_uv");
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
