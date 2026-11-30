@@ -147,26 +147,70 @@
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
-  canvas {
-    display: block;
-    width: 100%;
-    height: 515px;
+  /* Dedicated Top Bar Inside Simulation Stage */
+  .stage-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(11, 17, 32, 0.92);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   }
 
   .canvas-badge {
-    position: absolute;
-    top: 14px;
-    left: 16px;
-    background: rgba(11, 17, 32, 0.85);
-    backdrop-filter: blur(8px);
+    background: rgba(15, 23, 42, 0.9);
     border: 1px solid rgba(148, 163, 184, 0.22);
     padding: 6px 12px;
     border-radius: 8px;
     font-size: 0.79rem;
     font-weight: 600;
     color: #e2e8f0;
-    pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .graph-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .graph-switcher-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    margin-right: 2px;
+  }
+
+  .graph-tab-btn {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 7px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+  }
+
+  .graph-tab-btn:hover {
+    border-color: #38bdf8;
+    color: #fff;
+  }
+
+  .graph-tab-btn.active {
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #040914;
+    border-color: #7dd3fc;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 465px;
   }
 
   /* Controls & Telemetry Deck Directly Below Canvas */
@@ -184,7 +228,7 @@
 
   @media (max-width: 859px) {
     canvas {
-      height: 670px;
+      height: 650px;
     }
   }
 
@@ -193,7 +237,7 @@
       grid-template-columns: 1fr;
     }
     canvas {
-      height: 690px;
+      height: 670px;
     }
   }
 
@@ -399,7 +443,7 @@
   <header class="header">
     <div class="title-block">
       <h1>Philipp Lenard's Observation (1902) — Photoelectric Current &amp; Stopping Potential</h1>
-      <p>Evacuated Quartz Tube Apparatus with Analog/Digital Microammeter &amp; Live I–V / V<sub>0</sub>–&nu; Graphs</p>
+      <p>Evacuated Quartz Tube Apparatus with Analog/Digital Microammeter &amp; Switchable Characteristic Graphs</p>
     </div>
     <div class="header-actions">
       <button id="btnPresetSaturation" class="preset-btn">Saturation Current</button>
@@ -413,7 +457,16 @@
 
   <!-- Main Simulation Canvas -->
   <div class="canvas-card">
-    <div class="canvas-badge" id="canvasStatusOverlay">Status: Light Source Off — Click "Light Source: OFF" to Start</div>
+    <div class="stage-topbar">
+      <div class="canvas-badge" id="canvasStatusOverlay">Status: Light Source Off — Click "Light Source: OFF" to Start</div>
+      <div class="graph-switcher" role="tablist" aria-label="Select Characteristic Graph">
+        <span class="graph-switcher-label">Show Graph:</span>
+        <button type="button" class="graph-tab-btn" data-graph="1" title="Graph 1: Photoelectric Current vs Light Intensity">(1) I vs Intensity</button>
+        <button type="button" class="graph-tab-btn active" data-graph="2" title="Graph 2: Photocurrent vs Collector Potential for Different Intensities">(2) I vs V (Intensities)</button>
+        <button type="button" class="graph-tab-btn" data-graph="3" title="Graph 3: Photocurrent vs Collector Potential for Different Frequencies">(3) I vs V (Frequencies)</button>
+        <button type="button" class="graph-tab-btn" data-graph="4" title="Graph 4: Stopping Potential vs Frequency for Different Metals">(4) V<sub>0</sub> vs &nu; (Metals)</button>
+      </div>
+    </div>
     <canvas id="simCanvas"></canvas>
   </div>
 
@@ -444,7 +497,7 @@
           <span>Light Intensity (I)</span>
           <span class="val" id="intensityVal">80%</span>
         </div>
-        <input type="range" id="sliderIntensity" min="10" max="100" step="5" value="80" />
+        <input type="range" id="sliderIntensity" min="2" max="100" step="1" value="80" />
       </div>
     </div>
 
@@ -506,23 +559,23 @@
 
   <!-- Explanatory Physics Notes at the Lowest Point -->
   <section class="theory-section">
-    <div class="theory-header">Lenard's Experimental Observations (Class 12 Physics)</div>
+    <div class="theory-header">Lenard's Experimental Observations — All 4 Standard Graphs (Class 12 Physics)</div>
     <div class="theory-grid">
       <div class="theory-box">
-        <h3>1. Experimental Setup (Evacuated Quartz Tube)</h3>
-        <p>Lenard enclosed a photosensitive emitter plate (<strong>C</strong>) and a collector plate (<strong>A</strong>) inside an evacuated glass tube with a quartz window. A commutator and rheostat allowed him to vary the potential <strong>V</strong> of collector A from positive (accelerating) to negative (retarding) while measuring current on a microammeter (&mu;A).</p>
+        <h3>Graph (1): Photocurrent vs. Light Intensity</h3>
+        <p>For a fixed frequency (&nu; &gt; &nu;<sub>0</sub>) and accelerating potential, photoelectric current increases <strong>linearly</strong> with light intensity because more photons eject proportionally more photoelectrons per second.</p>
       </div>
       <div class="theory-box">
-        <h3>2. Effect of Light Intensity on Photocurrent</h3>
-        <p>Keeping frequency (&nu; &gt; &nu;<sub>0</sub>) and accelerating potential fixed, increasing light intensity increases the number of photoelectrons emitted per second—so the <strong>saturation current increases proportionally</strong>, while the stopping potential (<strong>-V<sub>0</sub></strong>) stays completely unchanged.</p>
+        <h3>Graph (2): Photocurrent vs. Potential V (Different Intensities)</h3>
+        <p>Higher intensities (I<sub>3</sub> &gt; I<sub>2</sub> &gt; I<sub>1</sub>) produce higher saturation currents, yet all curves converge to the <strong>exact same stopping potential (-V<sub>0</sub>)</strong>—proving K<sub>max</sub> is independent of intensity.</p>
       </div>
       <div class="theory-box">
-        <h3>3. Linear Increase of V<sub>0</sub> with Frequency (&nu;)</h3>
-        <p>At the minimum cut-off frequency <strong>&nu; = &nu;<sub>0</sub></strong>, photoelectrons emerge with zero kinetic energy (<strong>V<sub>0</sub> = 0 V</strong>). As frequency increases (&nu; &gt; &nu;<sub>0</sub>), <strong>V<sub>0</sub> = (h/e)(&nu; &minus; &nu;<sub>0</sub>)</strong> increases <strong>linearly</strong> with &nu;, shifting the intercept <strong>-V<sub>0</sub></strong> further left on the I–V curve.</p>
+        <h3>Graph (3): Photocurrent vs. Potential V (Different Frequencies)</h3>
+        <p>At fixed intensity, higher frequencies (&nu;<sub>3</sub> &gt; &nu;<sub>2</sub> &gt; &nu;<sub>1</sub>) yield the <strong>same saturation current</strong>, while the stopping potential becomes more negative (<strong>|V<sub>03</sub>| &gt; |V<sub>02</sub>| &gt; |V<sub>01</sub>|</strong>).</p>
       </div>
       <div class="theory-box">
-        <h3>4. Threshold Frequency (&nu;<sub>0</sub>)</h3>
-        <p>Below the minimum cut-off frequency <strong>&nu;<sub>0</sub></strong> (characteristic of each metal's work function &phi;<sub>0</sub> = h&nu;<sub>0</sub>), <strong>no photoelectrons are emitted at all</strong>—regardless of how high the light intensity is or how long the metal is illuminated.</p>
+        <h3>Graph (4): Stopping Potential (V<sub>0</sub>) vs. Frequency (&nu;)</h3>
+        <p>Different metals (Cs, Na, Zn) produce <strong>parallel straight lines</strong> of identical slope <strong>h/e</strong>, starting at V<sub>0</sub> = 0 at their respective threshold frequencies (&nu;<sub>0</sub> = &phi;<sub>0</sub>/h).</p>
       </div>
     </div>
   </section>
@@ -538,33 +591,32 @@
   const canvas = document.getElementById("simCanvas");
   const ctx = canvas.getContext("2d");
 
-  // Physical Constants (in eV and 10^15 Hz)
   const h_eVs = 4.135667696;
 
   const metals = {
-    Cs: { name: "Cesium (Cs)", phi: 2.14, colorTop: "#fef08a", colorBot: "#ca8a04" },
-    Na: { name: "Sodium (Na)", phi: 2.75, colorTop: "#e2e8f0", colorBot: "#64748b" },
-    Zn: { name: "Zinc (Zn)",   phi: 4.30, colorTop: "#bae6fd", colorBot: "#0284c7" }
+    Cs: { name: "Cesium (Cs)", short: "Cs", phi: 2.14, colorTop: "#fef08a", colorBot: "#ca8a04", lineCol: "#fbbf24" },
+    Na: { name: "Sodium (Na)", short: "Na", phi: 2.75, colorTop: "#e2e8f0", colorBot: "#64748b", lineCol: "#38bdf8" },
+    Zn: { name: "Zinc (Zn)",   short: "Zn", phi: 4.30, colorTop: "#bae6fd", colorBot: "#0284c7", lineCol: "#c084fc" }
   };
 
-  // Simulation State (Starts with Light Source OFF)
   const state = {
     lightOn: false,
     freq15: 1.20,
     intensity: 80,
     metalKey: "Cs",
     voltage: 2.00,
-    graphTab: "both", // 'both' | 'iv' | 'v0nu'
+    activeGraph: "2",
     autoSweepFreq: false,
     sloMo: false,
     paused: false,
     time: 0,
     wirePhase: 0,
+    collectorHitTimer: 0,
+    displayedCurrent: 0,
     photons: [],
     electrons: []
   };
 
-  // UI References
   const btnLightToggle = document.getElementById("btnLightToggle");
   const sliderFreq = document.getElementById("sliderFreq");
   const freqVal = document.getElementById("freqVal");
@@ -592,13 +644,14 @@
   const btnPause = document.getElementById("btnPause");
   const btnReset = document.getElementById("btnReset");
 
+  const graphTabBtns = document.querySelectorAll(".graph-tab-btn");
+
   const flowStatusPill = document.getElementById("flowStatusPill");
   const canvasStatusOverlay = document.getElementById("canvasStatusOverlay");
   const telCurrent = document.getElementById("telCurrent");
   const telKmax = document.getElementById("telKmax");
   const telV0 = document.getElementById("telV0");
 
-  // Resize Canvas cleanly with DPR
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -609,16 +662,22 @@
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
-  // Convert frequency (10^15 Hz) to visual wavelength color + RGB components
   function freqToStyle(f15) {
-    if (f15 < 0.52) return { hex: "#ef4444", rgb: "239, 68, 68" };     // Red
-    if (f15 < 0.60) return { hex: "#eab308", rgb: "234, 179, 8" };      // Yellow/Green
-    if (f15 < 0.72) return { hex: "#38bdf8", rgb: "56, 189, 248" };     // Blue
-    if (f15 < 0.85) return { hex: "#818cf8", rgb: "129, 140, 248" };    // Violet
-    return { hex: "#c084fc", rgb: "192, 132, 252" };                    // Ultraviolet
+    if (f15 < 0.52) return { hex: "#ef4444", rgb: "239, 68, 68" };
+    if (f15 < 0.60) return { hex: "#eab308", rgb: "234, 179, 8" };
+    if (f15 < 0.72) return { hex: "#38bdf8", rgb: "56, 189, 248" };
+    if (f15 < 0.85) return { hex: "#818cf8", rgb: "129, 140, 248" };
+    return { hex: "#c084fc", rgb: "192, 132, 252" };
   }
 
-  // Exact Photoelectric Calculation
+  function currentAt(v, iSat, v0) {
+    if (iSat <= 0 || v <= -v0) return 0;
+    if (v >= 1.2) return iSat;
+    const span = 1.2 + v0;
+    const frac = (v + v0) / span;
+    return iSat * Math.pow(frac, 0.72);
+  }
+
   function computePhysics() {
     const metal = metals[state.metalKey];
     const nu0 = metal.phi / h_eVs;
@@ -626,25 +685,15 @@
     const photonEnergy = h_eVs * state.freq15;
     const lambdaNm = Math.round(300 / state.freq15);
 
-    const isAtThreshold = state.lightOn && (Math.abs(photonEnergy - metal.phi) <= 0.025);
-    const canEmit = state.lightOn && (photonEnergy >= metal.phi - 0.015);
+    const hasIntensity = state.intensity > 0;
+    const isAtThreshold = state.lightOn && hasIntensity && (Math.abs(photonEnergy - metal.phi) <= 0.025);
+    const canEmit = state.lightOn && hasIntensity && (photonEnergy >= metal.phi - 0.015);
     const kMax = canEmit ? Math.max(0, photonEnergy - metal.phi) : 0;
     const v0 = kMax;
 
-    const iSat = (state.lightOn && photonEnergy > metal.phi + 0.015) ? (state.intensity * 0.65) : 0;
-
-    let current = 0;
-    if (iSat > 0) {
-      if (state.voltage <= -v0) {
-        current = 0;
-      } else if (state.voltage >= 1.2) {
-        current = iSat;
-      } else {
-        const span = 1.2 + v0;
-        const frac = (state.voltage + v0) / span;
-        current = iSat * Math.pow(frac, 0.72);
-      }
-    }
+    const iSat = (state.lightOn && hasIntensity && photonEnergy > metal.phi + 0.015) ? (state.intensity * 0.65) : 0;
+    const steadyCurrent = currentAt(state.voltage, iSat, v0);
+    const current = state.displayedCurrent;
 
     return {
       metal,
@@ -657,6 +706,7 @@
       kMax,
       v0,
       iSat,
+      steadyCurrent,
       current
     };
   }
@@ -694,6 +744,10 @@
     btnPause.textContent = state.paused ? "Resume" : "Pause";
     btnPause.className = state.paused ? "active" : "";
 
+    graphTabBtns.forEach(b => {
+      b.classList.toggle("active", b.dataset.graph === state.activeGraph);
+    });
+
     telCurrent.textContent = phys.current.toFixed(1) + " μA";
     telKmax.textContent = phys.kMax.toFixed(2) + " eV";
     telV0.textContent = phys.v0 > 0.005 ? "-" + phys.v0.toFixed(2) + " V (|V₀| = " + phys.v0.toFixed(2) + " V)" : "0.00 V (Threshold)";
@@ -715,38 +769,63 @@
       flowStatusPill.className = "status-pill status-stop";
       canvasStatusOverlay.textContent = `Status: Below Threshold — ν (${state.freq15.toFixed(2)}) < ν₀ (${phys.nu0.toFixed(2)}×10¹⁵ Hz) — 0.0 μA` + sloMoTag;
       canvasStatusOverlay.style.color = "#f87171";
-    } else if (phys.current <= 0.05) {
+    } else if (phys.steadyCurrent <= 0.05) {
       flowStatusPill.textContent = "STOPPED AT RETARDING POTENTIAL";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = `Status: Electrons Repelled (V ≤ -V₀ = -${phys.v0.toFixed(2)} V) — 0.0 μA` + sloMoTag;
+      canvasStatusOverlay.textContent = `Status: Electrons Repelled Before Collector A (V ≤ -V₀ = -${phys.v0.toFixed(2)} V) — 0.0 μA` + sloMoTag;
       canvasStatusOverlay.style.color = "#fbbf24";
+    } else if (phys.current <= 0.05) {
+      flowStatusPill.textContent = "ELECTRONS IN TRANSIT TO PLATE A";
+      flowStatusPill.className = "status-pill status-stop";
+      canvasStatusOverlay.textContent = "Status: Photons Striking Emitter C — Waiting for Photoelectrons to Reach Collector A..." + sloMoTag;
+      canvasStatusOverlay.style.color = "#38bdf8";
     } else {
       flowStatusPill.textContent = "PHOTOCURRENT FLOWING";
       flowStatusPill.className = "status-pill status-flow";
-      canvasStatusOverlay.textContent = `Status: Photocurrent = ${phys.current.toFixed(1)} μA | Stopping Potential |V₀| = ${phys.v0.toFixed(2)} V` + sloMoTag;
+      canvasStatusOverlay.textContent = `Status: Photoelectrons Reaching Collector A — I = ${phys.current.toFixed(1)} μA | |V₀| = ${phys.v0.toFixed(2)} V` + sloMoTag;
       canvasStatusOverlay.style.color = "#4ade80";
     }
   }
 
-  // Event Listeners
-  btnLightToggle.addEventListener("click", () => { state.lightOn = !state.lightOn; updateUI(); });
+  graphTabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeGraph = btn.dataset.graph;
+      updateUI();
+    });
+  });
+
+  btnLightToggle.addEventListener("click", () => {
+    state.lightOn = !state.lightOn;
+    if (!state.lightOn) {
+      state.collectorHitTimer = 0;
+      state.displayedCurrent = 0;
+    }
+    updateUI();
+  });
+
   sliderFreq.addEventListener("input", (e) => {
     state.autoSweepFreq = false;
     state.freq15 = Number(e.target.value);
     updateUI();
   });
+
   btnSetNu0.addEventListener("click", () => {
     state.autoSweepFreq = false;
     state.lightOn = true;
     const nu0 = metals[state.metalKey].phi / h_eVs;
     state.freq15 = Number(nu0.toFixed(2));
     state.voltage = 0.00;
+    state.activeGraph = "4";
+    state.collectorHitTimer = 0;
+    state.displayedCurrent = 0;
     updateUI();
   });
+
   btnAutoSweepFreq.addEventListener("click", () => {
     state.autoSweepFreq = !state.autoSweepFreq;
     if (state.autoSweepFreq) {
       state.lightOn = true;
+      state.activeGraph = "4";
       const nu0 = metals[state.metalKey].phi / h_eVs;
       if (state.freq15 >= 1.58 || state.freq15 < nu0) {
         state.freq15 = Number(nu0.toFixed(2));
@@ -754,7 +833,11 @@
     }
     updateUI();
   });
-  sliderIntensity.addEventListener("input", (e) => { state.intensity = Number(e.target.value); updateUI(); });
+
+  sliderIntensity.addEventListener("input", (e) => {
+    state.intensity = Number(e.target.value);
+    updateUI();
+  });
 
   btnMetalCs.addEventListener("click", () => { state.metalKey = "Cs"; updateUI(); });
   btnMetalNa.addEventListener("click", () => { state.metalKey = "Na"; updateUI(); });
@@ -777,6 +860,7 @@
   btnPresetSaturation.addEventListener("click", () => {
     state.autoSweepFreq = false;
     state.lightOn = true; state.metalKey = "Cs"; state.freq15 = 1.15; state.intensity = 90; state.voltage = 2.50;
+    state.activeGraph = "2";
     updateUI();
   });
 
@@ -785,6 +869,9 @@
     state.lightOn = true; state.metalKey = "Na"; state.freq15 = 1.15; state.intensity = 85;
     const phys = computePhysics();
     state.voltage = -Number(phys.v0.toFixed(2));
+    state.activeGraph = "3";
+    state.collectorHitTimer = 0;
+    state.displayedCurrent = 0;
     updateUI();
   });
 
@@ -792,9 +879,12 @@
     state.autoSweepFreq = false;
     state.lightOn = true; state.metalKey = "Na";
     const nu0 = metals.Na.phi / h_eVs;
-    state.freq15 = Number(nu0.toFixed(2)); // Exact threshold frequency -> V0 = 0 V
+    state.freq15 = Number(nu0.toFixed(2));
     state.intensity = 85;
     state.voltage = 0.00;
+    state.activeGraph = "4";
+    state.collectorHitTimer = 0;
+    state.displayedCurrent = 0;
     updateUI();
   });
 
@@ -803,11 +893,12 @@
   btnReset.addEventListener("click", () => {
     state.autoSweepFreq = false;
     state.lightOn = false; state.freq15 = 1.20; state.intensity = 80; state.metalKey = "Cs";
-    state.voltage = 2.00; state.sloMo = false; state.paused = false; state.photons = []; state.electrons = [];
+    state.voltage = 2.00; state.activeGraph = "2"; state.sloMo = false; state.paused = false;
+    state.collectorHitTimer = 0; state.displayedCurrent = 0;
+    state.photons = []; state.electrons = [];
     updateUI();
   });
 
-  // --- POLISHED ANALOG + DIGITAL MICROAMMETER GAUGE ---
   function drawMicroammeter(mx, my, currentUa) {
     ctx.save();
     const r = 34;
@@ -900,7 +991,6 @@
     ctx.restore();
   }
 
-  // --- POLISHED VOLTMETER GAUGE ---
   function drawVoltmeter(vx, vy, volts) {
     ctx.save();
     const r = 34;
@@ -997,14 +1087,12 @@
     ctx.restore();
   }
 
-  // --- POLISHED LIVE I-V CHARACTERISTIC GRAPH ---
-  function drawIVGraph(gx, gy, gw, gh, phys) {
-    ctx.save();
+  function drawGraphShell(gx, gy, gw, gh, title, subtitle) {
     const cardGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
-    cardGrad.addColorStop(0, "rgba(15, 23, 42, 0.92)");
-    cardGrad.addColorStop(1, "rgba(9, 14, 28, 0.96)");
+    cardGrad.addColorStop(0, "rgba(15, 23, 42, 0.94)");
+    cardGrad.addColorStop(1, "rgba(9, 14, 28, 0.98)");
     ctx.fillStyle = cardGrad;
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(gx, gy, gw, gh, 12);
@@ -1012,11 +1100,137 @@
     ctx.stroke();
 
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 11.5px system-ui";
+    ctx.font = "bold 12px system-ui";
     ctx.textAlign = "left";
-    ctx.fillText("1. Photocurrent (I) vs. Collector Potential (V)", gx + 12, gy + 19);
+    ctx.fillText(title, gx + 14, gy + 22);
 
-    const padL = 34, padR = 14, padT = 30, padB = 24;
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10.5px system-ui";
+    ctx.fillText(subtitle, gx + 14, gy + 38);
+  }
+
+  function drawGraph1_CurrentVsIntensity(gx, gy, gw, gh, phys) {
+    ctx.save();
+    drawGraphShell(
+      gx, gy, gw, gh,
+      "(1) Photoelectric Current (I) vs. Light Intensity",
+      `Fixed ν = ${state.freq15.toFixed(2)}×10¹⁵ Hz, V = ${(state.voltage >= 0 ? "+" : "") + state.voltage.toFixed(2)} V`
+    );
+
+    const padL = 44, padR = 20, padT = 54, padB = 36;
+    const plotX = gx + padL;
+    const plotY = gy + padT;
+    const plotW = gw - padL - padR;
+    const plotH = gh - padT - padB;
+
+    const iMax = 70.0;
+    const toPxX = (pct) => plotX + (pct / 100) * plotW;
+    const toPxY = (curr) => plotY + plotH - (Math.min(iMax, curr) / iMax) * plotH;
+    const zeroY = toPxY(0);
+
+    ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
+    ctx.lineWidth = 1;
+    for (let p = 20; p <= 100; p += 20) {
+      const x = toPxX(p);
+      ctx.beginPath(); ctx.moveTo(x, plotY); ctx.lineTo(x, zeroY); ctx.stroke();
+    }
+    for (let c = 15; c <= 60; c += 15) {
+      const y = toPxY(c);
+      ctx.beginPath(); ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(plotX, zeroY);
+    ctx.lineTo(plotX + plotW, zeroY);
+    ctx.moveTo(plotX, plotY);
+    ctx.lineTo(plotX, zeroY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px system-ui";
+    ctx.textAlign = "center";
+    for (let p = 0; p <= 100; p += 20) {
+      ctx.fillText(p + "%", toPxX(p), zeroY + 14);
+    }
+    ctx.fillText("Intensity of Light (I)", plotX + plotW * 0.5, zeroY + 28);
+
+    ctx.textAlign = "right";
+    ctx.fillText("I (μA)", plotX - 6, plotY + 6);
+    for (let c = 0; c <= 60; c += 20) {
+      ctx.fillText(String(c), plotX - 6, toPxY(c) + 3);
+    }
+
+    const unitSat = (h_eVs * state.freq15 > phys.metal.phi + 0.015) ? 0.65 : 0;
+    const v0Ideal = Math.max(0, h_eVs * state.freq15 - phys.metal.phi);
+    const cAt100 = currentAt(state.voltage, 100 * unitSat, v0Ideal);
+
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(0), zeroY);
+    ctx.lineTo(toPxX(100), toPxY(cAt100));
+    ctx.stroke();
+    ctx.restore();
+
+    const activeInt = state.lightOn ? state.intensity : 0;
+    const opX = toPxX(activeInt);
+    const opY = toPxY(phys.current);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.5)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(opX, zeroY);
+    ctx.lineTo(opX, opY);
+    ctx.lineTo(plotX, opY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = "#22c55e";
+    ctx.shadowColor = "rgba(34, 197, 94, 0.9)";
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(opX, opY, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 10.5px system-ui";
+    ctx.textAlign = "left";
+    const lblX = Math.min(opX + 10, plotX + plotW - 105);
+    const lblY = Math.max(opY - 10, plotY + 14);
+    ctx.fillText(`(${activeInt}%, ${phys.current.toFixed(1)} μA)`, lblX, lblY);
+
+    if (cAt100 <= 0.05) {
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "bold 10.5px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Current = 0 (ν < ν₀ or V ≤ -V₀)", plotX + plotW * 0.5, plotY + plotH * 0.45);
+    }
+
+    ctx.restore();
+  }
+
+  function drawGraph2_CurrentVsVolt_Intensities(gx, gy, gw, gh, phys) {
+    ctx.save();
+    const v0Display = Math.max(0, h_eVs * state.freq15 - phys.metal.phi);
+    drawGraphShell(
+      gx, gy, gw, gh,
+      "(2) Photocurrent (I) vs. Collector Potential (V) — Different Intensities",
+      `Fixed ν = ${state.freq15.toFixed(2)}×10¹⁵ Hz | Same -V₀ = -${v0Display.toFixed(2)} V for all intensities`
+    );
+
+    const padL = 38, padR = 18, padT = 54, padB = 34;
     const plotX = gx + padL;
     const plotY = gy + padT;
     const plotW = gw - padL - padR;
@@ -1024,135 +1238,123 @@
 
     const vMin = -4.5, vMax = 4.0;
     const iMax = 70.0;
-
     const toPxX = (v) => plotX + ((v - vMin) / (vMax - vMin)) * plotW;
     const toPxY = (curr) => plotY + plotH - (Math.min(iMax, curr) / iMax) * plotH;
 
-    // Subtle Graph Grid
+    const zeroX = toPxX(0);
+    const zeroY = toPxY(0);
+
     ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
     ctx.lineWidth = 1;
     for (let v = -4; v <= 4; v += 1) {
       const x = toPxX(v);
-      ctx.beginPath(); ctx.moveTo(x, plotY); ctx.lineTo(x, plotY + plotH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, plotY); ctx.lineTo(x, zeroY); ctx.stroke();
     }
-    for (let c = 0; c <= 60; c += 20) {
+    for (let c = 15; c <= 60; c += 15) {
       const y = toPxY(c);
       ctx.beginPath(); ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); ctx.stroke();
     }
 
-    // Primary X & Y Axes
-    const zeroX = toPxX(0);
-    const zeroY = toPxY(0);
     ctx.strokeStyle = "#94a3b8";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(plotX, zeroY);
     ctx.lineTo(plotX + plotW, zeroY);
     ctx.moveTo(zeroX, plotY);
-    ctx.lineTo(zeroX, plotY + plotH);
+    ctx.lineTo(zeroX, zeroY);
     ctx.stroke();
 
-    // Axis Tick Labels
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "9.5px system-ui";
+    ctx.font = "10px system-ui";
     ctx.textAlign = "center";
     for (let v = -4; v <= 4; v += 2) {
-      if (v !== 0) ctx.fillText((v > 0 ? "+" : "") + v + "V", toPxX(v), zeroY + 12);
+      if (v !== 0) ctx.fillText((v > 0 ? "+" : "") + v + "V", toPxX(v), zeroY + 14);
     }
+    ctx.fillText("Collector Potential V (Volts)", plotX + plotW * 0.5, zeroY + 27);
     ctx.textAlign = "right";
     ctx.fillText("I (μA)", zeroX - 5, plotY + 8);
-    ctx.fillText("0", zeroX - 5, zeroY + 11);
+    ctx.fillText("0", zeroX - 5, zeroY + 12);
 
-    // Draw I-V Curve with Gradient Area Fill
-    if (phys.iSat > 0) {
-      const curvePoints = [];
-      for (let s = 0; s <= 90; s++) {
-        const v = vMin + (s / 90) * (vMax - vMin);
-        let c = 0;
-        if (v > -phys.v0) {
-          if (v >= 1.2) c = phys.iSat;
-          else c = phys.iSat * Math.pow((v + phys.v0) / (1.2 + phys.v0), 0.72);
+    const hasEmission = h_eVs * state.freq15 > phys.metal.phi + 0.015;
+    if (hasEmission) {
+      const refCurves = [
+        { pct: 35, label: "I₁ (35%)", col: "rgba(148, 163, 184, 0.55)" },
+        { pct: 65, label: "I₂ (65%)", col: "rgba(129, 140, 248, 0.65)" },
+        { pct: 100, label: "I₃ (100%)", col: "rgba(251, 191, 36, 0.65)" }
+      ];
+
+      refCurves.forEach(rc => {
+        const sat = rc.pct * 0.65;
+        ctx.save();
+        ctx.strokeStyle = rc.col;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let s = 0; s <= 80; s++) {
+          const v = vMin + (s / 80) * (vMax - vMin);
+          const c = currentAt(v, sat, v0Display);
+          const px = toPxX(v), py = toPxY(c);
+          s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
         }
-        curvePoints.push({ x: toPxX(v), y: toPxY(c) });
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = rc.col;
+        ctx.font = "9.5px system-ui";
+        ctx.textAlign = "right";
+        ctx.fillText(rc.label, plotX + plotW - 4, toPxY(sat) - 4);
+      });
+
+      if (state.lightOn && state.intensity > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.shadowColor = "rgba(56, 189, 248, 0.7)";
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let s = 0; s <= 90; s++) {
+          const v = vMin + (s / 90) * (vMax - vMin);
+          const c = currentAt(v, phys.iSat, v0Display);
+          const px = toPxX(v), py = toPxY(c);
+          s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
       }
 
-      const areaGrad = ctx.createLinearGradient(0, plotY, 0, zeroY);
-      areaGrad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
-      areaGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
-      ctx.fillStyle = areaGrad;
-      ctx.beginPath();
-      ctx.moveTo(curvePoints[0].x, zeroY);
-      for (const pt of curvePoints) ctx.lineTo(pt.x, pt.y);
-      ctx.lineTo(curvePoints[curvePoints.length - 1].x, zeroY);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.save();
-      ctx.strokeStyle = "#38bdf8";
-      ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
-      ctx.shadowBlur = 8;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      curvePoints.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-      ctx.stroke();
-      ctx.restore();
-
-      // Stopping Potential (-V0) Highlight Marker
-      if (phys.v0 <= 4.5) {
-        const stopX = toPxX(-phys.v0);
+      if (v0Display <= 4.5) {
+        const stopX = toPxX(-v0Display);
         ctx.fillStyle = "#fbbf24";
         ctx.beginPath();
-        ctx.arc(stopX, zeroY, 4.5, 0, Math.PI * 2);
+        ctx.arc(stopX, zeroY, 5, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(stopX - 36, zeroY - 22, 72, 15, 4);
-        ctx.fill();
-        ctx.stroke();
 
         ctx.fillStyle = "#fde047";
-        ctx.font = "bold 9px system-ui";
+        ctx.font = "bold 9.5px system-ui";
         ctx.textAlign = "center";
-        ctx.fillText(`-V₀ = -${phys.v0.toFixed(2)}V`, stopX, zeroY - 12);
+        ctx.fillText(`-V₀ = -${v0Display.toFixed(2)}V`, stopX, zeroY - 10);
       }
-    } else if (phys.isAtThreshold) {
-      // Highlight V0 = 0 at origin when at threshold frequency
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.arc(zeroX, zeroY, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fde047";
-      ctx.font = "bold 9.5px system-ui";
-      ctx.textAlign = "right";
-      ctx.fillText("ν = ν₀ → V₀ = 0 V", zeroX - 8, zeroY - 8);
     }
 
-    // Dashed Crosshairs & Operating Point Dot (V, I)
     const opX = toPxX(state.voltage);
     const opY = toPxY(phys.current);
-
     ctx.save();
     ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
     ctx.setLineDash([4, 4]);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(opX, zeroY);
-    ctx.lineTo(opX, opY);
-    ctx.lineTo(zeroX, opY);
+    ctx.moveTo(opX, zeroY); ctx.lineTo(opX, opY); ctx.lineTo(zeroX, opY);
     ctx.stroke();
     ctx.restore();
 
     ctx.save();
     ctx.fillStyle = "#22c55e";
-    ctx.shadowColor = "rgba(34, 197, 94, 0.85)";
+    ctx.shadowColor = "rgba(34, 197, 94, 0.9)";
     ctx.shadowBlur = 10;
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(opX, opY, 5.5, 0, Math.PI * 2);
+    ctx.arc(opX, opY, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
@@ -1160,26 +1362,157 @@
     ctx.restore();
   }
 
-  // --- LINEAR STOPPING POTENTIAL (V0) VS. FREQUENCY (ν) GRAPH ---
-  function drawV0FreqGraph(gx, gy, gw, gh, phys) {
+  function drawGraph3_CurrentVsVolt_Frequencies(gx, gy, gw, gh, phys) {
     ctx.save();
-    const cardGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
-    cardGrad.addColorStop(0, "rgba(15, 23, 42, 0.92)");
-    cardGrad.addColorStop(1, "rgba(9, 14, 28, 0.96)");
-    ctx.fillStyle = cardGrad;
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    drawGraphShell(
+      gx, gy, gw, gh,
+      "(3) Photocurrent (I) vs. Collector Potential (V) — Different Frequencies",
+      `Fixed Intensity = ${state.intensity}% | Same I_sat = ${(state.intensity * 0.65).toFixed(1)} μA, different -V₀`
+    );
+
+    const padL = 38, padR = 18, padT = 54, padB = 34;
+    const plotX = gx + padL;
+    const plotY = gy + padT;
+    const plotW = gw - padL - padR;
+    const plotH = gh - padT - padB;
+
+    const vMin = -4.5, vMax = 4.0;
+    const iMax = 70.0;
+    const toPxX = (v) => plotX + ((v - vMin) / (vMax - vMin)) * plotW;
+    const toPxY = (curr) => plotY + plotH - (Math.min(iMax, curr) / iMax) * plotH;
+
+    const zeroX = toPxX(0);
+    const zeroY = toPxY(0);
+
+    ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
+    ctx.lineWidth = 1;
+    for (let v = -4; v <= 4; v += 1) {
+      const x = toPxX(v);
+      ctx.beginPath(); ctx.moveTo(x, plotY); ctx.lineTo(x, zeroY); ctx.stroke();
+    }
+    for (let c = 15; c <= 60; c += 15) {
+      const y = toPxY(c);
+      ctx.beginPath(); ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#94a3b8";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(gx, gy, gw, gh, 12);
-    ctx.fill();
+    ctx.moveTo(plotX, zeroY);
+    ctx.lineTo(plotX + plotW, zeroY);
+    ctx.moveTo(zeroX, plotY);
+    ctx.lineTo(zeroX, zeroY);
     ctx.stroke();
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 11.5px system-ui";
-    ctx.textAlign = "left";
-    ctx.fillText("2. Stopping Potential (V₀) vs. Frequency (ν) — Linear Law", gx + 12, gy + 19);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px system-ui";
+    ctx.textAlign = "center";
+    for (let v = -4; v <= 4; v += 2) {
+      if (v !== 0) ctx.fillText((v > 0 ? "+" : "") + v + "V", toPxX(v), zeroY + 14);
+    }
+    ctx.fillText("Collector Potential V (Volts)", plotX + plotW * 0.5, zeroY + 27);
+    ctx.textAlign = "right";
+    ctx.fillText("I (μA)", zeroX - 5, plotY + 8);
+    ctx.fillText("0", zeroX - 5, zeroY + 12);
 
-    const padL = 40, padR = 16, padT = 30, padB = 26;
+    const sat = state.intensity * 0.65;
+    const nu0 = phys.nu0;
+    const refFreqs = [
+      { f: nu0 + 0.18, tag: "ν₁", col: "rgba(148, 163, 184, 0.65)" },
+      { f: nu0 + 0.45, tag: "ν₂", col: "rgba(251, 191, 36, 0.72)" },
+      { f: nu0 + 0.75, tag: "ν₃", col: "rgba(192, 132, 252, 0.78)" }
+    ];
+
+    if (sat > 0) {
+      refFreqs.forEach(rf => {
+        const v0Ref = Math.max(0, h_eVs * rf.f - phys.metal.phi);
+        ctx.save();
+        ctx.strokeStyle = rf.col;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let s = 0; s <= 85; s++) {
+          const v = vMin + (s / 85) * (vMax - vMin);
+          const c = currentAt(v, sat, v0Ref);
+          const px = toPxX(v), py = toPxY(c);
+          s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        if (v0Ref <= 4.4) {
+          const sx = toPxX(-v0Ref);
+          ctx.fillStyle = rf.col;
+          ctx.beginPath();
+          ctx.arc(sx, zeroY, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "bold 9px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText(`-V₀(${rf.tag})`, sx, zeroY - 9);
+        }
+      });
+    }
+
+    if (phys.iSat > 0) {
+      ctx.save();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.shadowColor = "rgba(56, 189, 248, 0.7)";
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let s = 0; s <= 90; s++) {
+        const v = vMin + (s / 90) * (vMax - vMin);
+        const c = currentAt(v, phys.iSat, phys.v0);
+        const px = toPxX(v), py = toPxY(c);
+        s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (phys.v0 <= 4.5) {
+        const stopX = toPxX(-phys.v0);
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(stopX, zeroY, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const opX = toPxX(state.voltage);
+    const opY = toPxY(phys.current);
+    ctx.save();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(opX, zeroY); ctx.lineTo(opX, opY); ctx.lineTo(zeroX, opY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = "#22c55e";
+    ctx.shadowColor = "rgba(34, 197, 94, 0.9)";
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(opX, opY, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawGraph4_V0VsFreq_Metals(gx, gy, gw, gh, phys) {
+    ctx.save();
+    drawGraphShell(
+      gx, gy, gw, gh,
+      "(4) Stopping Potential (V₀) vs. Frequency (ν) — Different Metals",
+      `Parallel lines of slope h/e | Active ${phys.metal.short}: ν₀ = ${phys.nu0.toFixed(2)}×10¹⁵ Hz → V₀ = 0 V`
+    );
+
+    const padL = 42, padR = 18, padT = 54, padB = 34;
     const plotX = gx + padL;
     const plotY = gy + padT;
     const plotW = gw - padL - padR;
@@ -1190,22 +1523,19 @@
 
     const toPxX = (f) => plotX + ((f - fMin) / (fMax - fMin)) * plotW;
     const toPxY = (v) => plotY + plotH - (Math.min(vMax, Math.max(0, v)) / vMax) * plotH;
-
     const zeroY = toPxY(0);
 
-    // Subtle Grid
     ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
     ctx.lineWidth = 1;
     for (let f = 0.5; f <= 1.6; f += 0.25) {
       const x = toPxX(f);
-      ctx.beginPath(); ctx.moveTo(x, plotY); ctx.lineTo(x, plotY + plotH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, plotY); ctx.lineTo(x, zeroY); ctx.stroke();
     }
     for (let v = 1; v <= 4; v += 1) {
       const y = toPxY(v);
       ctx.beginPath(); ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); ctx.stroke();
     }
 
-    // X & Y Axes
     ctx.strokeStyle = "#94a3b8";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -1215,58 +1545,62 @@
     ctx.lineTo(plotX, zeroY);
     ctx.stroke();
 
-    // Axis Labels
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "9.5px system-ui";
+    ctx.font = "10px system-ui";
     ctx.textAlign = "center";
-    for (let f = 0.5; f <= 1.5; f += 0.5) {
-      ctx.fillText(f.toFixed(1), toPxX(f), zeroY + 12);
+    for (let f = 0.5; f <= 1.5; f += 0.25) {
+      ctx.fillText(f.toFixed(2), toPxX(f), zeroY + 14);
     }
+    ctx.fillText("Incident Frequency ν (×10¹⁵ Hz)", plotX + plotW * 0.5, zeroY + 27);
+
     ctx.textAlign = "right";
-    ctx.fillText("ν (×10¹⁵ Hz)", plotX + plotW, zeroY + 21);
-    ctx.fillText("V₀ (V)", plotX - 5, plotY + 8);
-    ctx.fillText("0", plotX - 6, zeroY + 4);
-    ctx.fillText("2V", plotX - 6, toPxY(2) + 3);
-    ctx.fillText("4V", plotX - 6, toPxY(4) + 3);
+    ctx.fillText("V₀ (V)", plotX - 5, plotY + 6);
+    for (let v = 0; v <= 4; v += 1) {
+      ctx.fillText(v + "V", plotX - 6, toPxY(v) + 3);
+    }
 
-    // Linear Line: V0 = (h/e)*(nu - nu0) for nu >= nu0
-    const nu0 = phys.nu0;
-    const xStart = toPxX(nu0);
-    const vAtMax = Math.max(0, h_eVs * (fMax - nu0));
-    const xEnd = toPxX(fMax);
-    const yEnd = toPxY(vAtMax);
+    Object.keys(metals).forEach(key => {
+      const m = metals[key];
+      const mNu0 = m.phi / h_eVs;
+      const isSelected = key === state.metalKey;
+      const x0 = toPxX(mNu0);
+      const y0 = zeroY;
+      const vEnd = Math.max(0, h_eVs * (fMax - mNu0));
+      const x1 = toPxX(fMax);
+      const y1 = toPxY(vEnd);
 
-    ctx.save();
-    ctx.strokeStyle = "#fbbf24";
-    ctx.shadowColor = "rgba(251, 191, 36, 0.55)";
-    ctx.shadowBlur = 8;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(xStart, zeroY);
-    ctx.lineTo(xEnd, yEnd);
-    ctx.stroke();
-    ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = m.lineCol;
+      ctx.globalAlpha = isSelected ? 1.0 : 0.45;
+      if (isSelected) {
+        ctx.shadowColor = m.lineCol;
+        ctx.shadowBlur = 9;
+      } else {
+        ctx.setLineDash([4, 3]);
+      }
+      ctx.lineWidth = isSelected ? 2.8 : 1.7;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+      ctx.restore();
 
-    // Threshold Frequency Intercept Dot (nu = nu0, V0 = 0)
-    ctx.fillStyle = "#f87171";
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(xStart, zeroY, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+      ctx.fillStyle = m.lineCol;
+      ctx.beginPath();
+      ctx.arc(x0, y0, isSelected ? 4.8 : 3.4, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = "#fca5a5";
-    ctx.font = "bold 9px system-ui";
-    ctx.textAlign = "left";
-    ctx.fillText(`ν₀ = ${nu0.toFixed(2)} (V₀=0)`, Math.min(xStart + 6, plotX + plotW - 76), zeroY - 6);
+      ctx.fillStyle = m.lineCol;
+      ctx.font = isSelected ? "bold 10px system-ui" : "9.5px system-ui";
+      ctx.textAlign = "right";
+      ctx.fillText(`${m.short} (ν₀=${mNu0.toFixed(2)})`, x1 - 4, Math.max(plotY + 12, y1 - 5));
+    });
 
-    // Current Live Point on V0-nu Line
     const curX = toPxX(state.freq15);
     const curY = toPxY(phys.v0);
 
     ctx.save();
-    ctx.strokeStyle = "rgba(192, 132, 252, 0.55)";
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.55)";
     ctx.setLineDash([3, 3]);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -1277,45 +1611,42 @@
     ctx.restore();
 
     ctx.save();
-    ctx.fillStyle = "#c084fc";
-    ctx.shadowColor = "rgba(192, 132, 252, 0.9)";
+    ctx.fillStyle = "#22c55e";
+    ctx.shadowColor = "rgba(34, 197, 94, 0.95)";
     ctx.shadowBlur = 10;
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+    ctx.arc(curX, curY, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
-    // Live Coordinate Callout
-    ctx.fillStyle = "#e9d5ff";
-    ctx.font = "bold 9.5px system-ui";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 10px system-ui";
     ctx.textAlign = "left";
-    const labelX = Math.min(curX + 8, plotX + plotW - 88);
-    const labelY = Math.max(curY - 8, plotY + 12);
-    ctx.fillText(`(${state.freq15.toFixed(2)}, ${phys.v0.toFixed(2)}V)`, labelX, labelY);
+    const lx = Math.min(curX + 9, plotX + plotW - 95);
+    const ly = Math.max(curY - 9, plotY + 14);
+    ctx.fillText(`(${state.freq15.toFixed(2)}, ${phys.v0.toFixed(2)}V)`, lx, ly);
 
     ctx.restore();
   }
 
-  // --- COMPACT VISUAL COLOR KEY ---
   function drawLegend(lx, ly, lw, beamColor) {
     ctx.save();
     ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
     ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.roundRect(lx, ly, lw, 44, 9);
+    ctx.roundRect(lx, ly, lw, 38, 9);
     ctx.fill();
     ctx.stroke();
 
     ctx.font = "10.5px system-ui";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    const cy = ly + 22;
+    const cy = ly + 19;
 
-    // Item 1: Photons
     ctx.strokeStyle = beamColor;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1324,7 +1655,6 @@
     ctx.fillStyle = "#cbd5e1";
     ctx.fillText("Photons (hν)", lx + 25, cy);
 
-    // Item 2: Photoelectrons
     const x2 = lx + lw * 0.36;
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
@@ -1333,19 +1663,17 @@
     ctx.fillStyle = "#cbd5e1";
     ctx.fillText("Electrons (e⁻)", x2 + 9, cy);
 
-    // Item 3: V0-nu Point
-    const x3 = lx + lw * 0.71;
-    ctx.fillStyle = "#c084fc";
+    const x3 = lx + lw * 0.70;
+    ctx.fillStyle = "#22c55e";
     ctx.beginPath();
     ctx.arc(x3, cy, 3.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillText("(ν, V₀)", x3 + 9, cy);
+    ctx.fillText("Live Point", x3 + 9, cy);
 
     ctx.restore();
   }
 
-  // Main Animation Loop
   let lastTs = performance.now();
   function loop(ts) {
     const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -1354,19 +1682,17 @@
     const dt = rawDt * timeScale;
     state.time += dt;
 
-    // Auto-sweep frequency mode so students can watch V0 rise linearly from 0
     if (state.autoSweepFreq && !state.paused) {
       state.freq15 += rawDt * 0.14;
       if (state.freq15 >= 1.60) {
         state.freq15 = 1.60;
         state.autoSweepFreq = false;
       }
-      updateUI();
     }
 
     const w = canvas.getBoundingClientRect().width;
     const h = canvas.getBoundingClientRect().height;
-    const phys = computePhysics();
+    const physBefore = computePhysics();
     const beamStyle = freqToStyle(state.freq15);
     const beamColor = beamStyle.hex;
 
@@ -1386,28 +1712,28 @@
     }
 
     const isWide = w >= 860;
-    const leftAreaW = isWide ? w * 0.56 : w;
+    const leftAreaW = isWide ? w * 0.55 : w;
 
     if (isWide) {
       ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(leftAreaW, 14);
-      ctx.lineTo(leftAreaW, h - 14);
+      ctx.moveTo(leftAreaW, 12);
+      ctx.lineTo(leftAreaW, h - 12);
       ctx.stroke();
     }
 
     const tubeCenterX = leftAreaW * 0.5;
-    const tubeCenterY = isWide ? 245 : 230;
+    const tubeCenterY = isWide ? 205 : 195;
     const tubeW = Math.min(390, leftAreaW - 110);
-    const tubeH = 128;
+    const tubeH = 124;
 
     const emitterX = tubeCenterX - tubeW * 0.33;
     const collectorX = tubeCenterX + tubeW * 0.33;
 
-    // --- 1. OPTICAL COLLIMATOR LIGHT SOURCE ---
+    // 1. Optical Collimator Light Source
     const lampX = tubeCenterX + 8;
-    const lampY = 92;
+    const lampY = 58;
     const aimAngle = Math.atan2(tubeCenterY - lampY, emitterX - lampX);
 
     ctx.strokeStyle = "#334155";
@@ -1427,7 +1753,7 @@
     housingGrad.addColorStop(0.5, "#1e293b");
     housingGrad.addColorStop(1, "#0f172a");
     ctx.fillStyle = housingGrad;
-    ctx.strokeStyle = state.lightOn ? beamColor : "#475569";
+    ctx.strokeStyle = (state.lightOn && state.intensity > 0) ? beamColor : "#475569";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(-24, -15, 48, 30, 5);
@@ -1444,11 +1770,11 @@
     }
 
     ctx.save();
-    if (state.lightOn) {
+    if (state.lightOn && state.intensity > 0) {
       ctx.shadowColor = beamColor;
       ctx.shadowBlur = 16;
     }
-    ctx.fillStyle = state.lightOn ? beamColor : "#334155";
+    ctx.fillStyle = (state.lightOn && state.intensity > 0) ? beamColor : "#334155";
     ctx.beginPath();
     ctx.roundRect(21, -11, 7, 22, 3);
     ctx.fill();
@@ -1460,7 +1786,7 @@
     ctx.textAlign = "left";
     ctx.fillText("Monochromatic Light Source", lampX + 34, lampY - 4);
 
-    // --- 2. 3D EVACUATED QUARTZ TUBE ---
+    // 2. 3D Evacuated Quartz Tube
     ctx.save();
     const tubeLeft = tubeCenterX - tubeW * 0.5;
     const tubeTop = tubeCenterY - tubeH * 0.5;
@@ -1504,10 +1830,10 @@
     ctx.fillText("Quartz Window", tubeCenterX - 54, tubeTop - 7);
     ctx.restore();
 
-    // Metallic Emitter Plate (C)
+    // Emitter Plate (C)
     const emGrad = ctx.createLinearGradient(emitterX - 7, tubeCenterY - 36, emitterX + 7, tubeCenterY + 36);
-    emGrad.addColorStop(0, phys.metal.colorTop);
-    emGrad.addColorStop(1, phys.metal.colorBot);
+    emGrad.addColorStop(0, physBefore.metal.colorTop);
+    emGrad.addColorStop(1, physBefore.metal.colorBot);
     ctx.fillStyle = emGrad;
     ctx.strokeStyle = "#f8fafc";
     ctx.lineWidth = 1.5;
@@ -1521,7 +1847,7 @@
     ctx.textAlign = "center";
     ctx.fillText(`Emitter (C): ${state.metalKey}`, emitterX, tubeCenterY - 44);
 
-    // Metallic Collector Plate (A) with Polarity Glow
+    // Collector Plate (A)
     const colColor = state.voltage > 0.05 ? "#22c55e" : (state.voltage < -0.05 ? "#ef4444" : "#94a3b8");
     ctx.save();
     if (Math.abs(state.voltage) > 0.05) {
@@ -1541,8 +1867,8 @@
     const polStr = state.voltage > 0.05 ? "(+)" : (state.voltage < -0.05 ? "(-)" : "(0V)");
     ctx.fillText(`Collector (A) ${polStr}`, collectorX, tubeCenterY - 44);
 
-    // --- 3. VOLUMETRIC LIGHT BEAM & WAVE-PACKET PHOTONS ---
-    if (state.lightOn) {
+    // 3. Volumetric Light Beam & Wave-Packet Photons
+    if (state.lightOn && state.intensity > 0) {
       const intensityFrac = state.intensity / 100;
       const beamGrad = ctx.createLinearGradient(lampX, lampY, emitterX, tubeCenterY);
       beamGrad.addColorStop(0, `rgba(${beamStyle.rgb}, ${0.32 * intensityFrac})`);
@@ -1558,7 +1884,8 @@
       ctx.fill();
       ctx.restore();
 
-      if (!state.paused && Math.random() < intensityFrac * 0.52 * (state.sloMo ? 0.25 : 1.0)) {
+      const spawnChance = Math.max(0.04, intensityFrac * 0.55) * (state.sloMo ? 0.28 : 1.0);
+      if (!state.paused && Math.random() < spawnChance) {
         const targetY = tubeCenterY + (Math.random() - 0.5) * 54;
         state.photons.push({
           x: lampX + Math.cos(aimAngle) * 24,
@@ -1579,9 +1906,9 @@
 
       if (p.progress >= 1) {
         state.photons.splice(i, 1);
-        if (phys.canEmit && phys.kMax > 0.01) {
+        if (physBefore.canEmit && physBefore.kMax > 0.01) {
           const keFraction = Math.pow(Math.random(), 0.65);
-          const initKe = phys.kMax * keFraction;
+          const initKe = physBefore.kMax * keFraction;
           const v0Speed = 75 + Math.sqrt(initKe) * 115;
           state.electrons.push({
             x: emitterX + 9,
@@ -1618,8 +1945,10 @@
       ctx.restore();
     }
 
-    // --- 4. LUMINOUS PHOTOELECTRONS WITH TRAILS ---
+    // 4. Luminous Photoelectrons & Collector Arrival Detection
     const accelX = state.voltage * 145;
+    let electronsArrivedThisFrame = 0;
+
     for (let i = state.electrons.length - 1; i >= 0; i--) {
       const el = state.electrons[i];
       if (!state.paused) {
@@ -1630,7 +1959,13 @@
         el.y += el.vy * dt;
       }
 
-      if (el.x >= collectorX - 7 || el.x < emitterX + 6) {
+      if (el.x >= collectorX - 7) {
+        electronsArrivedThisFrame++;
+        state.electrons.splice(i, 1);
+        continue;
+      }
+
+      if (el.x < emitterX + 6) {
         state.electrons.splice(i, 1);
         continue;
       }
@@ -1655,8 +1990,29 @@
       ctx.restore();
     }
 
-    // --- 5. EXTERNAL CIRCUIT & METERS ---
-    const meterRowY = tubeCenterY + tubeH * 0.5 + 78;
+    // Update Physical Circuit Conduction Based on Electron Arrival at Collector A
+    if (!state.paused) {
+      if (electronsArrivedThisFrame > 0 && physBefore.steadyCurrent > 0.05) {
+        state.collectorHitTimer = 0.65;
+      } else {
+        state.collectorHitTimer = Math.max(0, state.collectorHitTimer - dt);
+      }
+
+      if (state.collectorHitTimer > 0 && physBefore.steadyCurrent > 0.05) {
+        const blend = Math.min(1, dt * 8.0);
+        state.displayedCurrent += (physBefore.steadyCurrent - state.displayedCurrent) * blend;
+      } else {
+        const decay = Math.min(1, dt * 6.5);
+        state.displayedCurrent += (0 - state.displayedCurrent) * decay;
+        if (state.displayedCurrent < 0.08) state.displayedCurrent = 0;
+      }
+    }
+
+    const phys = computePhysics();
+    updateUI();
+
+    // 5. External Circuit & Meters
+    const meterRowY = tubeCenterY + tubeH * 0.5 + 72;
     const wireLeftX = emitterX - 30;
     const wireRightX = collectorX + 30;
     const ammeterX = tubeCenterX - 66;
@@ -1702,20 +2058,31 @@
     drawMicroammeter(ammeterX, meterRowY, phys.current);
     drawVoltmeter(voltmeterX, meterRowY, state.voltage);
 
-    // --- 6. RIGHT COLUMN: COMPACT LEGEND + DUAL GRAPHS (I-V AND V0-ν) ---
+    // 6. Right Column: Legend + Single Selected Graph
+    let gx, gy, gw, gh;
     if (isWide) {
       const rightColX = leftAreaW + 14;
       const rightColW = w - leftAreaW - 28;
-      drawLegend(rightColX, 14, rightColW, beamColor);
-      const availH = h - 76;
-      const g1H = Math.floor(availH * 0.48);
-      const g2H = availH - g1H - 10;
-      drawIVGraph(rightColX, 66, rightColW, g1H, phys);
-      drawV0FreqGraph(rightColX, 66 + g1H + 10, rightColW, g2H, phys);
+      drawLegend(rightColX, 12, rightColW, beamColor);
+      gx = rightColX;
+      gy = 60;
+      gw = rightColW;
+      gh = h - 72;
     } else {
-      const graphY = meterRowY + 95;
-      const graphH = Math.max(195, h - graphY - 14);
-      drawV0FreqGraph(16, graphY, w - 32, graphH, phys);
+      gx = 16;
+      gy = meterRowY + 118;
+      gw = w - 32;
+      gh = Math.max(210, h - gy - 14);
+    }
+
+    if (state.activeGraph === "1") {
+      drawGraph1_CurrentVsIntensity(gx, gy, gw, gh, phys);
+    } else if (state.activeGraph === "2") {
+      drawGraph2_CurrentVsVolt_Intensities(gx, gy, gw, gh, phys);
+    } else if (state.activeGraph === "3") {
+      drawGraph3_CurrentVsVolt_Frequencies(gx, gy, gw, gh, phys);
+    } else {
+      drawGraph4_V0VsFreq_Metals(gx, gy, gw, gh, phys);
     }
 
     requestAnimationFrame(loop);
