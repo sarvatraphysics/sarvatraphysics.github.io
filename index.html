@@ -113,6 +113,7 @@
 <script>
 const rutherford = 'https://javalab.org/en/rutherford_scattering_en/';
 const spectrumSim = 'hydrogen_spectrum.html';
+const electronEmissionSim = 'Electron Emission and work function Simulation.html';
 const PhotoElectricEffect = 'hertz_photoelectric_simulation.html';
 const lenardobservation = 'lenard_photoelectric_simulation.html';
 const hallwachobservation = 'hallwachs_photoelectric_simulation.html';
@@ -145,7 +146,7 @@ const c12 = [
   ['08','Electromagnetic Waves',['Displacement current','EM spectrum','Properties of EM waves']],
   ['09','Ray Optics & Optical Instruments',['Reflection','Refraction','Lenses','Optical instruments']],
   ['10','Wave Optics',['Huygens principle','Interference','Young’s double slit','Diffraction']],
-  ['11','Dual Nature of Radiation & Matter',[['Hertz’s observation (Photoelectric effect)',PhotoElectricEffect],["Lenard's observation (Photoelectric effect)",lenardobservation],["hallwachs observation (Photoelectric effect)",hallwachobservation], 'de Broglie wavelength','Matter waves']],
+  ['11','Dual Nature of Radiation & Matter',[['Electron Emission & Work Function',electronEmissionSim],['Hertz’s observation (Photoelectric effect)',PhotoElectricEffect],["Lenard's observation (Photoelectric effect)",lenardobservation],["Hallwachs' observation (Photoelectric effect)",hallwachobservation], 'de Broglie wavelength','Matter waves']],
   ['12','Atoms',[['Rutherford scattering',rutherford],['Bohr model',''],['Hydrogen spectrum (Emission & Absorption)',spectrumSim]]],
   ['13','Nuclei',['Nuclear size','Radioactivity','Binding energy','Nuclear reactions']],
   ['14','Semiconductor Electronics',['PN junction','Diode','Rectifier','Transistor','Logic gates']]
@@ -183,7 +184,7 @@ function openSim(url, title) {
   const overlay = document.getElementById('mediaModal');
   const stage = document.getElementById('mediaStage');
   document.getElementById('mediaTitle').textContent = title;
-  stage.innerHTML = `<iframe src="${url}" class="sim-frame" title="${title}" allow="fullscreen; autoplay" allowfullscreen></iframe>`;
+  stage.innerHTML = `<iframe src="${encodeURI(url)}" class="sim-frame" title="${title}" allow="fullscreen; autoplay" allowfullscreen></iframe>`;
   overlay.classList.add('show');
   document.body.style.overflow = 'hidden';
 }
