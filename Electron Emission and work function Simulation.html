@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electron Emission and work function Simulation</title>
+    <!-- Tailwind CSS CDN for responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Gujarati for crisp Gujarati diacritics -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Full-viewport single-screen layout without vertical scrolling */
+        html, body {
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Noto Sans Gujarati', 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #060a12;
+            color: #f8fafc;
+            line-height: 1.6;
+        }
+
+        /* Extra vertical breathing room so Gujarati top/bottom matras never clip */
+        .gu-text {
+            line-height: 1.6;
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+
+        .math-font {
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.35;
+        }
+
+        /* Custom Energy / Temperature / Field Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 7px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 30%, #22c55e 55%, #38bdf8 80%, #c084fc 100%);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #38bdf8;
+            margin-top: -6.5px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Glassmorphism panels */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+        }
+
+        /* Active states for Metal buttons, Slow Motion toggle, and Mode Tabs */
+        .metal-btn-active {
+            border-color: #38bdf8 !important;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(30, 41, 59, 0.96)) !important;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+        }
+        .slowmo-active {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+            border-color: #fde68a !important;
+            color: #090d16 !important;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+        }
+        .mode-tab-active {
+            background: linear-gradient(135deg, #0284c7, #4f46e5) !important;
+            border-color: #7dd3fc !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Responsive Split Workspace Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 768px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1.35fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="h-[100dvh] overflow-hidden flex flex-col justify-between select-none">
+
+    <!-- 1. TOP HEADER WITH 3 EMISSION MODE TABS -->
+    <header class="border-b border-slate-800 bg-slate-950/95 shrink-0 px-3 py-1.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-white text-xs math-font shadow shrink-0">
+                    φ₀
+                </div>
+                <h1 class="text-xs sm:text-sm md:text-base font-bold bg-gradient-to-r from-sky-300 via-white to-indigo-300 bg-clip-text text-transparent gu-text">
+                    ⚡ ઇલેક્ટ્રોન ઉત્સર્જન અને કાર્યવિધેય (<span class="math-font">Work Function - φ₀</span>)
+                </h1>
+            </div>
+
+            <!-- 3 Emission Mode Tabs -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/95 p-1 rounded-xl border border-slate-700/80">
+                <button type="button" data-mode="photoelectric" class="mode-tab-btn mode-tab-active px-2.5 py-1 rounded-lg border border-transparent text-[11px] sm:text-xs font-bold transition flex items-center gap-1 gu-text">
+                    <span>💡 ૧. ફોટો-ઇલેક્ટ્રિક (પ્રકાશ)</span>
+                </button>
+                <button type="button" data-mode="thermionic" class="mode-tab-btn px-2.5 py-1 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-slate-800 text-[11px] sm:text-xs font-bold transition flex items-center gap-1 gu-text">
+                    <span>🔥 ૨. તાપીય ઉત્સર્જન (ઉષ્મા)</span>
+                </button>
+                <button type="button" data-mode="field" class="mode-tab-btn px-2.5 py-1 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-slate-800 text-[11px] sm:text-xs font-bold transition flex items-center gap-1 gu-text">
+                    <span>⚡ ૩. ક્ષેત્રીય ઉત્સર્જન (વિદ્યુતક્ષેત્ર)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. TOP CONTROL DECK -->
+    <section class="max-w-7xl w-full mx-auto px-3 pt-1.5 shrink-0">
+        <div class="glass-panel rounded-xl px-3 py-2 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center border-sky-500/30 shadow-md">
+            
+            <!-- Metal Selector (4 Cols) -->
+            <div class="md:col-span-4 flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[11px] text-slate-300 font-semibold px-0.5 gu-text">
+                    <span>૧. ધાતુ પસંદ કરો (Metal)</span>
+                    <span class="text-amber-300 math-font font-bold" id="headerPhiHint">φ₀ = 2.14 eV</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5" id="metalButtonsGrid"></div>
+            </div>
+
+            <!-- Dynamic Parameter Slider & Presets (5 Cols) -->
+            <div class="md:col-span-5 flex flex-col gap-1 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span id="paramTitleLabel" class="text-[11px] sm:text-xs font-semibold text-white gu-text">
+                        ૨. આપાત પ્રકાશ ઉર્જા (<span class="math-font">E = hν</span>):
+                    </span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" id="presetLessBtn" class="px-2 py-0.5 rounded-md bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-200 text-[10px] sm:text-[11px] font-semibold transition gu-text">
+                            ઓછી (<span class="math-font">E&lt;φ₀</span>)
+                        </button>
+                        <button type="button" id="presetEqualBtn" class="px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-200 text-[10px] sm:text-[11px] font-semibold transition gu-text">
+                            જેટલી (<span class="math-font">E=φ₀</span>)
+                        </button>
+                        <button type="button" id="presetMoreBtn" class="px-2 py-0.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-200 text-[10px] sm:text-[11px] font-semibold transition gu-text">
+                            વધુ (<span class="math-font">E&gt;φ₀</span>)
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <span id="sliderMinLabel" class="text-[11px] text-slate-400 math-font">0.50</span>
+                    <input type="range" id="energySlider" min="0.50" max="7.00" step="0.05" value="1.50" class="w-full">
+                    <span id="sliderMaxLabel" class="text-[11px] text-slate-400 math-font">7.00</span>
+                    <span id="energyBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold math-font bg-sky-500/20 text-sky-300 border border-sky-500/40 shrink-0">
+                        1.50 eV
+                    </span>
+                </div>
+            </div>
+
+            <!-- Slow Motion Toggle + Primary Action Button + Reset (3 Cols) -->
+            <div class="md:col-span-3 flex items-center gap-1.5 h-full">
+                <button type="button" id="slowMoBtn" title="સ્લો મોશન ચાલુ/બંધ કરો (0.25x ઝડપ)" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold transition flex flex-col items-center justify-center gu-text shrink-0">
+                    <span>🐢 સ્લો મોશન</span>
+                    <span id="slowMoStateText" class="text-[10px] math-font text-slate-400">સામાન્ય (1x)</span>
+                </button>
+                <button type="button" id="fireBtn" class="flex-grow py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-sky-500/30 flex items-center justify-center gap-1.5 transition transform active:scale-95 gu-text">
+                    <span id="fireBtnIcon">💡</span>
+                    <span id="fireBtnText">પ્રકાશ આપાત કરો</span>
+                </button>
+                <button type="button" id="resetBtn" title="રીસેટ કરો" class="py-2.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-semibold transition shrink-0">
+                    ↺
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. MAIN SPLIT WORKSPACE (100dvh, zero vertical scroll) -->
+    <main class="max-w-7xl w-full mx-auto flex-1 min-h-0 px-3 py-1.5 flex flex-col gap-1.5">
+        
+        <div class="workspace-grid flex-1 min-h-0">
+            
+            <!-- LEFT PANEL: Metal Lattice & Electron Emission Canvas -->
+            <div class="glass-panel rounded-xl p-2 flex flex-col min-h-0">
+                <div class="flex justify-between items-center px-2 py-0.5 text-[11px] sm:text-xs text-slate-300 shrink-0 gu-text">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="modeHeaderPill" class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold text-[11px] gu-text">
+                            ૧. ફોટો-ઇલેક્ટ્રિક ઉત્સર્જન
+                        </span>
+                        <span class="hidden sm:flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> ધન આયન (+)</span>
+                        <span class="hidden sm:flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> ઇલેક્ટ્રોન (e⁻)</span>
+                        <span id="slowMoBannerPill" class="hidden px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]">
+                            🐢 0.25x
+                        </span>
+                    </div>
+                    <span id="canvasMetalLabel" class="font-bold text-amber-300">સીઝિયમ (Cs)</span>
+                </div>
+                <div id="mainCanvasWrapper" class="relative w-full flex-1 min-h-0 rounded-lg overflow-hidden bg-[#050811] cursor-pointer">
+                    <canvas id="simCanvas" class="block w-full h-full"></canvas>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Compact Energy Well (ઉર્જા કૂવો) -->
+            <div class="glass-panel rounded-xl p-2 flex flex-col min-h-0">
+                <div class="flex justify-between items-center px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-slate-200 shrink-0 gu-text">
+                    <span id="wellPanelTitle">ઉર્જા કૂવો (Energy Well)</span>
+                    <span id="wellPanelSubtitle" class="text-slate-400 math-font">0 eV થી −6.5 eV</span>
+                </div>
+                <div id="wellCanvasWrapper" class="relative w-full flex-1 min-h-0 rounded-lg overflow-hidden bg-[#060a14]">
+                    <canvas id="wellCanvas" class="block w-full h-full"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 4. BOTTOM LIVE STATUS & FORMULA BAR -->
+        <footer id="statusStrip" class="glass-panel rounded-xl px-3.5 py-1.5 border-l-4 border-sky-500 flex flex-wrap items-center justify-between gap-2 shrink-0 min-h-[42px] transition-all duration-200">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="statusIcon" class="text-base shrink-0">💡</span>
+                <span id="statusText" class="text-xs sm:text-[13px] font-semibold text-sky-200 gu-text">
+                    ફોટો-ઇલેક્ટ્રિક ઉત્સર્જન: યોગ્ય આવૃત્તિનો પ્રકાશ આપાત કરી ઇલેક્ટ્રોનનું ઉત્સર્જન જુઓ.
+                </span>
+            </div>
+            <div id="formulaReadoutBox" class="flex items-center gap-2.5 text-xs sm:text-[13px] math-font font-bold shrink-0">
+                <span class="text-sky-300">E = <span id="stripE">1.50</span> eV</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-amber-300">φ₀ = <span id="stripPhi">2.14</span> eV</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-emerald-400">K<sub>max</sub> = <span id="stripK">0.00</span> eV</span>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. 4 Metals with Work Function Values (eV)
+            const METALS = [
+                { id: 'cs', symbol: 'Cs', nameGu: 'સીઝિયમ', phi: 2.14, color: '#f59e0b' },
+                { id: 'na', symbol: 'Na', nameGu: 'સોડિયમ', phi: 2.75, color: '#38bdf8' },
+                { id: 'cu', symbol: 'Cu', nameGu: 'તાંબુ', phi: 4.65, color: '#fb7185' },
+                { id: 'pt', symbol: 'Pt', nameGu: 'પ્લેટિનમ', phi: 5.65, color: '#c084fc' }
+            ];
+
+            // 2. Central Simulation State
+            // heatPulseTimer & fieldPulseTimer ensure heat and electric field activate ONLY when triggered by their button
+            const state = {
+                emissionMode: 'photoelectric', // 'photoelectric' | 'thermionic' | 'field'
+                selectedMetal: METALS[0],
+                incidentEnergy: 1.50,  // Photoelectric: eV (0.50 - 7.00)
+                temperatureK: 1200,    // Thermionic: Kelvin (300 - 3000 K)
+                electricField: 0.45,   // Field: 10^8 V/m (0.10 - 1.50)
+                isSlowMotion: false,
+                simTime: 0,
+                heatPulseTimer: 0,     // > 0 only after user clicks "🔥 ઉષ્મા આપો"
+                heatSpawnTimer: 0,
+                fieldPulseTimer: 0,    // > 0 only after user clicks "⚡ વિદ્યુતક્ષેત્ર આપો"
+                fieldSpawnTimer: 0,
+                photons: [],
+                excitedElectrons: [],
+                positiveCharges: [],
+                sparks: [],
+                floatingLabels: [],
+                latticeIons: [],
+                freeElectrons: [],
+                wellElectron: {
+                    yNorm: 0,
+                    vy: 0,
+                    peakNorm: 0,
+                    mode: 'idle',
+                    holdTimer: 0,
+                    tunnelX: 0
+                }
+            };
+
+            // 3. DOM References
+            const simCanvas = document.getElementById('simCanvas');
+            const simCtx = simCanvas.getContext('2d');
+            const wellCanvas = document.getElementById('wellCanvas');
+            const wellCtx = wellCanvas.getContext('2d');
+
+            const mainCanvasWrapper = document.getElementById('mainCanvasWrapper');
+            const wellCanvasWrapper = document.getElementById('wellCanvasWrapper');
+
+            const modeTabBtns = document.querySelectorAll('.mode-tab-btn');
+            const metalButtonsGrid = document.getElementById('metalButtonsGrid');
+            const energySlider = document.getElementById('energySlider');
+            const energyBadge = document.getElementById('energyBadge');
+            const headerPhiHint = document.getElementById('headerPhiHint');
+            const canvasMetalLabel = document.getElementById('canvasMetalLabel');
+            const modeHeaderPill = document.getElementById('modeHeaderPill');
+            const wellPanelTitle = document.getElementById('wellPanelTitle');
+            const wellPanelSubtitle = document.getElementById('wellPanelSubtitle');
+
+            const paramTitleLabel = document.getElementById('paramTitleLabel');
+            const sliderMinLabel = document.getElementById('sliderMinLabel');
+            const sliderMaxLabel = document.getElementById('sliderMaxLabel');
+
+            const slowMoBtn = document.getElementById('slowMoBtn');
+            const slowMoStateText = document.getElementById('slowMoStateText');
+            const slowMoBannerPill = document.getElementById('slowMoBannerPill');
+            const fireBtn = document.getElementById('fireBtn');
+            const fireBtnIcon = document.getElementById('fireBtnIcon');
+            const fireBtnText = document.getElementById('fireBtnText');
+            const resetBtn = document.getElementById('resetBtn');
+            const presetLessBtn = document.getElementById('presetLessBtn');
+            const presetEqualBtn = document.getElementById('presetEqualBtn');
+            const presetMoreBtn = document.getElementById('presetMoreBtn');
+
+            const statusStrip = document.getElementById('statusStrip');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+            const formulaReadoutBox = document.getElementById('formulaReadoutBox');
+
+            let simW = 600;
+            let simH = 380;
+            let wellW = 380;
+            let wellH = 380;
+
+            // 4. Physics Scaling Helpers
+            function getPhotonColor(ev) {
+                if (ev < 1.85) return '#ef4444';
+                if (ev < 2.30) return '#f97316';
+                if (ev < 2.75) return '#eab308';
+                if (ev < 3.25) return '#22c55e';
+                if (ev < 4.10) return '#38bdf8';
+                if (ev < 5.00) return '#818cf8';
+                return '#e879f9';
+            }
+
+            function getThermionicThresholdK() {
+                return Math.round(state.selectedMetal.phi * 440);
+            }
+
+            function getThermionicEffectiveEnergy() {
+                const tThreshold = getThermionicThresholdK();
+                return (state.temperatureK / tThreshold) * state.selectedMetal.phi;
+            }
+
+            function getFieldThreshold() {
+                return parseFloat((state.selectedMetal.phi * 0.22).toFixed(2));
+            }
+
+            function getFieldEffectiveEnergy() {
+                const eThresh = getFieldThreshold();
+                return (state.electricField / eThresh) * state.selectedMetal.phi;
+            }
+
+            // 5. Switch Emission Mode (Photoelectric / Thermionic / Field)
+            function setEmissionMode(newMode) {
+                state.emissionMode = newMode;
+                resetActiveParticles();
+                configureControlsForMode();
+                updateUIReadouts();
+                updateStatusStrip('ready');
+
+                modeTabBtns.forEach(function (btn) {
+                    const isMatch = btn.getAttribute('data-mode') === newMode;
+                    if (isMatch) {
+                        btn.classList.add('mode-tab-active');
+                        btn.classList.remove('text-slate-300');
+                    } else {
+                        btn.classList.remove('mode-tab-active');
+                        btn.classList.add('text-slate-300');
+                    }
+                });
+            }
+
+            function configureControlsForMode() {
+                if (state.emissionMode === 'photoelectric') {
+                    modeHeaderPill.textContent = '૧. ફોટો-ઇલેક્ટ્રિક ઉત્સર્જન';
+                    modeHeaderPill.className = 'px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold text-[11px] gu-text';
+                    wellPanelTitle.textContent = 'ઉર્જા કૂવો (Energy Well)';
+                    wellPanelSubtitle.textContent = '0 eV થી −6.5 eV';
+
+                    paramTitleLabel.innerHTML = '૨. આપાત પ્રકાશ ઉર્જા (<span class="math-font">E = hν</span>):';
+                    energySlider.min = '0.50';
+                    energySlider.max = '7.00';
+                    energySlider.step = '0.05';
+                    energySlider.value = state.incidentEnergy.toFixed(2);
+                    sliderMinLabel.textContent = '0.50';
+                    sliderMaxLabel.textContent = '7.00';
+
+                    presetLessBtn.innerHTML = 'ઓછી (<span class="math-font">E&lt;φ₀</span>)';
+                    presetEqualBtn.innerHTML = 'જેટલી (<span class="math-font">E=φ₀</span>)';
+                    presetMoreBtn.innerHTML = 'વધુ (<span class="math-font">E&gt;φ₀</span>)';
+
+                    fireBtnIcon.textContent = '💡';
+                    fireBtnText.textContent = 'પ્રકાશ આપાત કરો';
+                    fireBtn.className = 'flex-grow py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-sky-500/30 flex items-center justify-center gap-1.5 transition transform active:scale-95 gu-text';
+
+                } else if (state.emissionMode === 'thermionic') {
+                    modeHeaderPill.textContent = '૨. તાપીય ઉત્સર્જન (Thermionic)';
+                    modeHeaderPill.className = 'px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40 font-bold text-[11px] gu-text';
+                    wellPanelTitle.textContent = 'ઉષ્મીય ઉર્જા અને કૂવો';
+                    wellPanelSubtitle.textContent = 'ઉષ્મા આપતાં તાપમાન વધે';
+
+                    paramTitleLabel.innerHTML = '૨. હીટર તાપમાન (<span class="math-font">T</span> Kelvin):';
+                    energySlider.min = '300';
+                    energySlider.max = '3000';
+                    energySlider.step = '25';
+                    energySlider.value = state.temperatureK;
+                    sliderMinLabel.textContent = '300K';
+                    sliderMaxLabel.textContent = '3000K';
+
+                    presetLessBtn.textContent = 'ઓછું તાપમાન';
+                    presetEqualBtn.textContent = 'મધ્યમ તાપમાન';
+                    presetMoreBtn.textContent = 'ઉચ્ચ તાપમાન';
+
+                    fireBtnIcon.textContent = '🔥';
+                    fireBtnText.textContent = 'ઉષ્મા આપો';
+                    fireBtn.className = 'flex-grow py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white font-bold text-xs shadow-lg shadow-orange-500/30 flex items-center justify-center gap-1.5 transition transform active:scale-95 gu-text';
+
+                } else if (state.emissionMode === 'field') {
+                    modeHeaderPill.textContent = '૩. ક્ષેત્રીય ઉત્સર્જન (Field Emission)';
+                    modeHeaderPill.className = 'px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold text-[11px] gu-text';
+                    wellPanelTitle.textContent = 'સપાટી અવરોધનું નમન (Barrier Tilting)';
+                    wellPanelSubtitle.textContent = 'વિદ્યુતક્ષેત્ર (~10⁸ V/m)';
+
+                    paramTitleLabel.innerHTML = '૨. વિદ્યુતક્ષેત્ર (<span class="math-font">E</span> × 10⁸ V/m):';
+                    energySlider.min = '0.10';
+                    energySlider.max = '1.50';
+                    energySlider.step = '0.05';
+                    energySlider.value = state.electricField.toFixed(2);
+                    sliderMinLabel.textContent = '0.1';
+                    sliderMaxLabel.textContent = '1.5';
+
+                    presetLessBtn.textContent = 'નબળું ક્ષેત્ર';
+                    presetEqualBtn.textContent = 'મધ્યમ ક્ષેત્ર';
+                    presetMoreBtn.textContent = 'પ્રબળ ક્ષેત્ર';
+
+                    fireBtnIcon.textContent = '⚡';
+                    fireBtnText.textContent = 'વિદ્યુતક્ષેત્ર આપો';
+                    fireBtn.className = 'flex-grow py-2.5 px-3 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-purple-500/30 flex items-center justify-center gap-1.5 transition transform active:scale-95 gu-text';
+                }
+            }
+
+            // 6. Render Metal Buttons
+            function renderMetalButtons() {
+                metalButtonsGrid.innerHTML = '';
+                METALS.forEach(function (metal) {
+                    const isSelected = state.selectedMetal.id === metal.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'px-1.5 py-1 rounded-lg border text-center transition-all flex flex-col items-center justify-center gu-text ' +
+                        (isSelected
+                            ? 'metal-btn-active border-sky-400'
+                            : 'bg-slate-900/85 border-slate-700 hover:border-slate-500 hover:bg-slate-800');
+
+                    btn.innerHTML =
+                        '<div class="flex items-center gap-0.5">' +
+                        '<span class="font-bold text-[11px] sm:text-xs text-white">' + metal.nameGu + '</span>' +
+                        '<span class="text-[10px] font-bold math-font" style="color:' + metal.color + ';">(' + metal.symbol + ')</span>' +
+                        '</div>' +
+                        '<div class="text-[10px] sm:text-[11px] font-bold text-amber-300 math-font">' + metal.phi.toFixed(2) + ' eV</div>';
+
+                    btn.addEventListener('click', function () {
+                        state.selectedMetal = metal;
+                        renderMetalButtons();
+                        resetActiveParticles();
+                        configureControlsForMode();
+                        updateUIReadouts();
+                        updateStatusStrip('ready');
+                    });
+
+                    metalButtonsGrid.appendChild(btn);
+                });
+            }
+
+            // 7. Toggle Slow Motion Mode (1x vs 0.25x)
+            function toggleSlowMotion() {
+                state.isSlowMotion = !state.isSlowMotion;
+                if (state.isSlowMotion) {
+                    slowMoBtn.classList.add('slowmo-active');
+                    slowMoStateText.textContent = '0.25x ચાલુ';
+                    slowMoStateText.className = 'text-[10px] math-font font-extrabold text-slate-950';
+                    slowMoBannerPill.classList.remove('hidden');
+                } else {
+                    slowMoBtn.classList.remove('slowmo-active');
+                    slowMoStateText.textContent = 'સામાન્ય (1x)';
+                    slowMoStateText.className = 'text-[10px] math-font text-slate-400';
+                    slowMoBannerPill.classList.add('hidden');
+                }
+            }
+
+            // 8. Update Readouts & Bottom Formula Strip
+            function updateUIReadouts() {
+                const phi = state.selectedMetal.phi;
+                headerPhiHint.textContent = 'φ₀ = ' + phi.toFixed(2) + ' eV';
+                canvasMetalLabel.textContent = state.selectedMetal.nameGu + ' (' + state.selectedMetal.symbol + ') • φ₀ = ' + phi.toFixed(2) + ' eV';
+
+                if (state.emissionMode === 'photoelectric') {
+                    const E = state.incidentEnergy;
+                    const K = Math.max(0, E - phi);
+                    const pColor = getPhotonColor(E);
+                    energyBadge.textContent = E.toFixed(2) + ' eV';
+                    energyBadge.style.color = pColor;
+                    energyBadge.style.borderColor = pColor;
+
+                    formulaReadoutBox.innerHTML =
+                        '<span class="text-sky-300">E = ' + E.toFixed(2) + ' eV</span>' +
+                        '<span class="text-slate-600">|</span>' +
+                        '<span class="text-amber-300">φ₀ = ' + phi.toFixed(2) + ' eV</span>' +
+                        '<span class="text-slate-600">|</span>' +
+                        '<span class="text-emerald-400">K<sub>max</sub> = ' + K.toFixed(2) + ' eV</span>';
+
+                } else if (state.emissionMode === 'thermionic') {
+                    const T = state.temperatureK;
+                    const tThresh = getThermionicThresholdK();
+                    const heatColor = T < tThresh ? '#fb923c' : '#f43f5e';
+                    energyBadge.textContent = T + ' K';
+                    energyBadge.style.color = heatColor;
+                    energyBadge.style.borderColor = heatColor;
+
+                    const statusLabel = state.heatPulseTimer > 0 ? 'ગરમ થઈ રહ્યું છે 🔥' : 'ઠંડું (બંધ)';
+                    formulaReadoutBox.innerHTML =
+                        '<span class="text-orange-300">T = ' + T + ' K (' + statusLabel + ')</span>' +
+                        '<span class="text-slate-600">|</span>' +
+                        '<span class="text-amber-300">φ₀ = ' + phi.toFixed(2) + ' eV</span>' +
+                        '<span class="text-slate-600">|</span>' +
+                        '<span class="text-emerald-400">મર્યાદા ≈ ' + tThresh + ' K</span>';
+
+                } else if (state.emissionMode === 'field') {
+                    const Ef = state.electricField;
+                    const eThresh = getFieldThreshold();
+                    const fColor = Ef < eThresh ? '#c084fc' : '#34d399';
+                    energyBadge.textContent = Ef.toFixed(2) + '×10⁸ V/m';
+                    energyBadge.style.color = fColor;
+                    energyBadge.style.borderColor = fColor;
+
+                    const activeVal = state.fieldPulseTimer > 0 ? Ef.toFixed(2) + '×10⁸ V/m (ચાલુ ⚡)' : '0.00 V/m (બંધ)';
+                    formulaReadoutBox.innerHTML =
+                        '<span class="text-purple-300">E = ' + activeVal + '</span>' +
+                        '<span class="text-slate-600">|</span>' +
+                        '<span class="text-amber-300">φ₀ = ' + phi.toFixed(2) + ' eV</span>' +
+                        '<span class="text-slate-600">|</span>' +
+                        '<span class="text-emerald-400">મર્યાદા ≈ ' + eThresh.toFixed(2) + '×10⁸ V/m</span>';
+                }
+            }
+
+            // 9. Update Bottom Status Strip
+            function updateStatusStrip(statusKind, extraVal) {
+                statusStrip.className = 'glass-panel rounded-xl px-3.5 py-1.5 border-l-4 flex flex-wrap items-center justify-between gap-2 shrink-0 min-h-[42px] transition-all duration-200';
+
+                if (statusKind === 'ready') {
+                    if (state.emissionMode === 'photoelectric') {
+                        statusStrip.classList.add('border-sky-500');
+                        statusIcon.textContent = '💡';
+                        statusText.className = 'text-xs sm:text-[13px] font-semibold text-sky-200 gu-text';
+                        statusText.textContent = 'ફોટો-ઇલેક્ટ્રિક ઉત્સર્જન: પ્રકાશના ફોટોન આપાત કરવા "💡 પ્રકાશ આપાત કરો" બટન દબાવો.';
+                    } else if (state.emissionMode === 'thermionic') {
+                        statusStrip.classList.add('border-orange-500');
+                        statusIcon.textContent = '🔥';
+                        statusText.className = 'text-xs sm:text-[13px] font-semibold text-orange-200 gu-text';
+                        statusText.textContent = 'તાપીય ઉત્સર્જન: તાપમાન (T) પસંદ કરી નીચેની કોઈલથી ઉષ્મા આપવા "🔥 ઉષ્મા આપો" બટન દબાવો.';
+                    } else {
+                        statusStrip.classList.add('border-purple-500');
+                        statusIcon.textContent = '⚡';
+                        statusText.className = 'text-xs sm:text-[13px] font-semibold text-purple-200 gu-text';
+                        statusText.textContent = 'ક્ષેત્રીય ઉત્સર્જન: વિદ્યુતક્ષેત્ર પસંદ કરી ઉપરની ધન પ્લેટ ચાર્જ કરવા "⚡ વિદ્યુતક્ષેત્ર આપો" બટન દબાવો.';
+                    }
+                    return;
+                }
+
+                if (statusKind === 'pullback') {
+                    statusStrip.classList.add('border-rose-500', 'bg-rose-950/30');
+                    statusIcon.textContent = '🧲';
+                    statusText.className = 'text-xs sm:text-[13px] font-bold text-rose-300 gu-text';
+                    if (state.emissionMode === 'photoelectric') {
+                        statusText.textContent = 'E < φ₀ : ઉર્જા ઓછી હોવાથી ધન વિદ્યુતભાર (+) આકર્ષણ બળ લગાવી ઇલેક્ટ્રોનને પાછો ખેંચી લે છે!';
+                    } else if (state.emissionMode === 'thermionic') {
+                        statusText.textContent = 'ઓછું તાપમાન : ઉષ્મીય ઉર્જા φ₀ કરતાં ઓછી હોવાથી ઇલેક્ટ્રોન સપાટી પર કૂદીને પાછા ખેંચાઈ જાય છે!';
+                    } else {
+                        statusText.textContent = 'નબળું વિદ્યુતક્ષેત્ર : આકર્ષણ બળ વધુ હોવાથી ઇલેક્ટ્રોન સપાટી પરથી છટકી શકતો નથી!';
+                    }
+                } else if (statusKind === 'threshold') {
+                    statusStrip.classList.add('border-amber-400', 'bg-amber-950/30');
+                    statusIcon.textContent = '⚖️';
+                    statusText.className = 'text-xs sm:text-[13px] font-bold text-amber-300 gu-text';
+                    statusText.textContent = 'મર્યાદા સ્થિતિ (E = φ₀) : ઇલેક્ટ્રોન માંડ સપાટી પર પહોંચે છે, તેની પાસે વધારાની ગતિઉર્જા (K_max = 0) નથી.';
+                } else if (statusKind === 'escape') {
+                    statusStrip.classList.add('border-emerald-400', 'bg-emerald-950/30');
+                    statusIcon.textContent = '🚀';
+                    statusText.className = 'text-xs sm:text-[13px] font-bold text-emerald-300 gu-text';
+                    if (state.emissionMode === 'photoelectric') {
+                        statusText.textContent = 'E > φ₀ : ઇલેક્ટ્રોન છટકી ગયો! બાકીની ઉર્જા K_max = ' + (extraVal || 0).toFixed(2) + ' eV ગતિઉર્જા બની.';
+                    } else if (state.emissionMode === 'thermionic') {
+                        statusText.textContent = 'ઉચ્ચ તાપમાન : પૂરતી ઉષ્મીય ઉર્જા મળતાં ઇલેક્ટ્રોન ધાતુની સપાટીમાંથી છટકી (ઉત્સર્જિત થઈ) રહ્યા છે!';
+                    } else {
+                        statusText.textContent = 'પ્રબળ વિદ્યુતક્ષેત્ર (~10⁸ V/m) : ઉર્જા અવરોધ નમી જતાં ઇલેક્ટ્રોન સપાટીમાંથી ખેંચાઈને ધન પ્લેટ તરફ ગતિ કરે છે!';
+                    }
+                }
+            }
+
+            // 10. Canvas Dimensions & Lattice Setup
+            function getSurfaceY() {
+                return simH * 0.52;
+            }
+
+            function resizeCanvases() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                const simRect = mainCanvasWrapper.getBoundingClientRect();
+                simW = Math.max(280, Math.floor(simRect.width));
+                simH = Math.max(200, Math.floor(simRect.height));
+                simCanvas.width = simW * dpr;
+                simCanvas.height = simH * dpr;
+                simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const wellRect = wellCanvasWrapper.getBoundingClientRect();
+                wellW = Math.max(200, Math.floor(wellRect.width));
+                wellH = Math.max(200, Math.floor(wellRect.height));
+                wellCanvas.width = wellW * dpr;
+                wellCanvas.height = wellH * dpr;
+                wellCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                buildMetalLattice();
+            }
+
+            function buildMetalLattice() {
+                state.latticeIons = [];
+                state.freeElectrons = [];
+
+                const surfaceY = getSurfaceY();
+                const topY = surfaceY + 24;
+                const bottomY = simH - 30;
+                const rows = 4;
+                const cols = Math.max(6, Math.floor(simW / 68));
+
+                const stepX = (simW - 56) / Math.max(1, cols - 1);
+                const stepY = (bottomY - topY) / Math.max(1, rows - 1);
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const x = 28 + c * stepX + (r % 2 === 1 ? stepX * 0.22 : 0);
+                        const y = topY + r * stepY;
+                        if (x < simW - 20) {
+                            state.latticeIons.push({
+                                baseX: x,
+                                baseY: y,
+                                x: x,
+                                y: y,
+                                phase: Math.random() * Math.PI * 2
+                            });
+                        }
+                    }
+                }
+
+                for (let i = 0; i < 20; i++) {
+                    state.freeElectrons.push({
+                        x: 22 + Math.random() * (simW - 44),
+                        y: surfaceY + 12 + Math.random() * Math.max(18, simH - surfaceY - 40),
+                        vx: (Math.random() - 0.5) * 1.3,
+                        vy: (Math.random() - 0.5) * 1.0
+                    });
+                }
+            }
+
+            function resetActiveParticles() {
+                state.heatPulseTimer = 0;
+                state.heatSpawnTimer = 0;
+                state.fieldPulseTimer = 0;
+                state.fieldSpawnTimer = 0;
+                state.photons = [];
+                state.excitedElectrons = [];
+                state.positiveCharges = [];
+                state.sparks = [];
+                state.floatingLabels = [];
+                state.wellElectron = {
+                    yNorm: 0,
+                    vy: 0,
+                    peakNorm: 0,
+                    mode: 'idle',
+                    holdTimer: 0,
+                    tunnelX: 0
+                };
+            }
+
+            // 11. Trigger Primary Action ONLY When User Clicks Action Button
+            function triggerEmissionAction() {
+                if (state.emissionMode === 'photoelectric') {
+                    firePhoton();
+                } else if (state.emissionMode === 'thermionic') {
+                    state.heatPulseTimer = 240;
+                    state.heatSpawnTimer = 0;
+                    updateUIReadouts();
+                    spawnThermionicElectron();
+                } else if (state.emissionMode === 'field') {
+                    state.fieldPulseTimer = 240;
+                    state.fieldSpawnTimer = 0;
+                    updateUIReadouts();
+                    spawnFieldElectron();
+                }
+            }
+
+            function firePhoton() {
+                const surfaceY = getSurfaceY();
+                const targetX = simW * (0.28 + Math.random() * 0.44);
+                const startX = targetX - 90;
+                const startY = 38;
+
+                const dx = targetX - startX;
+                const dy = surfaceY - startY;
+                const dist = Math.hypot(dx, dy);
+                const speed = 7.2;
+
+                state.photons.push({
+                    x: startX,
+                    y: startY,
+                    targetX: targetX,
+                    targetY: surfaceY,
+                    vx: (dx / dist) * speed,
+                    vy: (dy / dist) * speed,
+                    energy: state.incidentEnergy,
+                    color: getPhotonColor(state.incidentEnergy),
+                    phase: 0
+                });
+            }
+
+            function launchSurfaceElectron(x, eEff, modeTag) {
+                const surfaceY = getSurfaceY();
+                const phi = state.selectedMetal.phi;
+                const diff = eEff - phi;
+
+                const posCharge = {
+                    x: x,
+                    y: surfaceY + 18,
+                    active: true,
+                    life: 1.0
+                };
+                state.positiveCharges.push(posCharge);
+
+                if (diff < -0.05) {
+                    const ratio = Math.max(0.16, eEff / phi);
+                    const maxJump = (surfaceY - 46) * Math.pow(ratio, 1.35);
+                    const gravity = 0.21;
+                    const v0 = Math.sqrt(2 * gravity * maxJump);
+
+                    state.excitedElectrons.push({
+                        x: x,
+                        y: surfaceY + 4,
+                        vx: (Math.random() - 0.5) * 0.35,
+                        vy: -v0,
+                        gravity: gravity,
+                        accelY: 0,
+                        mode: 'pullback',
+                        emissionTag: modeTag,
+                        posCharge: posCharge,
+                        reachedApex: false,
+                        trail: []
+                    });
+
+                    state.wellElectron.mode = 'rising';
+                    state.wellElectron.yNorm = 0;
+                    state.wellElectron.peakNorm = ratio;
+                    state.wellElectron.vy = 0.032;
+                    state.wellElectron.tunnelX = 0;
+
+                    updateStatusStrip('pullback');
+                } else if (Math.abs(diff) <= 0.05) {
+                    const maxJump = surfaceY - 48;
+                    const gravity = 0.16;
+                    const v0 = Math.sqrt(2 * gravity * maxJump);
+
+                    state.excitedElectrons.push({
+                        x: x,
+                        y: surfaceY + 4,
+                        vx: 0,
+                        vy: -v0,
+                        gravity: gravity,
+                        accelY: 0,
+                        mode: 'threshold',
+                        emissionTag: modeTag,
+                        posCharge: posCharge,
+                        hoverTimer: 85,
+                        trail: []
+                    });
+
+                    state.wellElectron.mode = 'rising';
+                    state.wellElectron.yNorm = 0;
+                    state.wellElectron.peakNorm = 1.0;
+                    state.wellElectron.vy = 0.030;
+                    state.wellElectron.tunnelX = 0;
+
+                    updateStatusStrip('threshold');
+                } else {
+                    const kMax = diff;
+                    const isField = (modeTag === 'field');
+                    const speed = isField ? 1.8 : (2.3 + Math.sqrt(kMax) * 1.9);
+                    const angle = -Math.PI / 2 + (isField ? 0 : (Math.random() - 0.5) * 0.25);
+
+                    state.excitedElectrons.push({
+                        x: x,
+                        y: surfaceY + 4,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        gravity: 0,
+                        accelY: isField ? -0.14 : 0,
+                        mode: 'escape',
+                        emissionTag: modeTag,
+                        posCharge: posCharge,
+                        trail: []
+                    });
+
+                    if (modeTag === 'photoelectric') {
+                        state.floatingLabels.push({
+                            x: x,
+                            y: surfaceY - 26,
+                            text: 'K_max = ' + kMax.toFixed(2) + ' eV',
+                            color: '#34d399',
+                            life: 1.0
+                        });
+                    } else if (modeTag === 'thermionic') {
+                        state.floatingLabels.push({
+                            x: x,
+                            y: surfaceY - 26,
+                            text: 'તાપીય ઉત્સર્જન!',
+                            color: '#fb923c',
+                            life: 1.0
+                        });
+                    } else if (modeTag === 'field') {
+                        state.floatingLabels.push({
+                            x: x,
+                            y: surfaceY - 26,
+                            text: 'ક્ષેત્રીય ઉત્સર્જન!',
+                            color: '#c084fc',
+                            life: 1.0
+                        });
+                    }
+
+                    state.wellElectron.mode = isField ? 'tunneling' : 'rising';
+                    state.wellElectron.yNorm = isField ? 0.85 : 0;
+                    state.wellElectron.peakNorm = eEff / phi;
+                    state.wellElectron.vy = 0.036;
+                    state.wellElectron.tunnelX = 0;
+
+                    updateStatusStrip('escape', kMax);
+                }
+            }
+
+            function handlePhotonImpact(x, surfaceY, E) {
+                const pColor = getPhotonColor(E);
+                for (let i = 0; i < 12; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 1 + Math.random() * 2.5;
+                    state.sparks.push({
+                        x: x,
+                        y: surfaceY,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        life: 1.0,
+                        color: pColor
+                    });
+                }
+                launchSurfaceElectron(x, E, 'photoelectric');
+            }
+
+            function spawnThermionicElectron() {
+                if (state.excitedElectrons.length >= 5) return;
+                const x = simW * (0.20 + Math.random() * 0.60);
+                const jitter = (Math.random() - 0.45) * 0.22;
+                const eEff = Math.max(0.25, getThermionicEffectiveEnergy() + jitter);
+                launchSurfaceElectron(x, eEff, 'thermionic');
+            }
+
+            function spawnFieldElectron() {
+                if (state.excitedElectrons.length >= 5) return;
+                const x = simW * (0.22 + Math.random() * 0.56);
+                const eEff = getFieldEffectiveEnergy();
+                launchSurfaceElectron(x, eEff, 'field');
+            }
+
+            // 12. Physics Update Loop
+            function updatePhysics() {
+                const timeScale = state.isSlowMotion ? 0.25 : 1.0;
+                state.simTime += 0.05 * timeScale;
+
+                const surfaceY = getSurfaceY();
+                const tNow = state.simTime;
+
+                if (state.emissionMode === 'thermionic' && state.heatPulseTimer > 0) {
+                    state.heatPulseTimer -= timeScale;
+                    state.heatSpawnTimer += timeScale;
+                    if (state.heatSpawnTimer >= 55) {
+                        state.heatSpawnTimer = 0;
+                        spawnThermionicElectron();
+                    }
+                    if (state.heatPulseTimer <= 0) {
+                        state.heatPulseTimer = 0;
+                        updateUIReadouts();
+                    }
+                }
+
+                if (state.emissionMode === 'field' && state.fieldPulseTimer > 0) {
+                    state.fieldPulseTimer -= timeScale;
+                    state.fieldSpawnTimer += timeScale;
+                    if (state.fieldSpawnTimer >= 55) {
+                        state.fieldSpawnTimer = 0;
+                        spawnFieldElectron();
+                    }
+                    if (state.fieldPulseTimer <= 0) {
+                        state.fieldPulseTimer = 0;
+                        updateUIReadouts();
+                    }
+                }
+
+                const isHeating = (state.emissionMode === 'thermionic' && state.heatPulseTimer > 0);
+                const thermalAmp = isHeating
+                    ? 1.5 + ((state.temperatureK - 300) / 2700) * 4.2
+                    : 1.0;
+
+                for (let i = 0; i < state.latticeIons.length; i++) {
+                    const ion = state.latticeIons[i];
+                    const freq = isHeating ? 3.8 : 1.8;
+                    ion.x = ion.baseX + Math.sin(tNow * freq + ion.phase) * thermalAmp;
+                    ion.y = ion.baseY + Math.cos(tNow * (freq * 1.15) + ion.phase) * thermalAmp;
+                }
+
+                const eSpeedBoost = isHeating
+                    ? 1.2 + ((state.temperatureK - 300) / 2700) * 2.4
+                    : 0.9;
+
+                for (let i = 0; i < state.freeElectrons.length; i++) {
+                    const e = state.freeElectrons[i];
+                    e.x += e.vx * eSpeedBoost * timeScale;
+                    e.y += e.vy * eSpeedBoost * timeScale;
+                    if (e.x < 16 || e.x > simW - 16) e.vx *= -1;
+                    if (e.y < surfaceY + 12 || e.y > simH - 30) e.vy *= -1;
+                }
+
+                for (let i = state.photons.length - 1; i >= 0; i--) {
+                    const p = state.photons[i];
+                    p.x += p.vx * timeScale;
+                    p.y += p.vy * timeScale;
+                    p.phase += 0.45 * timeScale;
+                    if (p.y >= p.targetY) {
+                        handlePhotonImpact(p.targetX, surfaceY, p.energy);
+                        state.photons.splice(i, 1);
+                    }
+                }
+
+                for (let i = state.excitedElectrons.length - 1; i >= 0; i--) {
+                    const el = state.excitedElectrons[i];
+
+                    if (!state.isSlowMotion || Math.random() < 0.45) {
+                        el.trail.push({ x: el.x, y: el.y });
+                        if (el.trail.length > 18) el.trail.shift();
+                    }
+
+                    if (el.mode === 'pullback') {
+                        el.x += el.vx * timeScale;
+                        el.y += el.vy * timeScale;
+                        el.vy += el.gravity * timeScale;
+
+                        if (el.vy >= 0 && !el.reachedApex) {
+                            el.reachedApex = true;
+                            state.floatingLabels.push({
+                                x: el.x,
+                                y: Math.max(32, el.y - 14),
+                                text: 'ધન વિદ્યુતભાર પાછો ખેંચે છે!',
+                                color: '#fb7185',
+                                life: 1.0
+                            });
+                        }
+
+                        if (el.reachedApex && el.y >= surfaceY + 8) {
+                            el.posCharge.active = false;
+                            for (let s = 0; s < 6; s++) {
+                                const a = Math.random() * Math.PI * 2;
+                                state.sparks.push({
+                                    x: el.x,
+                                    y: surfaceY + 6,
+                                    vx: Math.cos(a) * 1.3,
+                                    vy: Math.sin(a) * 1.3,
+                                    life: 0.8,
+                                    color: '#fb7185'
+                                });
+                            }
+                            state.excitedElectrons.splice(i, 1);
+                        }
+                    } else if (el.mode === 'threshold') {
+                        if (el.vy < 0) {
+                            el.y += el.vy * timeScale;
+                            el.vy += el.gravity * timeScale;
+                            if (el.vy >= 0) el.vy = 0;
+                        } else {
+                            el.hoverTimer -= timeScale;
+                            el.y += Math.sin(tNow * 4) * 0.22 * timeScale;
+                            if (el.hoverTimer <= 0) {
+                                el.posCharge.active = false;
+                                state.excitedElectrons.splice(i, 1);
+                            }
+                        }
+                    } else if (el.mode === 'escape') {
+                        if (el.accelY !== 0) {
+                            el.vy += el.accelY * timeScale;
+                        } else if (el.y > surfaceY - 30) {
+                            el.vy *= Math.pow(0.986, timeScale);
+                        }
+                        el.x += el.vx * timeScale;
+                        el.y += el.vy * timeScale;
+
+                        const topLimit = el.emissionTag === 'field' ? 40 : -20;
+                        if (el.y < topLimit || el.x < -20 || el.x > simW + 20) {
+                            if (el.emissionTag === 'field') {
+                                for (let s = 0; s < 6; s++) {
+                                    const a = Math.random() * Math.PI * 2;
+                                    state.sparks.push({
+                                        x: el.x,
+                                        y: 40,
+                                        vx: Math.cos(a) * 1.5,
+                                        vy: Math.abs(Math.sin(a)) * 1.5,
+                                        life: 0.75,
+                                        color: '#c084fc'
+                                    });
+                                }
+                            }
+                            el.posCharge.active = false;
+                            state.excitedElectrons.splice(i, 1);
+                        }
+                    }
+                }
+
+                for (let i = state.positiveCharges.length - 1; i >= 0; i--) {
+                    const pc = state.positiveCharges[i];
+                    if (!pc.active) {
+                        pc.life -= 0.045 * timeScale;
+                        if (pc.life <= 0) state.positiveCharges.splice(i, 1);
+                    }
+                }
+
+                for (let i = state.sparks.length - 1; i >= 0; i--) {
+                    const sp = state.sparks[i];
+                    sp.x += sp.vx * timeScale;
+                    sp.y += sp.vy * timeScale;
+                    sp.life -= 0.035 * timeScale;
+                    if (sp.life <= 0) state.sparks.splice(i, 1);
+                }
+
+                for (let i = state.floatingLabels.length - 1; i >= 0; i--) {
+                    const fl = state.floatingLabels[i];
+                    fl.y -= 0.42 * timeScale;
+                    fl.life -= 0.014 * timeScale;
+                    if (fl.life <= 0) state.floatingLabels.splice(i, 1);
+                }
+
+                const we = state.wellElectron;
+                if (we.mode === 'rising') {
+                    we.yNorm += we.vy * timeScale;
+                    if (we.yNorm >= we.peakNorm) {
+                        we.yNorm = we.peakNorm;
+                        if (we.peakNorm < 0.99) {
+                            we.mode = 'falling';
+                        } else {
+                            we.mode = 'hold';
+                            we.holdTimer = 65;
+                        }
+                    }
+                } else if (we.mode === 'falling') {
+                    we.yNorm -= we.vy * 1.1 * timeScale;
+                    if (we.yNorm <= 0) {
+                        we.yNorm = 0;
+                        we.mode = 'idle';
+                    }
+                } else if (we.mode === 'hold') {
+                    we.holdTimer -= timeScale;
+                    if (we.holdTimer <= 0) {
+                        we.yNorm = 0;
+                        we.mode = 'idle';
+                    }
+                } else if (we.mode === 'tunneling') {
+                    we.tunnelX += 2.2 * timeScale;
+                    if (we.tunnelX > wellW * 0.45) {
+                        we.tunnelX = 0;
+                        we.yNorm = 0;
+                        we.mode = 'idle';
+                    }
+                }
+            }
+
+            // 13. Render Left Main Simulation Canvas
+            function renderSimCanvas() {
+                const ctx = simCtx;
+                const surfaceY = getSurfaceY();
+                const metal = state.selectedMetal;
+
+                ctx.clearRect(0, 0, simW, simH);
+
+                // Top Half: Vacuum / Free Space
+                const vacGrad = ctx.createLinearGradient(0, 0, 0, surfaceY);
+                vacGrad.addColorStop(0, '#04070f');
+                vacGrad.addColorStop(1, '#0b1324');
+                ctx.fillStyle = vacGrad;
+                ctx.fillRect(0, 0, simW, surfaceY);
+
+                // Subtle Grid
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+                ctx.lineWidth = 1;
+                for (let gx = 0; gx < simW; gx += 40) {
+                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, surfaceY); ctx.stroke();
+                }
+                for (let gy = 0; gy < surfaceY; gy += 40) {
+                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(simW, gy); ctx.stroke();
+                }
+
+                // MODE 3: Anode Plate (Only charged & glowing when user clicks "⚡ વિદ્યુતક્ષેત્ર આપો")
+                if (state.emissionMode === 'field') {
+                    const isFieldActive = state.fieldPulseTimer > 0;
+                    const fRatio = isFieldActive ? Math.min(1, state.electricField / 1.5) : 0;
+                    const plateTop = 14;
+                    const plateHeight = 24;
+                    const plateBottom = plateTop + plateHeight;
+
+                    if (isFieldActive) {
+                        const numLines = 9;
+                        const stepX = (simW - 80) / (numLines - 1);
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(192, 132, 252, ' + (0.28 + fRatio * 0.55) + ')';
+                        ctx.fillStyle = 'rgba(192, 132, 252, ' + (0.45 + fRatio * 0.5) + ')';
+                        ctx.lineWidth = 1.3 + fRatio * 1.4;
+
+                        for (let i = 0; i < numLines; i++) {
+                            const lx = 40 + i * stepX;
+                            ctx.beginPath();
+                            ctx.moveTo(lx, plateBottom + 4);
+                            ctx.lineTo(lx, surfaceY - 8);
+                            ctx.stroke();
+
+                            const midY = (plateBottom + surfaceY) * 0.52;
+                            ctx.beginPath();
+                            ctx.moveTo(lx, midY + 6);
+                            ctx.lineTo(lx - 4, midY - 3);
+                            ctx.lineTo(lx + 4, midY - 3);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+
+                    ctx.save();
+                    ctx.fillStyle = isFieldActive ? '#4c1d95' : '#1e293b';
+                    ctx.strokeStyle = isFieldActive ? '#c084fc' : '#475569';
+                    ctx.lineWidth = 2;
+                    if (isFieldActive) {
+                        ctx.shadowColor = '#a855f7';
+                        ctx.shadowBlur = 12 * fRatio;
+                    }
+                    ctx.fillRect(20, plateTop, simW - 40, plateHeight);
+                    ctx.strokeRect(20, plateTop, simW - 40, plateHeight);
+
+                    ctx.fillStyle = isFieldActive ? '#f3e8ff' : '#94a3b8';
+                    ctx.font = 'bold 12px "Noto Sans Gujarati", Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const plateText = isFieldActive
+                        ? '+ + +   ધન પ્લેટ (Active Anode) • E = ' + state.electricField.toFixed(2) + '×10⁸ V/m   + + +'
+                        : 'એનોડ પ્લેટ (Anode Plate) — વિદ્યુતક્ષેત્ર બંધ છે (બટન દબાવો)';
+                    ctx.fillText(plateText, simW / 2, plateTop + plateHeight / 2 + 1);
+                    ctx.restore();
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(203, 213, 225, 0.85)';
+                    ctx.font = '600 12px "Noto Sans Gujarati", sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('મુક્ત અવકાશ (Free Space / Vacuum)', 14, 14);
+                    ctx.restore();
+                }
+
+                // Bottom Half: Metal Bulk
+                const isHeating = (state.emissionMode === 'thermionic' && state.heatPulseTimer > 0);
+                const heatRatio = isHeating ? Math.min(1, (state.temperatureK - 300) / 2700) : 0;
+
+                const metalGrad = ctx.createLinearGradient(0, surfaceY, 0, simH);
+                if (isHeating) {
+                    metalGrad.addColorStop(0, '#1e293b');
+                    metalGrad.addColorStop(0.65, '#3b1512');
+                    metalGrad.addColorStop(1, 'rgba(249, 115, 22, ' + (0.28 + heatRatio * 0.45) + ')');
+                } else {
+                    metalGrad.addColorStop(0, '#182234');
+                    metalGrad.addColorStop(1, '#090e1a');
+                }
+                ctx.fillStyle = metalGrad;
+                ctx.fillRect(0, surfaceY, simW, simH - surfaceY);
+
+                // MODE 2: Heater Coil at Bottom (Glows red-orange ONLY when user clicks "🔥 ઉષ્મા આપો")
+                if (state.emissionMode === 'thermionic') {
+                    const coilY = simH - 13;
+                    ctx.save();
+                    ctx.strokeStyle = isHeating ? '#fb923c' : '#475569';
+                    ctx.lineWidth = isHeating ? (2.5 + heatRatio * 2.5) : 2;
+                    if (isHeating) {
+                        ctx.shadowColor = '#f97316';
+                        ctx.shadowBlur = 10 + heatRatio * 14;
+                    }
+                    ctx.beginPath();
+                    for (let cx = 24; cx <= simW - 24; cx += 4) {
+                        const cy = coilY + Math.sin(cx * 0.35) * 4.5;
+                        if (cx === 24) ctx.moveTo(cx, cy);
+                        else ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+
+                    if (isHeating) {
+                        ctx.strokeStyle = 'rgba(251, 146, 60, ' + (0.28 + heatRatio * 0.45) + ')';
+                        ctx.lineWidth = 1.6;
+                        for (let w = 0; w < 5; w++) {
+                            const wx = simW * (0.18 + w * 0.16);
+                            const waveOffset = (state.simTime * 22 + w * 15) % 45;
+                            const wyStart = coilY - 8 - waveOffset;
+                            ctx.beginPath();
+                            for (let dy = 0; dy < 22; dy += 2) {
+                                const px = wx + Math.sin((dy + state.simTime * 10) * 0.3) * 4;
+                                const py = wyStart - dy;
+                                if (dy === 0) ctx.moveTo(px, py);
+                                else ctx.lineTo(px, py);
+                            }
+                            ctx.stroke();
+                        }
+                    }
+                    ctx.restore();
+                }
+
+                // Glowing Metal Surface Line
+                ctx.save();
+                ctx.strokeStyle = isHeating ? '#fb923c' : metal.color;
+                ctx.lineWidth = 3;
+                ctx.shadowColor = isHeating ? '#f97316' : metal.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.moveTo(0, surfaceY);
+                ctx.lineTo(simW, surfaceY);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.font = '600 12px "Noto Sans Gujarati", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('ધાતુની સપાટી (Metal Surface)', 14, surfaceY - 8);
+                ctx.restore();
+
+                // Background Lattice Ions (+)
+                for (let i = 0; i < state.latticeIons.length; i++) {
+                    const ion = state.latticeIons[i];
+                    ctx.beginPath();
+                    ctx.arc(ion.x, ion.y, 6.2, 0, Math.PI * 2);
+                    ctx.fillStyle = isHeating
+                        ? 'rgba(251, 146, 60, 0.28)'
+                        : 'rgba(245, 158, 11, 0.18)';
+                    ctx.fill();
+                    ctx.strokeStyle = isHeating
+                        ? 'rgba(251, 146, 60, 0.55)'
+                        : 'rgba(245, 158, 11, 0.32)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(253, 230, 138, 0.5)';
+                    ctx.font = 'bold 9px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('+', ion.x, ion.y + 0.5);
+                }
+
+                // Background Free Electrons inside metal
+                for (let i = 0; i < state.freeElectrons.length; i++) {
+                    const e = state.freeElectrons[i];
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, 3.0, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.45)';
+                    ctx.fill();
+                }
+
+                // Localized Positive Image Charge (+) on surface
+                for (let i = 0; i < state.positiveCharges.length; i++) {
+                    const pc = state.positiveCharges[i];
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, pc.life);
+
+                    const pulseRad = 15 + Math.sin(state.simTime * 3) * 2.5;
+                    const grad = ctx.createRadialGradient(pc.x, pc.y, 2, pc.x, pc.y, pulseRad * 1.45);
+                    grad.addColorStop(0, 'rgba(244, 63, 94, 0.9)');
+                    grad.addColorStop(0.6, 'rgba(244, 63, 94, 0.3)');
+                    grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(pc.x, pc.y, pulseRad * 1.45, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(pc.x, pc.y, 11.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#e11d48';
+                    ctx.fill();
+                    ctx.strokeStyle = '#fecdd3';
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('+', pc.x, pc.y + 0.5);
+
+                    ctx.fillStyle = '#fda4af';
+                    ctx.font = '600 11px "Noto Sans Gujarati", sans-serif';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('ધન વિદ્યુતભાર (+)', pc.x, pc.y + 15);
+                    ctx.restore();
+                }
+
+                // Incoming Photons (Photoelectric Mode)
+                for (let i = 0; i < state.photons.length; i++) {
+                    const p = state.photons[i];
+                    ctx.save();
+                    const angle = Math.atan2(p.vy, p.vx);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(angle);
+
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = 2.8;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    for (let wx = -48; wx <= 0; wx += 2) {
+                        const wy = Math.sin(wx * 0.28 + p.phase) * 6.5;
+                        if (wx === -48) ctx.moveTo(wx, wy);
+                        else ctx.lineTo(wx, wy);
+                    }
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+
+                    ctx.rotate(-angle);
+                    ctx.fillStyle = p.color;
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText('E = ' + p.energy.toFixed(2) + ' eV', -28, -14);
+                    ctx.restore();
+                }
+
+                // Excited Electrons + Electrostatic Attraction Vectors
+                for (let i = 0; i < state.excitedElectrons.length; i++) {
+                    const el = state.excitedElectrons[i];
+                    ctx.save();
+
+                    if (el.posCharge && el.posCharge.active && el.y < surfaceY + 4) {
+                        const dist = Math.hypot(el.x - el.posCharge.x, el.y - el.posCharge.y);
+                        const alpha = Math.max(0.25, Math.min(0.95, 1 - dist / (simH * 0.55)));
+                        ctx.strokeStyle = el.mode === 'pullback'
+                            ? 'rgba(251, 113, 133, ' + alpha + ')'
+                            : 'rgba(56, 189, 248, ' + (alpha * 0.65) + ')';
+                        ctx.lineWidth = el.mode === 'pullback' ? 2.2 : 1.4;
+                        ctx.setLineDash([5, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(el.posCharge.x, el.posCharge.y);
+                        ctx.lineTo(el.x, el.y);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        if (el.mode === 'pullback') {
+                            const arrowLen = 22;
+                            ctx.strokeStyle = '#fb7185';
+                            ctx.fillStyle = '#fb7185';
+                            ctx.lineWidth = 2.4;
+                            ctx.beginPath();
+                            ctx.moveTo(el.x, el.y + 10);
+                            ctx.lineTo(el.x, el.y + 10 + arrowLen);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.moveTo(el.x, el.y + 10 + arrowLen + 6);
+                            ctx.lineTo(el.x - 4.5, el.y + 10 + arrowLen - 2);
+                            ctx.lineTo(el.x + 4.5, el.y + 10 + arrowLen - 2);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            ctx.font = 'bold 11px "Noto Sans Gujarati", sans-serif';
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('આકર્ષણ બળ (F)', el.x + 9, el.y + 22);
+                        }
+                    }
+
+                    // Motion Trail
+                    for (let t = 0; t < el.trail.length; t++) {
+                        const pt = el.trail[t];
+                        const ratio = t / el.trail.length;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, 5.2 * ratio, 0, Math.PI * 2);
+                        ctx.fillStyle = el.mode === 'escape'
+                            ? 'rgba(52, 211, 153, ' + (ratio * 0.45) + ')'
+                            : 'rgba(56, 189, 248, ' + (ratio * 0.45) + ')';
+                        ctx.fill();
+                    }
+
+                    // Electron Sphere
+                    const eColor = el.mode === 'escape' ? '#34d399' : '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(el.x, el.y, 7.8, 0, Math.PI * 2);
+                    ctx.fillStyle = eColor;
+                    ctx.shadowColor = eColor;
+                    ctx.shadowBlur = 12;
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#070b14';
+                    ctx.font = 'bold 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('−', el.x, el.y);
+                    ctx.restore();
+                }
+
+                // Sparks
+                for (let i = 0; i < state.sparks.length; i++) {
+                    const sp = state.sparks[i];
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, sp.life);
+                    ctx.fillStyle = sp.color;
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Floating Labels (clamped away from top border)
+                for (let i = 0; i < state.floatingLabels.length; i++) {
+                    const fl = state.floatingLabels[i];
+                    const safeY = Math.max(28, fl.y);
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, fl.life);
+                    ctx.fillStyle = fl.color;
+                    ctx.font = 'bold 12px "Noto Sans Gujarati", "Inter", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.shadowColor = '#000000';
+                    ctx.shadowBlur = 6;
+                    ctx.fillText(fl.text, fl.x, safeY);
+                    ctx.restore();
+                }
+            }
+
+            // 14. Render Compact Energy Well Canvas (Right Panel)
+            function renderWellCanvas() {
+                const ctx = wellCtx;
+                ctx.clearRect(0, 0, wellW, wellH);
+
+                const phi = state.selectedMetal.phi;
+                const maxEvScale = 6.5;
+
+                // Safe top margin (~46px) so Gujarati matras never clip
+                const zeroLevelY = Math.max(46, wellH * 0.23);
+                const padBottom = 28;
+                const pxPerEv = (wellH - zeroLevelY - padBottom) / maxEvScale;
+
+                const wellBottomY = zeroLevelY + phi * pxPerEv;
+                const wellLeft = wellW * 0.16;
+                const wellRight = wellW * 0.56;
+                const wellCenter = (wellLeft + wellRight) / 2;
+
+                // Compact Free Space Top Zone
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+                ctx.fillRect(0, 0, wellW, zeroLevelY);
+
+                // 0 eV Vacuum Threshold Line
+                ctx.save();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(12, zeroLevelY);
+                ctx.lineTo(wellW - 12, zeroLevelY);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = 'bold 11px "Noto Sans Gujarati", Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('0 eV (મુક્ત સપાટી / Free Space)', 12, zeroLevelY - 8);
+                ctx.restore();
+
+                const isFieldActive = (state.emissionMode === 'field' && state.fieldPulseTimer > 0);
+
+                // Potential Well Wall (Tilts ONLY when Field Emission button is active!)
+                ctx.save();
+                ctx.strokeStyle = state.selectedMetal.color;
+                ctx.lineWidth = 3;
+                ctx.shadowColor = state.selectedMetal.color;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.moveTo(12, zeroLevelY);
+                ctx.lineTo(wellLeft, zeroLevelY);
+                ctx.lineTo(wellLeft, wellBottomY);
+                ctx.lineTo(wellRight, wellBottomY);
+                ctx.lineTo(wellRight, zeroLevelY);
+
+                if (isFieldActive) {
+                    const tiltDrop = Math.min(wellH - zeroLevelY - 14, state.electricField * 125);
+                    ctx.lineTo(wellW - 12, zeroLevelY + tiltDrop);
+                } else {
+                    ctx.lineTo(wellW - 12, zeroLevelY);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                if (isFieldActive) {
+                    const tiltDrop = Math.min(wellH - zeroLevelY - 14, state.electricField * 125);
+                    ctx.fillStyle = 'rgba(192, 132, 252, 0.16)';
+                    ctx.beginPath();
+                    ctx.moveTo(wellRight, zeroLevelY);
+                    ctx.lineTo(wellRight, wellBottomY);
+                    ctx.lineTo(wellW - 12, zeroLevelY + tiltDrop);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.save();
+                    ctx.fillStyle = '#d8b4fe';
+                    ctx.font = '600 11px "Noto Sans Gujarati", sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('નમેલો અવરોધ', wellRight + 8, zeroLevelY + 26);
+                    ctx.restore();
+                }
+
+                // Fill inside metal well
+                ctx.fillStyle = state.selectedMetal.color + '1e';
+                ctx.fillRect(wellLeft, zeroLevelY, wellRight - wellLeft, wellBottomY - zeroLevelY);
+
+                // Work Function Depth Arrow (φ₀)
+                const arrowX = wellRight + 10;
+                if (!isFieldActive) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX, zeroLevelY + 3);
+                    ctx.lineTo(arrowX, wellBottomY - 3);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX, zeroLevelY + 2);
+                    ctx.lineTo(arrowX - 3.5, zeroLevelY + 8);
+                    ctx.lineTo(arrowX + 3.5, zeroLevelY + 8);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX, wellBottomY - 2);
+                    ctx.lineTo(arrowX - 3.5, wellBottomY - 8);
+                    ctx.lineTo(arrowX + 3.5, wellBottomY - 8);
+                    ctx.fill();
+
+                    ctx.save();
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('φ₀=' + phi.toFixed(2) + 'eV', arrowX + 6, (zeroLevelY + wellBottomY) / 2);
+                    ctx.restore();
+                }
+
+                // Effective Energy Level Line inside Well
+                let eEff = state.incidentEnergy;
+                let lineColor = getPhotonColor(eEff);
+                let lineText = 'E = ' + eEff.toFixed(2) + ' eV';
+
+                if (state.emissionMode === 'thermionic') {
+                    eEff = state.heatPulseTimer > 0 ? getThermionicEffectiveEnergy() : 0.25;
+                    lineColor = state.heatPulseTimer > 0 ? '#fb923c' : '#64748b';
+                    lineText = state.heatPulseTimer > 0 ? ('T = ' + state.temperatureK + ' K') : 'ઠંડું (300 K)';
+                } else if (state.emissionMode === 'field') {
+                    eEff = isFieldActive ? getFieldEffectiveEnergy() : 0.25;
+                    lineColor = isFieldActive ? '#c084fc' : '#64748b';
+                    lineText = isFieldActive ? ('E = ' + state.electricField.toFixed(2) + '×10⁸') : 'ક્ષેત્ર = 0';
+                }
+
+                const targetY = Math.max(24, wellBottomY - eEff * pxPerEv);
+                ctx.save();
+                ctx.strokeStyle = lineColor;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(wellLeft + 4, targetY);
+                ctx.lineTo(wellRight - 4, targetY);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.fillStyle = lineColor;
+                ctx.font = 'bold 11px "Noto Sans Gujarati", Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(lineText, wellLeft + 5, Math.max(22, targetY - 5));
+                ctx.restore();
+
+                // Animated Electron Ball inside Energy Well
+                const we = state.wellElectron;
+                const currentY = wellBottomY - we.yNorm * (phi * pxPerEv);
+                const clampedY = Math.max(22, Math.min(wellBottomY - 8, currentY));
+                const ballX = wellCenter + we.tunnelX;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(ballX, clampedY, 7.2, 0, Math.PI * 2);
+                ctx.fillStyle = (we.yNorm > 1.005 || we.mode === 'tunneling') ? '#34d399' : '#38bdf8';
+                ctx.shadowColor = (we.yNorm > 1.005 || we.mode === 'tunneling') ? '#34d399' : '#38bdf8';
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#070b14';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('−', ballX, clampedY);
+                ctx.restore();
+
+                // Bottom Well Label
+                ctx.save();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px "Noto Sans Gujarati", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(state.selectedMetal.nameGu + ' (' + state.selectedMetal.symbol + ') કાર્યવિધેય φ₀ = ' + phi.toFixed(2) + ' eV', wellW / 2, wellH - 6);
+                ctx.restore();
+            }
+
+            // 15. Animation Loop
+            function animate() {
+                updatePhysics();
+                renderSimCanvas();
+                renderWellCanvas();
+                requestAnimationFrame(animate);
+            }
+
+            // 16. Event Bindings
+            modeTabBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const mode = btn.getAttribute('data-mode');
+                    setEmissionMode(mode);
+                });
+            });
+
+            energySlider.addEventListener('input', function (e) {
+                const val = parseFloat(e.target.value);
+                if (state.emissionMode === 'photoelectric') {
+                    state.incidentEnergy = val;
+                } else if (state.emissionMode === 'thermionic') {
+                    state.temperatureK = Math.round(val);
+                } else if (state.emissionMode === 'field') {
+                    state.electricField = val;
+                }
+                updateUIReadouts();
+            });
+
+            slowMoBtn.addEventListener('click', toggleSlowMotion);
+
+            fireBtn.addEventListener('click', function () {
+                triggerEmissionAction();
+            });
+
+            resetBtn.addEventListener('click', function () {
+                resetActiveParticles();
+                updateUIReadouts();
+                updateStatusStrip('ready');
+            });
+
+            presetLessBtn.addEventListener('click', function () {
+                if (state.emissionMode === 'photoelectric') {
+                    const val = Math.max(0.50, parseFloat((state.selectedMetal.phi - 0.85).toFixed(2)));
+                    state.incidentEnergy = val;
+                    energySlider.value = val;
+                } else if (state.emissionMode === 'thermionic') {
+                    const tThresh = getThermionicThresholdK();
+                    const val = Math.max(300, tThresh - 450);
+                    state.temperatureK = val;
+                    energySlider.value = val;
+                } else if (state.emissionMode === 'field') {
+                    const eThresh = getFieldThreshold();
+                    const val = Math.max(0.10, parseFloat((eThresh * 0.55).toFixed(2)));
+                    state.electricField = val;
+                    energySlider.value = val;
+                }
+                updateUIReadouts();
+                triggerEmissionAction();
+            });
+
+            presetEqualBtn.addEventListener('click', function () {
+                if (state.emissionMode === 'photoelectric') {
+                    const val = state.selectedMetal.phi;
+                    state.incidentEnergy = val;
+                    energySlider.value = val;
+                } else if (state.emissionMode === 'thermionic') {
+                    const val = getThermionicThresholdK();
+                    state.temperatureK = val;
+                    energySlider.value = val;
+                } else if (state.emissionMode === 'field') {
+                    const val = getFieldThreshold();
+                    state.electricField = val;
+                    energySlider.value = val;
+                }
+                updateUIReadouts();
+                triggerEmissionAction();
+            });
+
+            presetMoreBtn.addEventListener('click', function () {
+                if (state.emissionMode === 'photoelectric') {
+                    const val = Math.min(7.00, parseFloat((state.selectedMetal.phi + 1.15).toFixed(2)));
+                    state.incidentEnergy = val;
+                    energySlider.value = val;
+                } else if (state.emissionMode === 'thermionic') {
+                    const tThresh = getThermionicThresholdK();
+                    const val = Math.min(3000, tThresh + 550);
+                    state.temperatureK = val;
+                    energySlider.value = val;
+                } else if (state.emissionMode === 'field') {
+                    const eThresh = getFieldThreshold();
+                    const val = Math.min(1.50, parseFloat((eThresh * 1.45).toFixed(2)));
+                    state.electricField = val;
+                    energySlider.value = val;
+                }
+                updateUIReadouts();
+                triggerEmissionAction();
+            });
+
+            simCanvas.addEventListener('click', function () {
+                triggerEmissionAction();
+            });
+
+            window.addEventListener('keydown', function (e) {
+                if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+                    e.preventDefault();
+                    triggerEmissionAction();
+                }
+            });
+
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(function () {
+                    resizeCanvases();
+                });
+                ro.observe(mainCanvasWrapper);
+                ro.observe(wellCanvasWrapper);
+            }
+            window.addEventListener('resize', resizeCanvases);
+
+            // 17. Startup Initialization
+            function init() {
+                renderMetalButtons();
+                resizeCanvases();
+                setEmissionMode('photoelectric');
+                animate();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
