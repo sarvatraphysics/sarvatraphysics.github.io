@@ -9,7 +9,7 @@
             --bg-dark: #060b19;
             --panel-bg: #0f172a;
             --card-bg: #1e293b;
-            --border: rgba(148, 163, 184, 0.2);
+            --border: rgba(148, 163, 184, 0.22);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --cyan: #38bdf8;
@@ -35,7 +35,7 @@
             background-attachment: scroll;
             color: var(--text-main);
             line-height: 1.6;
-            padding: clamp(10px, 2vw, 22px);
+            padding: clamp(10px, 2vw, 20px);
             min-height: 100vh;
             width: 100%;
             overflow-x: hidden;
@@ -43,7 +43,7 @@
 
         .container {
             width: 100%;
-            max-width: 1600px;
+            max-width: 1360px;
             margin: 0 auto;
         }
 
@@ -51,7 +51,7 @@
             background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: clamp(14px, 2vw, 20px) clamp(16px, 2.5vw, 26px);
+            padding: clamp(14px, 2vw, 18px) clamp(16px, 2.5vw, 24px);
             margin-bottom: 16px;
             display: flex;
             justify-content: space-between;
@@ -63,21 +63,15 @@
         }
 
         header h1 {
-            font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+            font-size: clamp(1.18rem, 2.1vw, 1.58rem);
             color: #7dd3fc;
             font-weight: 700;
         }
 
         header p {
-            font-size: clamp(0.84rem, 1.2vw, 0.95rem);
+            font-size: clamp(0.84rem, 1.15vw, 0.92rem);
             color: var(--text-muted);
             margin-top: 2px;
-        }
-
-        .header-controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
         }
 
         .speed-btn {
@@ -104,71 +98,10 @@
             border-color: #fde68a;
         }
 
-        /* Material Selection Bar */
-        .material-bar {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
-            width: 100%;
-        }
-
-        @media (max-width: 900px) {
-            .material-bar {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 520px) {
-            .material-bar {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .mat-tab {
-            background: #0f172a;
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 16px;
-            color: var(--text-main);
-            cursor: pointer;
-            text-align: left;
-            transition: border-color 0.2s ease, background-color 0.2s ease;
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            width: 100%;
-        }
-
-        .mat-tab:hover {
-            border-color: var(--cyan);
-            background: #1e293b;
-        }
-
-        .mat-tab.active {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(14, 165, 233, 0.08) 100%);
-            border-color: #38bdf8;
-        }
-
-        .mat-tab .mat-title {
-            font-size: 0.98rem;
-            font-weight: 700;
-            color: #f8fafc;
-        }
-
-        .mat-tab.active .mat-title {
-            color: #7dd3fc;
-        }
-
-        .mat-tab .mat-sub {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-
-        /* Main Simulation Stage + Side Controls */
+        /* Main Simulation Stage + Original Side Controls */
         .sim-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 350px);
+            grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 355px);
             gap: 16px;
             margin-bottom: 20px;
             width: 100%;
@@ -194,10 +127,10 @@
 
         canvas {
             width: 100%;
-            height: 550px;
+            height: 540px;
             background: #060b17;
             border-radius: 12px;
-            border: 1px solid rgba(51, 65, 85, 0.6);
+            border: 1px solid rgba(51, 65, 85, 0.65);
             display: block;
             transform: translateZ(0);
             will-change: transform;
@@ -205,7 +138,7 @@
 
         @media (max-width: 600px) {
             canvas {
-                height: 490px;
+                height: 480px;
             }
         }
 
@@ -213,9 +146,9 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 14px 22px;
+            gap: 12px 20px;
             padding-top: 12px;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             color: #cbd5e1;
         }
 
@@ -261,46 +194,154 @@
             flex-shrink: 0;
         }
 
-        /* Side Control Panel */
+        /* Side Control Panel — Original 3-Category + Sub-Material Selector Design */
         .side-panel {
             background: #0f172a;
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 18px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
             width: 100%;
             min-width: 0;
             contain: content;
         }
 
         .panel-section h3 {
-            font-size: 0.98rem;
+            font-size: 0.95rem;
             color: #7dd3fc;
             margin-bottom: 10px;
             padding-bottom: 6px;
             border-bottom: 1px solid var(--border);
         }
 
+        /* 3 Primary Category Buttons (ધાતુઓ, અર્ધવાહકો, અવાહકો) */
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .cat-btn {
+            background: #080e1e;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 6px;
+            color: #e2e8f0;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .cat-btn:hover {
+            border-color: var(--cyan);
+            background: #1e293b;
+        }
+
+        .cat-btn .cat-icon {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .cat-btn .cat-name {
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .cat-btn .cat-eg {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .cat-btn.active[data-cat="metal"] {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: #10b981;
+            color: #6ee7b7;
+        }
+
+        .cat-btn.active[data-cat="semi"] {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+        }
+
+        .cat-btn.active[data-cat="insulator"] {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: #f59e0b;
+            color: #fcd34d;
+        }
+
+        /* Sub-Material Pills */
+        .sub-mat-box {
+            background: #080e1e;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .sub-mat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .sub-mat-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .sub-btn {
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #cbd5e1;
+            padding: 7px 8px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .sub-btn:hover {
+            border-color: var(--cyan);
+            color: #fff;
+        }
+
+        .sub-btn.active {
+            background: #0284c7;
+            border-color: #7dd3fc;
+            color: #ffffff;
+        }
+
+        /* Temperature Slider Card */
         .temp-card {
             background: #080e1e;
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 14px;
+            padding: 12px 14px;
         }
 
         .temp-readout {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             font-weight: 700;
+            font-size: 0.92rem;
         }
 
         .temp-readout span:last-child {
             color: #fbbf24;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
         }
 
         input[type="range"] {
@@ -314,16 +355,16 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            margin-top: 12px;
+            margin-top: 10px;
         }
 
         .preset-btn {
             background: #1e293b;
             color: #cbd5e1;
             border: 1px solid rgba(148, 163, 184, 0.25);
-            padding: 6px 4px;
-            border-radius: 8px;
-            font-size: 0.82rem;
+            padding: 5px 4px;
+            border-radius: 7px;
+            font-size: 0.8rem;
             font-weight: 600;
             cursor: pointer;
             transition: background-color 0.15s, border-color 0.15s;
@@ -335,15 +376,16 @@
             border-color: #fbbf24;
         }
 
+        /* Live Stats */
         .stats-list {
             background: #080e1e;
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 10px 14px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            font-size: 0.88rem;
+            gap: 7px;
+            font-size: 0.86rem;
         }
 
         .stat-item {
@@ -351,7 +393,7 @@
             justify-content: space-between;
             gap: 8px;
             border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
-            padding-bottom: 6px;
+            padding-bottom: 5px;
         }
 
         .stat-item:last-child {
@@ -369,8 +411,8 @@
             background: rgba(245, 158, 11, 0.1);
             border-left: 3.5px solid #f59e0b;
             border-radius: 8px;
-            padding: 12px;
-            font-size: 0.85rem;
+            padding: 10px 12px;
+            font-size: 0.83rem;
             color: #fde68a;
         }
 
@@ -379,27 +421,27 @@
             background: #0f172a;
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: clamp(14px, 2vw, 22px);
+            padding: clamp(14px, 2vw, 20px);
             overflow-x: auto;
             width: 100%;
         }
 
         .table-section h2 {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             color: #7dd3fc;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         table {
             width: 100%;
             min-width: 650px;
             border-collapse: collapse;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
         }
 
         th, td {
             border: 1px solid var(--border);
-            padding: 12px 14px;
+            padding: 11px 14px;
             text-align: left;
         }
 
@@ -414,8 +456,8 @@
 
         footer {
             text-align: center;
-            margin-top: 20px;
-            font-size: 0.85rem;
+            margin-top: 18px;
+            font-size: 0.84rem;
             color: var(--text-muted);
         }
     </style>
@@ -428,32 +470,12 @@
             <h1>ઊર્જા પટ પર આધારિત ધાતુઓ, અવાહકો અને અર્ધવાહકોનું વર્ગીકરણ</h1>
             <p>ધોરણ ૧૨ ભૌતિકવિજ્ઞાન (પ્રકરણ ૧૪: અર્ધવાહક ઇલેક્ટ્રોનિક્સ) — ઉર્જા પટ સિમ્યુલેટર</p>
         </div>
-        <div class="header-controls">
+        <div>
             <button class="speed-btn" id="slowMoBtn" onclick="toggleSlowMotion()">ગતિ: 1x (સામાન્ય)</button>
         </div>
     </header>
 
-    <!-- ૧. દ્રવ્યની પસંદગી -->
-    <div class="material-bar">
-        <button class="mat-tab" data-mat="metal" onclick="selectMaterial('metal')">
-            <span class="mat-title">⚡ ધાતુ / સુવાહક (તાંબુ - Cu)</span>
-            <span class="mat-sub">ઓવરલેપ બેન્ડ | Eg = 0 eV</span>
-        </button>
-        <button class="mat-tab active" data-mat="si" onclick="selectMaterial('si')">
-            <span class="mat-title">💎 અર્ધવાહક (સિલિકોન - Si)</span>
-            <span class="mat-sub">ફોરબિડન ગેપ Eg &lt; 3 eV (1.1 eV)</span>
-        </button>
-        <button class="mat-tab" data-mat="ge" onclick="selectMaterial('ge')">
-            <span class="mat-title">🔬 અર્ધવાહક (જર્મેનિયમ - Ge)</span>
-            <span class="mat-sub">ફોરબિડન ગેપ Eg &lt; 3 eV (0.72 eV)</span>
-        </button>
-        <button class="mat-tab" data-mat="insulator" onclick="selectMaterial('insulator')">
-            <span class="mat-title">🛡️ અવાહક (હીરો - Diamond)</span>
-            <span class="mat-sub">મોટો ગેપ Eg &gt; 3 eV (5.5 eV)</span>
-        </button>
-    </div>
-
-    <!-- ૨. મુખ્ય સિમ્યુલેશન અને તાપમાન નિયંત્રણ -->
+    <!-- મુખ્ય સિમ્યુલેશન અને જમણી બાજુનું મૂળ કંટ્રોલ પેનલ -->
     <div class="sim-layout">
         <div class="canvas-wrapper">
             <canvas id="bandCanvas"></canvas>
@@ -466,8 +488,36 @@
         </div>
 
         <div class="side-panel">
+            <!-- ૧. દ્રવ્યની પસંદગી (પહેલા જેવો મૂળ ૩ શ્રેણી + પેટા-દ્રવ્ય લુક) -->
             <div class="panel-section">
-                <h3>તાપમાન નિયંત્રણ (T)</h3>
+                <h3>૧. દ્રવ્યની પસંદગી</h3>
+                <div class="cat-grid">
+                    <button class="cat-btn" data-cat="metal" onclick="selectCategory('metal')">
+                        <span class="cat-icon">⚡</span>
+                        <span class="cat-name">ધાતુઓ</span>
+                        <span class="cat-eg">Eg = 0 eV</span>
+                    </button>
+                    <button class="cat-btn active" data-cat="semi" onclick="selectCategory('semi')">
+                        <span class="cat-icon">💎</span>
+                        <span class="cat-name">અર્ધવાહકો</span>
+                        <span class="cat-eg">Eg &lt; 3 eV</span>
+                    </button>
+                    <button class="cat-btn" data-cat="insulator" onclick="selectCategory('insulator')">
+                        <span class="cat-icon">🛡️</span>
+                        <span class="cat-name">અવાહકો</span>
+                        <span class="cat-eg">Eg &gt; 3 eV</span>
+                    </button>
+                </div>
+
+                <div class="sub-mat-box">
+                    <span class="sub-mat-label" id="subMatLabel">ચોક્કસ અર્ધવાહક પસંદ કરો:</span>
+                    <div class="sub-mat-row" id="subMatContainer"></div>
+                </div>
+            </div>
+
+            <!-- ૨. તાપમાન નિયંત્રણ -->
+            <div class="panel-section">
+                <h3>૨. તાપમાન નિયંત્રણ (T)</h3>
                 <div class="temp-card">
                     <div class="temp-readout">
                         <span>તાપમાન (T):</span>
@@ -482,8 +532,9 @@
                 </div>
             </div>
 
+            <!-- ૩. જીવંત ભૌતિક માહિતી -->
             <div class="panel-section">
-                <h3>જીવંત ભૌતિક માહિતી</h3>
+                <h3>૩. જીવંત ભૌતિક માહિતી</h3>
                 <div class="stats-list">
                     <div class="stat-item">
                         <span>પસંદ કરેલ દ્રવ્ય:</span>
@@ -514,7 +565,7 @@
         </div>
     </div>
 
-    <!-- ૩. તુલનાત્મક કોષ્ટક -->
+    <!-- તુલનાત્મક કોષ્ટક -->
     <div class="table-section">
         <h2>ઉર્જા પટને આધારે દ્રવ્યોનું તુલનાત્મક કોષ્ટક</h2>
         <table>
@@ -531,7 +582,7 @@
                     <td><strong>ફોરબિડન એનર્જી ગેપ (Eg)</strong></td>
                     <td>લગભગ <strong>0 eV</strong> (કન્ડક્શન અને વેલેન્સ બેન્ડ એકબીજા પર ઓવરલેપ થાય છે)</td>
                     <td>નાનો ગેપ: <strong>Eg &lt; 3 eV</strong><br>(દા.ત., Si = 1.1 eV, Ge = 0.72 eV)</td>
-                    <td>ખૂબ મોટો ગેપ: <strong>Eg &gt; 3 eV</strong><br>(દા.ત., હીરો = 5.5 eV)</td>
+                    <td>ખૂબ મોટો ગેપ: <strong>Eg &gt; 3 eV</strong><br>(દા.ત., હીરો = 5.5 eV, કાચ = 6.0 eV)</td>
                 </tr>
                 <tr>
                     <td><strong>0 K તાપમાને વર્તણૂક</strong></td>
@@ -570,40 +621,77 @@
     const canvas = document.getElementById('bandCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });
 
-    const MATERIALS = {
+    const CATEGORIES = {
         metal: {
-            shortName: 'તાંબુ (Cu)',
-            eg: '0 eV',
-            gapRule: 'ઓવરલેપ (Overlapping) | Eg = 0 eV',
-            gapRuleShort: 'ઓવરલેપ | Eg = 0 eV'
+            label: 'ચોક્કસ ધાતુ પસંદ કરો:',
+            defaultSub: 'cu',
+            items: {
+                cu: {
+                    shortName: 'તાંબુ (Cu)',
+                    btnText: 'તાંબુ (Cu)',
+                    eg: '0 eV',
+                    gapRule: 'ઓવરલેપ (Overlapping) | Eg = 0 eV',
+                    gapRuleShort: 'ઓવરલેપ | Eg = 0 eV'
+                },
+                al: {
+                    shortName: 'એલ્યુમિનિયમ (Al)',
+                    btnText: 'એલ્યુમિનિયમ (Al)',
+                    eg: '0 eV',
+                    gapRule: 'ઓવરલેપ (Overlapping) | Eg = 0 eV',
+                    gapRuleShort: 'ઓવરલેપ | Eg = 0 eV'
+                }
+            }
         },
-        si: {
-            shortName: 'સિલિકોન (Si)',
-            eg: '1.1 eV',
-            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Si: 1.1 eV',
-            gapRuleShort: 'Eg < 3 eV | Si: 1.1 eV'
-        },
-        ge: {
-            shortName: 'જર્મેનિયમ (Ge)',
-            eg: '0.72 eV',
-            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Ge: 0.72 eV',
-            gapRuleShort: 'Eg < 3 eV | Ge: 0.72 eV'
+        semi: {
+            label: 'ચોક્કસ અર્ધવાહક પસંદ કરો:',
+            defaultSub: 'si',
+            items: {
+                si: {
+                    shortName: 'સિલિકોન (Si)',
+                    btnText: 'સિલિકોન (1.1 eV)',
+                    eg: '1.1 eV',
+                    gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Si: 1.1 eV',
+                    gapRuleShort: 'Eg < 3 eV | Si: 1.1 eV'
+                },
+                ge: {
+                    shortName: 'જર્મેનિયમ (Ge)',
+                    btnText: 'જર્મેનિયમ (0.72 eV)',
+                    eg: '0.72 eV',
+                    gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Ge: 0.72 eV',
+                    gapRuleShort: 'Eg < 3 eV | Ge: 0.72 eV'
+                }
+            }
         },
         insulator: {
-            shortName: 'હીરો (Diamond)',
-            eg: '5.5 eV',
-            gapRule: 'મોટો ફોરબિડન એનર્જી ગેપ (Eg > 3 eV) | Diamond: 5.5 eV',
-            gapRuleShort: 'Eg > 3 eV | Diamond: 5.5 eV'
+            label: 'ચોક્કસ અવાહક પસંદ કરો:',
+            defaultSub: 'diamond',
+            items: {
+                diamond: {
+                    shortName: 'હીરો (Diamond)',
+                    btnText: 'હીરો (5.5 eV)',
+                    eg: '5.5 eV',
+                    gapRule: 'મોટો ફોરબિડન એનર્જી ગેપ (Eg > 3 eV) | Diamond: 5.5 eV',
+                    gapRuleShort: 'Eg > 3 eV | Diamond: 5.5 eV'
+                },
+                glass: {
+                    shortName: 'કાચ (Glass)',
+                    btnText: 'કાચ (6.0 eV)',
+                    eg: '6.0 eV',
+                    gapRule: 'મોટો ફોરબિડન એનર્જી ગેપ (Eg > 3 eV) | Glass: 6.0 eV',
+                    gapRuleShort: 'Eg > 3 eV | Glass: 6.0 eV'
+                }
+            }
         }
     };
 
-    let currentMat = 'si';
+    let currentCat = 'semi';
+    let currentSub = 'si';
     let temperature = 0;
     let slowMotion = false;
     let timeCounter = 0;
 
-    let canvasW = 800;
-    let canvasH = 550;
+    let canvasW = 760;
+    let canvasH = 540;
     let isCanvasVisible = true;
     let isScrolling = false;
     let scrollTimeout = null;
@@ -639,6 +727,42 @@
         }
     }
 
+    function renderSubMaterials() {
+        const catObj = CATEGORIES[currentCat];
+        document.getElementById('subMatLabel').textContent = catObj.label;
+        const container = document.getElementById('subMatContainer');
+        container.innerHTML = '';
+
+        Object.keys(catObj.items).forEach(subKey => {
+            const item = catObj.items[subKey];
+            const btn = document.createElement('button');
+            btn.className = 'sub-btn' + (subKey === currentSub ? ' active' : '');
+            btn.textContent = item.btnText;
+            btn.onclick = () => selectSubMaterial(subKey);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectCategory(catKey) {
+        currentCat = catKey;
+        currentSub = CATEGORIES[catKey].defaultSub;
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.cat === catKey);
+        });
+        renderSubMaterials();
+        initSlots();
+        updateUI();
+        drawScene();
+    }
+
+    function selectSubMaterial(subKey) {
+        currentSub = subKey;
+        renderSubMaterials();
+        initSlots();
+        updateUI();
+        drawScene();
+    }
+
     function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
@@ -653,7 +777,6 @@
 
     window.addEventListener('resize', resizeCanvas, { passive: true });
 
-    // ResizeObserver ensures width adapts instantly if container/iframe/modal resizes
     if ('ResizeObserver' in window) {
         const ro = new ResizeObserver(() => resizeCanvas());
         ro.observe(canvas.parentElement);
@@ -691,16 +814,6 @@
         }
     }
 
-    function selectMaterial(matKey) {
-        currentMat = matKey;
-        document.querySelectorAll('.mat-tab').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.mat === matKey);
-        });
-        initSlots();
-        updateUI();
-        drawScene();
-    }
-
     function setTemp(val) {
         document.getElementById('tempSlider').value = val;
         updateTemp(val);
@@ -713,61 +826,70 @@
     }
 
     function getTargetExcitedCount() {
-        if (currentMat === 'metal') return 6;
-        if (currentMat === 'insulator') return 0;
+        if (currentCat === 'metal') return 6;
+        if (currentCat === 'insulator') return 0;
         if (temperature <= 10) return 0;
-        const factor = currentMat === 'ge' ? 1.35 : 1.0;
+        const factor = currentSub === 'ge' ? 1.35 : 1.0;
         const count = Math.round((temperature / 600) * 6 * factor);
         return Math.min(7, Math.max(0, count));
     }
 
     function updateUI() {
-        const mat = MATERIALS[currentMat];
+        const mat = CATEGORIES[currentCat].items[currentSub];
         document.getElementById('statMat').textContent = mat.shortName;
         document.getElementById('statEg').textContent = mat.eg;
         const kt = (8.617e-5 * temperature).toFixed(3);
         document.getElementById('statKt').textContent = `${kt} eV`;
 
         const noteEl = document.getElementById('physicsNote');
-        if (currentMat === 'metal') {
-            noteEl.innerHTML = '<strong>ધાતુ (સુવાહક):</strong> કન્ડક્શન અને વેલેન્સ બેન્ડ ઓવરલેપ થતા હોવાથી 0 K તાપમાને પણ મુક્ત ઇલેક્ટ્રોન સરળતાથી વહન કરી શકે છે.';
-        } else if (currentMat === 'insulator') {
-            noteEl.innerHTML = '<strong>અવાહક (હીરો):</strong> ફોરબિડન ગેપ (5.5 eV) ખૂબ જ મોટો હોવાથી 600 K જેટલા ઊંચા તાપમાને પણ ઇલેક્ટ્રોન કન્ડક્શન બેન્ડમાં જઈ શકતા નથી.';
+        if (currentCat === 'metal') {
+            noteEl.innerHTML = `<strong>${mat.shortName} (સુવાહક):</strong> કન્ડક્શન અને વેલેન્સ બેન્ડ ઓવરલેપ થતા હોવાથી 0 K તાપમાને પણ મુક્ત ઇલેક્ટ્રોન સરળતાથી વહન કરી શકે છે.`;
+        } else if (currentCat === 'insulator') {
+            noteEl.innerHTML = `<strong>${mat.shortName} (અવાહક):</strong> ફોરબિડન ગેપ (${mat.eg}) ખૂબ જ મોટો હોવાથી 600 K જેટલા ઊંચા તાપમાને પણ ઇલેક્ટ્રોન કન્ડક્શન બેન્ડમાં જઈ શકતા નથી.`;
         } else {
             if (temperature === 0) {
-                noteEl.innerHTML = '<strong>0 K પર અર્ધવાહક:</strong> વેલેન્સ બેન્ડ સંપૂર્ણ ભરેલો અને કન્ડક્શન બેન્ડ ખાલી હોવાથી તે સંપૂર્ણ અવાહક તરીકે વર્તે છે.';
+                noteEl.innerHTML = `<strong>0 K પર ${mat.shortName}:</strong> વેલેન્સ બેન્ડ સંપૂર્ણ ભરેલો અને કન્ડક્શન બેન્ડ ખાલી હોવાથી તે સંપૂર્ણ અવાહક તરીકે વર્તે છે.`;
             } else {
-                noteEl.innerHTML = `<strong>${temperature} K પર અર્ધવાહક:</strong> ઉષ્મીય ઉર્જા મળતા ઇલેક્ટ્રોન કન્ડક્શન બેન્ડમાં કૂદકો મારે છે અને પાછળ <strong>હોલ (Hole)</strong> રચે છે. નીચે આવતા પહેલા <strong>ફોટોન (ઉર્જા hf)</strong> ઉત્સર્જિત થાય છે.`;
+                noteEl.innerHTML = `<strong>${temperature} K પર ${mat.shortName}:</strong> ઉષ્મીય ઉર્જા મળતા ઇલેક્ટ્રોન કન્ડક્શન બેન્ડમાં કૂદકો મારે છે અને પાછળ <strong>હોલ (Hole)</strong> રચે છે. નીચે આવતા પહેલા <strong>ફોટોન (ઉર્જા hf)</strong> ઉત્સર્જિત થાય છે.`;
             }
         }
     }
 
-    // Responsive width-adaptive geometry for every screen width (mobile to wide monitor)
+    // Balanced Energy Band Width for all screen sizes (well-proportioned, neither too narrow nor overly wide)
     function getBandGeometry(w, h) {
         const isSmall = w < 520;
-        const leftMargin = isSmall ? 46 : Math.max(66, w * 0.09);
-        const rightMargin = isSmall ? 24 : Math.max(145, w * 0.20);
-        const bandX = leftMargin;
-        const bandW = Math.max(200, w - leftMargin - rightMargin);
+        const leftAxisSpace = isSmall ? 44 : 68;
+        const rightPhotonSpace = isSmall ? 24 : Math.max(150, w * 0.22);
 
-        const scaleY = h / 550;
+        // Ideal band width: proportional to screen, capped cleanly so bands look crisp & well-framed
+        const availableW = w - leftAxisSpace - rightPhotonSpace;
+        const bandW = isSmall
+            ? Math.max(210, availableW)
+            : Math.min(520, Math.max(320, availableW));
+
+        // Center the diagram nicely while leaving clean room on right for emitted photons
+        const totalDiagramW = leftAxisSpace + bandW + rightPhotonSpace;
+        const offsetX = Math.max(0, (w - totalDiagramW) * 0.45);
+        const bandX = offsetX + leftAxisSpace;
+
+        const scaleY = h / 540;
         let cbTop, cbHeight, vbTop, vbHeight;
 
-        if (currentMat === 'metal') {
-            cbTop = Math.round(58 * scaleY);
-            cbHeight = Math.round(185 * scaleY);
-            vbTop = Math.round(198 * scaleY);
-            vbHeight = Math.round(185 * scaleY);
-        } else if (currentMat === 'si' || currentMat === 'ge') {
-            cbTop = Math.round(48 * scaleY);
-            cbHeight = Math.round(155 * scaleY);
-            vbTop = Math.round(275 * scaleY);
-            vbHeight = Math.round(155 * scaleY);
+        if (currentCat === 'metal') {
+            cbTop = Math.round(56 * scaleY);
+            cbHeight = Math.round(180 * scaleY);
+            vbTop = Math.round(194 * scaleY);
+            vbHeight = Math.round(180 * scaleY);
+        } else if (currentCat === 'semi') {
+            cbTop = Math.round(46 * scaleY);
+            cbHeight = Math.round(152 * scaleY);
+            vbTop = Math.round(270 * scaleY);
+            vbHeight = Math.round(152 * scaleY);
         } else {
             cbTop = Math.round(38 * scaleY);
-            cbHeight = Math.round(135 * scaleY);
-            vbTop = Math.round(315 * scaleY);
-            vbHeight = Math.round(135 * scaleY);
+            cbHeight = Math.round(132 * scaleY);
+            vbTop = Math.round(310 * scaleY);
+            vbHeight = Math.round(132 * scaleY);
         }
 
         return { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight, isSmall };
@@ -782,7 +904,7 @@
         const stepY = (height - padY * 2) / 4;
         const y = top + padY + lvl * stepY;
         const xBase = bandX + bandW * (slot.col === 0 ? 0.34 : 0.66);
-        const offsetSpan = Math.min(26, bandW * 0.06);
+        const offsetSpan = Math.min(24, bandW * 0.06);
         const offset = (lvl % 2 === 0 ? -offsetSpan : offsetSpan);
         return { x: xBase + offset, y };
     }
@@ -807,7 +929,7 @@
         ctx.fillStyle = grad;
         ctx.fillRect(geom.bandX, heatStartY - 4, geom.bandW, heatAreaH + 4);
 
-        const waveCount = Math.max(5, Math.min(11, Math.floor(geom.bandW / 65)));
+        const waveCount = Math.max(5, Math.min(9, Math.floor(geom.bandW / 55)));
         for (let i = 0; i < waveCount; i++) {
             const wx = geom.bandX + (geom.bandW / (waveCount + 1)) * (i + 1);
             ctx.beginPath();
@@ -876,7 +998,7 @@
 
         const targetExcited = getTargetExcitedCount();
 
-        if (currentMat === 'metal') {
+        if (currentCat === 'metal') {
             slots.forEach((s, idx) => {
                 s.state = idx < 6 ? 'conduction' : 'valence';
             });
@@ -964,7 +1086,7 @@
         }
 
         const condCount = slots.filter(s => s.state === 'conduction').length;
-        const holeCount = currentMat === 'metal' ? 0 : slots.filter(s => s.state !== 'valence').length;
+        const holeCount = currentCat === 'metal' ? 0 : slots.filter(s => s.state !== 'valence').length;
         if (condCount !== prevCondCount) {
             statCondEl.textContent = condCount;
             prevCondCount = condCount;
@@ -986,7 +1108,7 @@
         const { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight, isSmall } = geom;
 
         // Energy Axis on Left
-        const axisX = Math.max(24, bandX - (isSmall ? 16 : 28));
+        const axisX = Math.max(22, bandX - (isSmall ? 16 : 26));
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1079,10 +1201,10 @@
         ctx.fillText('વેલેન્સ બેન્ડ (Valence Band)', bandX + 10, vbTop + vbHeight + 18);
 
         // Forbidden Energy Gap Badge between Bands
-        const mat = MATERIALS[currentMat];
+        const mat = CATEGORIES[currentCat].items[currentSub];
         const gapMidY = (cbTop + cbHeight + vbTop) / 2;
 
-        if (currentMat !== 'metal') {
+        if (currentCat !== 'metal') {
             const arrowX = bandX + bandW + 14;
             ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 1.8;
@@ -1106,14 +1228,14 @@
         const badgeY = gapMidY - badgeH / 2;
 
         ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-        ctx.strokeStyle = currentMat === 'metal' ? '#10b981' : '#f59e0b';
+        ctx.strokeStyle = currentCat === 'metal' ? '#10b981' : '#f59e0b';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 8);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = currentMat === 'metal' ? '#6ee7b7' : '#fcd34d';
+        ctx.fillStyle = currentCat === 'metal' ? '#6ee7b7' : '#fcd34d';
         ctx.textAlign = 'center';
         ctx.fillText(badgeText, bandX + bandW / 2, badgeY + 18);
 
@@ -1124,7 +1246,7 @@
             const vbPos = getSlotCoords(s, false, geom);
             const cbPos = getSlotCoords(s, true, geom);
 
-            if (s.state !== 'valence' && currentMat !== 'metal') {
+            if (s.state !== 'valence' && currentCat !== 'metal') {
                 ctx.save();
                 ctx.strokeStyle = '#fb7185';
                 ctx.lineWidth = 2.2;
@@ -1171,7 +1293,7 @@
             drawWavyPhoton(p.x, p.y);
         });
 
-        // Draw Recombination Notices (kept safely inside canvas width)
+        // Draw Recombination Notices
         recombNotices.forEach(rn => {
             ctx.save();
             const alpha = Math.min(1, rn.life);
@@ -1227,6 +1349,8 @@
         requestAnimationFrame(loop);
     }
 
+    // Initialize
+    renderSubMaterials();
     initSlots();
     resizeCanvas();
     updateUI();
