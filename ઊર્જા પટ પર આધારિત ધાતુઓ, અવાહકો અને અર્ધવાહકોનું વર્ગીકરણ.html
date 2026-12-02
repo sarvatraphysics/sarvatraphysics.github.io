@@ -98,7 +98,6 @@
             border-color: #fde68a;
         }
 
-        /* Main Simulation Stage + Original Side Controls */
         .sim-layout {
             display: grid;
             grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 355px);
@@ -194,7 +193,6 @@
             flex-shrink: 0;
         }
 
-        /* Side Control Panel — Clean Icon-Free 3-Category + Sub-Material Selector Design */
         .side-panel {
             background: #0f172a;
             border: 1px solid var(--border);
@@ -216,7 +214,6 @@
             border-bottom: 1px solid var(--border);
         }
 
-        /* 3 Primary Category Buttons (ધાતુઓ, અર્ધવાહકો, અવાહકો) — Without Misleading Icons */
         .cat-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -273,7 +270,6 @@
             color: #fcd34d;
         }
 
-        /* Sub-Material Pills */
         .sub-mat-box {
             background: #080e1e;
             border: 1px solid var(--border);
@@ -318,7 +314,6 @@
             color: #ffffff;
         }
 
-        /* Temperature Slider Card */
         .temp-card {
             background: #080e1e;
             border: 1px solid var(--border);
@@ -372,7 +367,6 @@
             border-color: #fbbf24;
         }
 
-        /* Live Stats */
         .stats-list {
             background: #080e1e;
             border: 1px solid var(--border);
@@ -412,7 +406,6 @@
             color: #fde68a;
         }
 
-        /* Comparison Table */
         .table-section {
             background: #0f172a;
             border: 1px solid var(--border);
@@ -471,7 +464,6 @@
         </div>
     </header>
 
-    <!-- મુખ્ય સિમ્યુલેશન અને જમણી બાજુનું કંટ્રોલ પેનલ -->
     <div class="sim-layout">
         <div class="canvas-wrapper">
             <canvas id="bandCanvas"></canvas>
@@ -484,7 +476,6 @@
         </div>
 
         <div class="side-panel">
-            <!-- ૧. દ્રવ્યની પસંદગી (વધારાના આઇકોન વિના સ્વચ્છ બટનો) -->
             <div class="panel-section">
                 <h3>૧. દ્રવ્યની પસંદગી</h3>
                 <div class="cat-grid">
@@ -508,7 +499,6 @@
                 </div>
             </div>
 
-            <!-- ૨. તાપમાન નિયંત્રણ -->
             <div class="panel-section">
                 <h3>૨. તાપમાન નિયંત્રણ (T)</h3>
                 <div class="temp-card">
@@ -525,7 +515,6 @@
                 </div>
             </div>
 
-            <!-- ૩. જીવંત ભૌતિક માહિતી -->
             <div class="panel-section">
                 <h3>૩. જીવંત ભૌતિક માહિતી</h3>
                 <div class="stats-list">
@@ -558,7 +547,6 @@
         </div>
     </div>
 
-    <!-- તુલનાત્મક કોષ્ટક -->
     <div class="table-section">
         <h2>ઉર્જા પટને આધારે દ્રવ્યોનું તુલનાત્મક કોષ્ટક</h2>
         <table>
@@ -848,7 +836,6 @@
         }
     }
 
-    // Balanced Energy Band Width for all screen sizes
     function getBandGeometry(w, h) {
         const isSmall = w < 520;
         const leftAxisSpace = isSmall ? 44 : 68;
@@ -956,7 +943,6 @@
         }
         ctx.stroke();
 
-        // Arrow head
         ctx.beginPath();
         ctx.fillStyle = '#fbbf24';
         ctx.moveTo(x + len + 8, y);
@@ -965,7 +951,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Label badge
         const label = 'ફોટોન (ઉર્જા hf)';
         ctx.font = 'bold 12px sans-serif';
         const tw = ctx.measureText(label).width;
@@ -1098,7 +1083,6 @@
         const geom = getBandGeometry(w, h);
         const { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight, isSmall } = geom;
 
-        // Energy Axis on Left
         const axisX = Math.max(22, bandX - (isSmall ? 16 : 26));
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 2.2;
@@ -1124,10 +1108,8 @@
         ctx.fillText('ઇલેક્ટ્રોનની ઊર્જા (E in eV) →', 0, 0);
         ctx.restore();
 
-        // Heat Waves below Valence Band
         drawHeatWaves(w, h, geom);
 
-        // Conduction Band Box
         ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
         ctx.strokeStyle = '#10b981';
         ctx.lineWidth = 2.2;
@@ -1136,7 +1118,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Discrete Energy Levels in Conduction Band (Ec1 - Ec5)
         for (let l = 0; l < 5; l++) {
             const padY = Math.max(16, cbHeight * 0.14);
             const stepY = (cbHeight - padY * 2) / 4;
@@ -1159,7 +1140,6 @@
         ctx.textAlign = 'left';
         ctx.fillText('કન્ડક્શન બેન્ડ (Conduction Band)', bandX + 10, cbTop - 10);
 
-        // Valence Band Box
         ctx.fillStyle = 'rgba(56, 189, 248, 0.13)';
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2.2;
@@ -1168,7 +1148,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Discrete Energy Levels in Valence Band (Ev1 - Ev5)
         for (let l = 0; l < 5; l++) {
             const padY = Math.max(16, vbHeight * 0.14);
             const stepY = (vbHeight - padY * 2) / 4;
@@ -1191,7 +1170,6 @@
         ctx.textAlign = 'left';
         ctx.fillText('વેલેન્સ બેન્ડ (Valence Band)', bandX + 10, vbTop + vbHeight + 18);
 
-        // Forbidden Energy Gap Badge between Bands
         const mat = CATEGORIES[currentCat].items[currentSub];
         const gapMidY = (cbTop + cbHeight + vbTop) / 2;
 
@@ -1230,7 +1208,6 @@
         ctx.textAlign = 'center';
         ctx.fillText(badgeText, bandX + bandW / 2, badgeY + 18);
 
-        // Draw Holes & Static Electrons
         const vibAmp = temperature > 0 ? Math.min(4.0, (temperature / 600) * 4.0) : 0;
 
         slots.forEach(s => {
@@ -1259,7 +1236,6 @@
             }
         });
 
-        // Draw Jumping Electrons
         jumpingElectrons.forEach(je => {
             const vbPos = getSlotCoords(je.slot, false, geom);
             const cbPos = getSlotCoords(je.slot, true, geom);
@@ -1279,12 +1255,10 @@
             drawElectron(curX, curY, color, true);
         });
 
-        // Draw Photons
         photons.forEach(p => {
             drawWavyPhoton(p.x, p.y);
         });
 
-        // Draw Recombination Notices
         recombNotices.forEach(rn => {
             ctx.save();
             const alpha = Math.min(1, rn.life);
@@ -1340,7 +1314,6 @@
         requestAnimationFrame(loop);
     }
 
-    // Initialize
     renderSubMaterials();
     initSlots();
     resizeCanvas();
