@@ -449,10 +449,10 @@
       <div class="canvas-badge" id="canvasStatusOverlay">સ્થિતિ: પ્રકાશ ઉદ્ગમ બંધ છે — શરૂ કરવા "પ્રકાશ ઉદ્ગમ: બંધ" પર ક્લિક કરો</div>
       <div class="graph-switcher" role="tablist" aria-label="લાક્ષણિક આલેખ પસંદ કરો">
         <span class="graph-switcher-label">આલેખ બતાવો:</span>
-        <button type="button" class="graph-tab-btn" data-graph="1">(૧) I વિ. તીવ્રતા</button>
-        <button type="button" class="graph-tab-btn active" data-graph="2">(૨) I વિ. V (તીવ્રતાઓ)</button>
-        <button type="button" class="graph-tab-btn" data-graph="3">(૩) I વિ. V (આવૃત્તિઓ)</button>
-        <button type="button" class="graph-tab-btn" data-graph="4">(૪) V<sub>0</sub> વિ. &nu; (ધાતુઓ)</button>
+        <button type="button" class="graph-tab-btn" data-graph="1">(૧) ફોટો ઇલેક્ટ્રીક પ્રવાહ vs પ્રકાશની તીવ્રતા</button>
+        <button type="button" class="graph-tab-btn active" data-graph="2">(૨) ફોટો ઇલેક્ટ્રીક પ્રવાહ vs કલેક્ટર પ્લેટ સ્થિતિમાન ( જુદી જુદી તીવ્રતાઓ)</button>
+        <button type="button" class="graph-tab-btn" data-graph="3">(૩) ફોટો ઇલેક્ટ્રીક પ્રવાહ vs કલેક્ટર પ્લેટ સ્થિતિમાન ( જુદી જુદી આવૃત્તિઓ)</button>
+        <button type="button" class="graph-tab-btn" data-graph="4">(૪) સ્ટોપિંગ પોટેન્શિયલ vs આપાત વિકિરણની આવૃત્તિ; (ધાતુઓ)</button>
       </div>
     </div>
     <canvas id="simCanvas"></canvas>
@@ -1052,7 +1052,6 @@
     ctx.textAlign = "center";
     ctx.fillText("V", vx, vy + 15);
 
-    // વોલ્ટમીટરની જમણી બાજુ ડિજિટલ રીડઆઉટ અને લેબલ
     const boxW = 86;
     const boxH = 22;
     const boxX = vx + r + 10;
@@ -1807,22 +1806,27 @@
     ctx.lineTo(tubeLeft + tubeW - tubeH * 0.45, tubeTop + 10);
     ctx.stroke();
 
+    // ક્વાર્ટઝ બારી — જ્યાં પ્રકાશનું કિરણપુંજ નળીની ઉપરની સપાટીને છેદે છે બરાબર ત્યાં જ ગોઠવેલ
+    const beamHitTopX = lampX + ((tubeTop - lampY) / (tubeCenterY - lampY)) * (emitterX - lampX);
+    const qwLeft = Math.max(tubeLeft + tubeH * 0.42, beamHitTopX - 28);
+    const qwRight = Math.min(tubeCenterX + 12, beamHitTopX + 26);
+
     ctx.save();
     ctx.strokeStyle = "#d8b4fe";
-    ctx.shadowColor = "rgba(192, 132, 252, 0.8)";
-    ctx.shadowBlur = 10;
-    ctx.lineWidth = 4.5;
+    ctx.shadowColor = "rgba(192, 132, 252, 0.85)";
+    ctx.shadowBlur = 11;
+    ctx.lineWidth = 4.8;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(tubeCenterX - 48, tubeTop);
-    ctx.lineTo(tubeCenterX + 4, tubeTop);
+    ctx.moveTo(qwLeft, tubeTop);
+    ctx.lineTo(qwRight, tubeTop);
     ctx.stroke();
     ctx.restore();
 
     ctx.fillStyle = "#e9d5ff";
     ctx.font = "bold 10.5px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText("ક્વાર્ટઝ બારી", tubeCenterX - 54, tubeTop - 7);
+    ctx.fillText("ક્વાર્ટઝ બારી", qwLeft - 6, tubeTop - 7);
     ctx.restore();
 
     // ઉત્સર્જક પ્લેટ (C)
@@ -2026,7 +2030,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // સમાંતર જોડાણના જંકશન બિંદુઓ (Nodes)
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
     ctx.arc(wireLeftX, voltTapY, 3.8, 0, Math.PI * 2);
