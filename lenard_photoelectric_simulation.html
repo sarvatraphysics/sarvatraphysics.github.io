@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="gu">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Philipp Lenard's Photoelectric Effect Experiment (1902) — Interactive Simulation</title>
+<title>ફિલિપ લેનાર્ડનું અવલોકન (૧૯૦૨) — ફોટોઇલેક્ટ્રિક પ્રવાહ અને સ્ટોપિંગ પોટેન્શિયલ</title>
 <style>
   :root {
     --bg-deep: #040711;
@@ -29,10 +29,10 @@
   }
 
   body {
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Noto Sans Gujarati", "Shruti", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: radial-gradient(circle at 50% 0%, var(--bg-radial) 0%, var(--bg-deep) 75%);
     color: var(--text);
-    line-height: 1.5;
+    line-height: 1.6;
     padding: 18px;
     min-height: 100vh;
   }
@@ -45,7 +45,6 @@
     gap: 16px;
   }
 
-  /* Glassmorphic Header Bar */
   .header {
     display: flex;
     flex-wrap: wrap;
@@ -67,11 +66,11 @@
     background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
   .title-block p {
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     color: var(--muted);
     margin-top: 2px;
   }
@@ -137,7 +136,6 @@
     box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
   }
 
-  /* Canvas Container */
   .canvas-card {
     background: #050914;
     border: 1px solid rgba(148, 163, 184, 0.2);
@@ -147,7 +145,6 @@
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
-  /* Dedicated Top Bar Inside Simulation Stage */
   .stage-topbar {
     display: flex;
     flex-wrap: wrap;
@@ -164,7 +161,7 @@
     border: 1px solid rgba(148, 163, 184, 0.22);
     padding: 6px 12px;
     border-radius: 8px;
-    font-size: 0.79rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: #e2e8f0;
   }
@@ -177,17 +174,15 @@
   }
 
   .graph-switcher-label {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: #94a3b8;
     margin-right: 2px;
   }
 
   .graph-tab-btn {
     padding: 5px 10px;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 700;
     border-radius: 7px;
     background: rgba(30, 41, 59, 0.9);
@@ -210,10 +205,9 @@
   canvas {
     display: block;
     width: 100%;
-    height: 465px;
+    height: 495px;
   }
 
-  /* Controls & Telemetry Deck Directly Below Canvas */
   .controls-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -228,7 +222,7 @@
 
   @media (max-width: 859px) {
     canvas {
-      height: 650px;
+      height: 685px;
     }
   }
 
@@ -237,7 +231,7 @@
       grid-template-columns: 1fr;
     }
     canvas {
-      height: 670px;
+      height: 705px;
     }
   }
 
@@ -260,9 +254,7 @@
   }
 
   .card-title {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 0.84rem;
     color: var(--accent);
     font-weight: 700;
     border-bottom: 1px solid rgba(148, 163, 184, 0.14);
@@ -299,7 +291,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Custom Styled Range Sliders */
   input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
@@ -333,7 +324,6 @@
     box-shadow: 0 0 10px rgba(192, 132, 252, 0.75);
   }
 
-  /* Telemetry Readouts */
   .telemetry-row {
     display: flex;
     justify-content: space-between;
@@ -356,8 +346,7 @@
     font-size: 0.82rem;
     padding: 8px;
     border-radius: 9px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
 
   .status-flow {
@@ -373,7 +362,6 @@
     border: 1px solid rgba(239, 68, 68, 0.4);
   }
 
-  /* Theory Notes at Lowest Point */
   .theory-section {
     margin-top: 6px;
     background: var(--glass-card);
@@ -384,7 +372,7 @@
   }
 
   .theory-header {
-    font-size: 1.02rem;
+    font-size: 1.04rem;
     font-weight: 700;
     color: #fff;
     margin-bottom: 14px;
@@ -418,19 +406,19 @@
   }
 
   .theory-box h3 {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: var(--accent);
     margin-bottom: 6px;
   }
 
   .theory-box p {
-    font-size: 0.83rem;
+    font-size: 0.84rem;
     color: #cbd5e1;
   }
 
   .footer-credit {
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--muted);
     padding: 6px 0 12px;
   }
@@ -439,149 +427,149 @@
 <body>
 <div class="container">
 
-  <!-- Top Header -->
+  <!-- ઉપરનું હેડર -->
   <header class="header">
     <div class="title-block">
-      <h1>Philipp Lenard's Observation (1902) — Photoelectric Current &amp; Stopping Potential</h1>
-      <p>Evacuated Quartz Tube Apparatus with Analog/Digital Microammeter &amp; Switchable Characteristic Graphs</p>
+      <h1>ફિલિપ લેનાર્ડનું અવલોકન (૧૯૦૨) — ફોટોઇલેક્ટ્રિક પ્રવાહ અને સ્ટોપિંગ પોટેન્શિયલ</h1>
+      <p>શૂન્યાવકાશિત ક્વાર્ટઝ નળી, સમાંતર વોલ્ટમીટર, માઇક્રોએમીટર અને બદલી શકાય તેવા લાક્ષણિક આલેખો</p>
     </div>
     <div class="header-actions">
-      <button id="btnPresetSaturation" class="preset-btn">Saturation Current</button>
-      <button id="btnPresetStopping" class="preset-btn">Find Stopping Potential (-V<sub>0</sub>)</button>
-      <button id="btnPresetThreshold" class="preset-btn">Threshold (&nu; = &nu;<sub>0</sub>, V<sub>0</sub> = 0)</button>
-      <button id="btnSloMo">Slo-Mo (0.2&times;)</button>
-      <button id="btnPause">Pause</button>
-      <button id="btnReset">Reset</button>
+      <button id="btnPresetSaturation" class="preset-btn">સંતૃપ્ત પ્રવાહ</button>
+      <button id="btnPresetStopping" class="preset-btn">સ્ટોપિંગ પોટેન્શિયલ (-V<sub>0</sub>) શોધો</button>
+      <button id="btnPresetThreshold" class="preset-btn">થ્રેશોલ્ડ (&nu; = &nu;<sub>0</sub>, V<sub>0</sub> = 0)</button>
+      <button id="btnSloMo">ધીમી ગતિ (0.2&times;)</button>
+      <button id="btnPause">થોભાવો</button>
+      <button id="btnReset">રીસેટ</button>
     </div>
   </header>
 
-  <!-- Main Simulation Canvas -->
+  <!-- મુખ્ય સિમ્યુલેશન કેનવાસ -->
   <div class="canvas-card">
     <div class="stage-topbar">
-      <div class="canvas-badge" id="canvasStatusOverlay">Status: Light Source Off — Click "Light Source: OFF" to Start</div>
-      <div class="graph-switcher" role="tablist" aria-label="Select Characteristic Graph">
-        <span class="graph-switcher-label">Show Graph:</span>
-        <button type="button" class="graph-tab-btn" data-graph="1" title="Graph 1: Photoelectric Current vs Light Intensity">(1) I vs Intensity</button>
-        <button type="button" class="graph-tab-btn active" data-graph="2" title="Graph 2: Photocurrent vs Collector Potential for Different Intensities">(2) I vs V (Intensities)</button>
-        <button type="button" class="graph-tab-btn" data-graph="3" title="Graph 3: Photocurrent vs Collector Potential for Different Frequencies">(3) I vs V (Frequencies)</button>
-        <button type="button" class="graph-tab-btn" data-graph="4" title="Graph 4: Stopping Potential vs Frequency for Different Metals">(4) V<sub>0</sub> vs &nu; (Metals)</button>
+      <div class="canvas-badge" id="canvasStatusOverlay">સ્થિતિ: પ્રકાશ ઉદ્ગમ બંધ છે — શરૂ કરવા "પ્રકાશ ઉદ્ગમ: બંધ" પર ક્લિક કરો</div>
+      <div class="graph-switcher" role="tablist" aria-label="લાક્ષણિક આલેખ પસંદ કરો">
+        <span class="graph-switcher-label">આલેખ બતાવો:</span>
+        <button type="button" class="graph-tab-btn" data-graph="1">(૧) I વિ. તીવ્રતા</button>
+        <button type="button" class="graph-tab-btn active" data-graph="2">(૨) I વિ. V (તીવ્રતાઓ)</button>
+        <button type="button" class="graph-tab-btn" data-graph="3">(૩) I વિ. V (આવૃત્તિઓ)</button>
+        <button type="button" class="graph-tab-btn" data-graph="4">(૪) V<sub>0</sub> વિ. &nu; (ધાતુઓ)</button>
       </div>
     </div>
     <canvas id="simCanvas"></canvas>
   </div>
 
-  <!-- Interactive Controls & Telemetry Directly Below Canvas -->
+  <!-- કંટ્રોલ્સ અને ટેલિમેટ્રી -->
   <section class="controls-grid">
 
-    <!-- Card 1: Incident Radiation (Frequency & Intensity) -->
+    <!-- કાર્ડ ૧: આપાત પ્રકાશ ઉદ્ગમ -->
     <div class="card">
-      <div class="card-title">1. Incident Light Source</div>
-      <button id="btnLightToggle">Light Source: OFF</button>
+      <div class="card-title">૧. આપાત પ્રકાશ ઉદ્ગમ</div>
+      <button id="btnLightToggle">પ્રકાશ ઉદ્ગમ: બંધ (શરૂ કરવા ક્લિક કરો)</button>
       <div class="control-row">
         <div class="control-label">
-          <span>Frequency (&nu;) / Wavelength</span>
+          <span>આવૃત્તિ (&nu;) / તરંગલંબાઈ</span>
           <span class="val" id="freqVal">1.20 &times; 10<sup>15</sup> Hz</span>
         </div>
         <input type="range" id="sliderFreq" class="uv-slider" min="0.45" max="1.60" step="0.01" value="1.20" />
       </div>
       <div class="btn-group">
         <button id="btnSetNu0" style="font-size: 0.75rem; background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.45); color: #fde68a;">
-          Set &nu; = &nu;<sub>0</sub> (V<sub>0</sub> = 0)
+          &nu; = &nu;<sub>0</sub> ગોઠવો (V<sub>0</sub> = 0)
         </button>
         <button id="btnAutoSweepFreq" style="font-size: 0.75rem; background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.45); color: #e9d5ff;">
-          Sweep &nu; &uarr;
+          આવૃત્તિ વધારો (&nu; &uarr;)
         </button>
       </div>
       <div class="control-row">
         <div class="control-label">
-          <span>Light Intensity (I)</span>
+          <span>પ્રકાશની તીવ્રતા (I)</span>
           <span class="val" id="intensityVal">80%</span>
         </div>
         <input type="range" id="sliderIntensity" min="2" max="100" step="1" value="80" />
       </div>
     </div>
 
-    <!-- Card 2: Emitter Metal Plate (Work Function) -->
+    <!-- કાર્ડ ૨: ઉત્સર્જક પ્લેટ (C) ની ધાતુ -->
     <div class="card">
-      <div class="card-title">2. Emitter Plate (C) Material</div>
+      <div class="card-title">૨. ઉત્સર્જક પ્લેટ (C) ની ધાતુ</div>
       <div class="btn-group" style="flex-direction: column;">
-        <button id="btnMetalCs" class="active">Cesium (Cs) — &phi;<sub>0</sub> = 2.14 eV</button>
-        <button id="btnMetalNa">Sodium (Na) — &phi;<sub>0</sub> = 2.75 eV</button>
-        <button id="btnMetalZn">Zinc (Zn) — &phi;<sub>0</sub> = 4.30 eV</button>
+        <button id="btnMetalCs" class="active">સીઝિયમ (Cs) — &phi;<sub>0</sub> = 2.14 eV</button>
+        <button id="btnMetalNa">સોડિયમ (Na) — &phi;<sub>0</sub> = 2.75 eV</button>
+        <button id="btnMetalZn">ઝીંક (Zn) — &phi;<sub>0</sub> = 4.30 eV</button>
       </div>
-      <p id="metalNote" style="font-size: 0.77rem; color: #94a3b8;">
-        Threshold frequency &nu;<sub>0</sub> = 0.52 &times; 10<sup>15</sup> Hz (&lambda;<sub>0</sub> = 579 nm).
+      <p id="metalNote" style="font-size: 0.78rem; color: #94a3b8;">
+        થ્રેશોલ્ડ આવૃત્તિ &nu;<sub>0</sub> = 0.52 &times; 10<sup>15</sup> Hz (&lambda;<sub>0</sub> = 579 nm).
       </p>
     </div>
 
-    <!-- Card 3: Collector Potential (V) -->
+    <!-- કાર્ડ ૩: કલેક્ટર પ્લેટ (A) નું સ્થિતિમાન -->
     <div class="card">
-      <div class="card-title">3. Collector Potential (V<sub>A</sub>)</div>
+      <div class="card-title">૩. કલેક્ટર સ્થિતિમાન (V<sub>A</sub>)</div>
       <button id="btnPolarityToggle" style="background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">
-        Commutator Polarity: +V &rightleftarrows; -V
+        કમ્યુટેટર ધ્રુવત્વ: +V &rightleftarrows; -V
       </button>
       <div class="control-row">
         <div class="control-label">
-          <span>Potential at Collector (A)</span>
+          <span>કલેક્ટર (A) પરનું સ્થિતિમાન</span>
           <span class="val" id="voltVal">+2.00 V</span>
         </div>
         <input type="range" id="sliderVolt" min="-4.0" max="4.0" step="0.05" value="2.0" />
       </div>
       <div class="btn-group">
-        <button id="btnPolNeg">Retarding (-V)</button>
+        <button id="btnPolNeg">અવરોધક (-V)</button>
         <button id="btnPolZero">0 V</button>
-        <button id="btnPolPos" class="active">Accelerating (+V)</button>
+        <button id="btnPolPos" class="active">પ્રવેગક (+V)</button>
       </div>
-      <p style="font-size: 0.76rem; color: #94a3b8;">
-        Negative potential repels photoelectrons; at <strong>V = -V<sub>0</sub></strong>, even the fastest electrons stop.
+      <p style="font-size: 0.77rem; color: #94a3b8;">
+        ઋણ સ્થિતિમાન ઇલેક્ટ્રોનને અપાકર્ષે છે; <strong>V = -V<sub>0</sub></strong> આગળ સૌથી ઝડપી ઇલેક્ટ્રોન પણ અટકી જાય છે.
       </p>
     </div>
 
-    <!-- Card 4: Live Microammeter & Voltmeter Telemetry -->
+    <!-- કાર્ડ ૪: જીવંત પરિપથ અવલોકનો -->
     <div class="card">
-      <div class="card-title">4. Live Circuit Readings</div>
-      <div id="flowStatusPill" class="status-pill status-stop">LIGHT OFF — NO EMISSION</div>
+      <div class="card-title">૪. જીવંત પરિપથ અવલોકનો</div>
+      <div id="flowStatusPill" class="status-pill status-stop">પ્રકાશ બંધ — ઉત્સર્જન નથી</div>
       <div class="telemetry-row">
-        <span>Microammeter (&mu;A):</span>
+        <span>માઇક્રોએમીટર (&mu;A):</span>
         <span class="telemetry-val" id="telCurrent" style="color: #4ade80;">0.0 &mu;A</span>
       </div>
       <div class="telemetry-row">
-        <span>Max Kinetic Energy (K<sub>max</sub>):</span>
+        <span>મહત્તમ ગતિઉર્જા (K<sub>max</sub>):</span>
         <span class="telemetry-val" id="telKmax" style="color: #38bdf8;">0.00 eV</span>
       </div>
       <div class="telemetry-row">
-        <span>Stopping Potential (V<sub>0</sub>):</span>
+        <span>સ્ટોપિંગ પોટેન્શિયલ (V<sub>0</sub>):</span>
         <span class="telemetry-val" id="telV0" style="color: #fbbf24;">0.00 V</span>
       </div>
     </div>
 
   </section>
 
-  <!-- Explanatory Physics Notes at the Lowest Point -->
+  <!-- નીચેની સમજૂતી -->
   <section class="theory-section">
-    <div class="theory-header">Lenard's Experimental Observations — All 4 Standard Graphs (Class 12 Physics)</div>
+    <div class="theory-header">લેનાર્ડના પ્રાયોગિક અવલોકનો — ચારેય મુખ્ય આલેખો (ધોરણ ૧૨ ભૌતિકવિજ્ઞાન)</div>
     <div class="theory-grid">
       <div class="theory-box">
-        <h3>Graph (1): Photocurrent vs. Light Intensity</h3>
-        <p>For a fixed frequency (&nu; &gt; &nu;<sub>0</sub>) and accelerating potential, photoelectric current increases <strong>linearly</strong> with light intensity because more photons eject proportionally more photoelectrons per second.</p>
+        <h3>આલેખ (૧): ફોટોઇલેક્ટ્રિક પ્રવાહ વિરુદ્ધ પ્રકાશની તીવ્રતા</h3>
+        <p>ચોક્કસ આવૃત્તિ (&nu; &gt; &nu;<sub>0</sub>) અને પ્રવેગક સ્થિતિમાન માટે, પ્રકાશની તીવ્રતા વધારતાં ફોટોઇલેક્ટ્રિક પ્રવાહ <strong>રેખીય રીતે</strong> વધે છે કારણ કે દર સેકન્ડે ઉત્સર્જાતા ફોટોઇલેક્ટ્રોનની સંખ્યા તીવ્રતાના સમપ્રમાણમાં હોય છે.</p>
       </div>
       <div class="theory-box">
-        <h3>Graph (2): Photocurrent vs. Potential V (Different Intensities)</h3>
-        <p>Higher intensities (I<sub>3</sub> &gt; I<sub>2</sub> &gt; I<sub>1</sub>) produce higher saturation currents, yet all curves converge to the <strong>exact same stopping potential (-V<sub>0</sub>)</strong>—proving K<sub>max</sub> is independent of intensity.</p>
+        <h3>આલેખ (૨): ફોટોપ્રવાહ વિરુદ્ધ કલેક્ટર સ્થિતિમાન V (જુદી-જુદી તીવ્રતા માટે)</h3>
+        <p>વધુ તીવ્રતા (I<sub>3</sub> &gt; I<sub>2</sub> &gt; I<sub>1</sub>) માટે સંતૃપ્ત પ્રવાહ વધુ મળે છે, પરંતુ બધા જ વક્રો <strong>એક જ સ્ટોપિંગ પોટેન્શિયલ (-V<sub>0</sub>)</strong> આગળ શૂન્ય થાય છે — જે દર્શાવે છે કે K<sub>max</sub> તીવ્રતા પર આધારિત નથી.</p>
       </div>
       <div class="theory-box">
-        <h3>Graph (3): Photocurrent vs. Potential V (Different Frequencies)</h3>
-        <p>At fixed intensity, higher frequencies (&nu;<sub>3</sub> &gt; &nu;<sub>2</sub> &gt; &nu;<sub>1</sub>) yield the <strong>same saturation current</strong>, while the stopping potential becomes more negative (<strong>|V<sub>03</sub>| &gt; |V<sub>02</sub>| &gt; |V<sub>01</sub>|</strong>).</p>
+        <h3>આલેખ (૩): ફોટોપ્રવાહ વિરુદ્ધ કલેક્ટર સ્થિતિમાન V (જુદી-જુદી આવૃત્તિ માટે)</h3>
+        <p>અચળ તીવ્રતા માટે, વધુ આવૃત્તિ (&nu;<sub>3</sub> &gt; &nu;<sub>2</sub> &gt; &nu;<sub>1</sub>) માટે <strong>સંતૃપ્ત પ્રવાહ સમાન</strong> રહે છે, જ્યારે સ્ટોપિંગ પોટેન્શિયલ વધુ ઋણ બને છે (<strong>|V<sub>03</sub>| &gt; |V<sub>02</sub>| &gt; |V<sub>01</sub>|</strong>).</p>
       </div>
       <div class="theory-box">
-        <h3>Graph (4): Stopping Potential (V<sub>0</sub>) vs. Frequency (&nu;)</h3>
-        <p>Different metals (Cs, Na, Zn) produce <strong>parallel straight lines</strong> of identical slope <strong>h/e</strong>, starting at V<sub>0</sub> = 0 at their respective threshold frequencies (&nu;<sub>0</sub> = &phi;<sub>0</sub>/h).</p>
+        <h3>આલેખ (૪): સ્ટોપિંગ પોટેન્શિયલ (V<sub>0</sub>) વિરુદ્ધ આવૃત્તિ (&nu;)</h3>
+        <p>જુદી-જુદી ધાતુઓ (Cs, Na, Zn) માટે <strong>સમાન ઢાળ (h/e) ધરાવતી સમાંતર સીધી રેખાઓ</strong> મળે છે, જે દરેક ધાતુની થ્રેશોલ્ડ આવૃત્તિ (&nu;<sub>0</sub> = &phi;<sub>0</sub>/h) આગળ V<sub>0</sub> = 0 થી શરૂ થાય છે.</p>
       </div>
     </div>
   </section>
 
   <div class="footer-credit">
-    Interactive Physics Simulation &bull; Philipp Lenard's Photoelectric Effect Experiment (1902)
+    ઇન્ટરેક્ટિવ ફિઝિક્સ સિમ્યુલેશન &bull; ફિલિપ લેનાર્ડનો ફોટોઇલેક્ટ્રિક અસરનો પ્રયોગ (૧૯૦૨)
   </div>
 
 </div>
@@ -594,9 +582,9 @@
   const h_eVs = 4.135667696;
 
   const metals = {
-    Cs: { name: "Cesium (Cs)", short: "Cs", phi: 2.14, colorTop: "#fef08a", colorBot: "#ca8a04", lineCol: "#fbbf24" },
-    Na: { name: "Sodium (Na)", short: "Na", phi: 2.75, colorTop: "#e2e8f0", colorBot: "#64748b", lineCol: "#38bdf8" },
-    Zn: { name: "Zinc (Zn)",   short: "Zn", phi: 4.30, colorTop: "#bae6fd", colorBot: "#0284c7", lineCol: "#c084fc" }
+    Cs: { name: "સીઝિયમ (Cs)", short: "Cs", phi: 2.14, colorTop: "#fef08a", colorBot: "#ca8a04", lineCol: "#fbbf24" },
+    Na: { name: "સોડિયમ (Na)", short: "Na", phi: 2.75, colorTop: "#e2e8f0", colorBot: "#64748b", lineCol: "#38bdf8" },
+    Zn: { name: "ઝીંક (Zn)",   short: "Zn", phi: 4.30, colorTop: "#bae6fd", colorBot: "#0284c7", lineCol: "#c084fc" }
   };
 
   const state = {
@@ -714,14 +702,14 @@
   function updateUI() {
     const phys = computePhysics();
 
-    btnLightToggle.textContent = state.lightOn ? "Light Source: ON" : "Light Source: OFF (Click to Start)";
+    btnLightToggle.textContent = state.lightOn ? "પ્રકાશ ઉદ્ગમ: ચાલુ (ON)" : "પ્રકાશ ઉદ્ગમ: બંધ (શરૂ કરવા ક્લિક કરો)";
     btnLightToggle.className = state.lightOn ? "uv-active" : "";
 
     freqVal.innerHTML = `${state.freq15.toFixed(2)} &times; 10<sup>15</sup> Hz (${phys.lambdaNm} nm)`;
     sliderFreq.value = state.freq15;
 
     btnAutoSweepFreq.className = state.autoSweepFreq ? "active" : "";
-    btnAutoSweepFreq.innerHTML = state.autoSweepFreq ? "Stop Sweep &#9632;" : "Sweep &nu; &uarr;";
+    btnAutoSweepFreq.innerHTML = state.autoSweepFreq ? "વધારો અટકાવો &#9632;" : "આવૃત્તિ વધારો (&nu; &uarr;)";
 
     intensityVal.textContent = `${state.intensity}%`;
     sliderIntensity.value = state.intensity;
@@ -730,7 +718,7 @@
     btnMetalNa.className = state.metalKey === "Na" ? "active" : "";
     btnMetalZn.className = state.metalKey === "Zn" ? "active" : "";
 
-    metalNote.innerHTML = `Threshold &nu;<sub>0</sub> = ${phys.nu0.toFixed(2)} &times; 10<sup>15</sup> Hz (&lambda;<sub>0</sub> = ${phys.lambda0Nm} nm) &rarr; V<sub>0</sub> = 0 V.`;
+    metalNote.innerHTML = `થ્રેશોલ્ડ આવૃત્તિ &nu;<sub>0</sub> = ${phys.nu0.toFixed(2)} &times; 10<sup>15</sup> Hz (&lambda;<sub>0</sub> = ${phys.lambda0Nm} nm) &rarr; V<sub>0</sub> = 0 V.`;
 
     const sign = state.voltage > 0 ? "+" : "";
     voltVal.textContent = `${sign}${state.voltage.toFixed(2)} V`;
@@ -741,7 +729,7 @@
     btnPolPos.className = state.voltage > 0.05 ? "active" : "";
 
     btnSloMo.className = state.sloMo ? "slomo-active" : "";
-    btnPause.textContent = state.paused ? "Resume" : "Pause";
+    btnPause.textContent = state.paused ? "ફરી શરૂ કરો" : "થોભાવો";
     btnPause.className = state.paused ? "active" : "";
 
     graphTabBtns.forEach(b => {
@@ -750,39 +738,39 @@
 
     telCurrent.textContent = phys.current.toFixed(1) + " μA";
     telKmax.textContent = phys.kMax.toFixed(2) + " eV";
-    telV0.textContent = phys.v0 > 0.005 ? "-" + phys.v0.toFixed(2) + " V (|V₀| = " + phys.v0.toFixed(2) + " V)" : "0.00 V (Threshold)";
+    telV0.textContent = phys.v0 > 0.005 ? "-" + phys.v0.toFixed(2) + " V (|V₀| = " + phys.v0.toFixed(2) + " V)" : "0.00 V (થ્રેશોલ્ડ)";
 
-    const sloMoTag = state.sloMo ? " [SLO-MO 0.2×]" : "";
+    const sloMoTag = state.sloMo ? " [ધીમી ગતિ 0.2×]" : "";
 
     if (!state.lightOn) {
-      flowStatusPill.textContent = "LIGHT OFF — NO EMISSION";
+      flowStatusPill.textContent = "પ્રકાશ બંધ — ઉત્સર્જન નથી";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = "Status: Light Source Off — Click 'Light Source: OFF' to Start" + sloMoTag;
+      canvasStatusOverlay.textContent = "સ્થિતિ: પ્રકાશ ઉદ્ગમ બંધ છે — શરૂ કરવા 'પ્રકાશ ઉદ્ગમ: બંધ' પર ક્લિક કરો" + sloMoTag;
       canvasStatusOverlay.style.color = "#94a3b8";
     } else if (phys.isAtThreshold) {
-      flowStatusPill.textContent = "AT THRESHOLD (ν = ν₀) → V₀ = 0 V";
+      flowStatusPill.textContent = "થ્રેશોલ્ડ પર (ν = ν₀) → V₀ = 0 V";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = `Status: Minimum Threshold Frequency (ν = ν₀ = ${phys.nu0.toFixed(2)}×10¹⁵ Hz) → K_max = 0, Stopping Potential V₀ = 0.00 V` + sloMoTag;
+      canvasStatusOverlay.textContent = `સ્થિતિ: લઘુત્તમ થ્રેશોલ્ડ આવૃત્તિ (ν = ν₀ = ${phys.nu0.toFixed(2)}×10¹⁵ Hz) → K_max = 0, સ્ટોપિંગ પોટેન્શિયલ V₀ = 0.00 V` + sloMoTag;
       canvasStatusOverlay.style.color = "#fde047";
     } else if (!phys.canEmit) {
-      flowStatusPill.textContent = "NO EMISSION (ν < ν₀)";
+      flowStatusPill.textContent = "ઉત્સર્જન અશક્ય (ν < ν₀)";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = `Status: Below Threshold — ν (${state.freq15.toFixed(2)}) < ν₀ (${phys.nu0.toFixed(2)}×10¹⁵ Hz) — 0.0 μA` + sloMoTag;
+      canvasStatusOverlay.textContent = `સ્થિતિ: થ્રેશોલ્ડથી ઓછી આવૃત્તિ — ν (${state.freq15.toFixed(2)}) < ν₀ (${phys.nu0.toFixed(2)}×10¹⁵ Hz) — 0.0 μA` + sloMoTag;
       canvasStatusOverlay.style.color = "#f87171";
     } else if (phys.steadyCurrent <= 0.05) {
-      flowStatusPill.textContent = "STOPPED AT RETARDING POTENTIAL";
+      flowStatusPill.textContent = "અવરોધક સ્થિતિમાને ઇલેક્ટ્રોન અટક્યા";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = `Status: Electrons Repelled Before Collector A (V ≤ -V₀ = -${phys.v0.toFixed(2)} V) — 0.0 μA` + sloMoTag;
+      canvasStatusOverlay.textContent = `સ્થિતિ: કલેક્ટર A પર પહોંચતા પહેલાં ઇલેક્ટ્રોન પાછા ફેંકાયા (V ≤ -V₀ = -${phys.v0.toFixed(2)} V) — 0.0 μA` + sloMoTag;
       canvasStatusOverlay.style.color = "#fbbf24";
     } else if (phys.current <= 0.05) {
-      flowStatusPill.textContent = "ELECTRONS IN TRANSIT TO PLATE A";
+      flowStatusPill.textContent = "ઇલેક્ટ્રોન પ્લેટ A તરફ ગતિમાં છે";
       flowStatusPill.className = "status-pill status-stop";
-      canvasStatusOverlay.textContent = "Status: Photons Striking Emitter C — Waiting for Photoelectrons to Reach Collector A..." + sloMoTag;
+      canvasStatusOverlay.textContent = "સ્થિતિ: ફોટોન પ્લેટ C પર અથડાયા — ફોટોઇલેક્ટ્રોન કલેક્ટર A સુધી પહોંચવાની રાહ..." + sloMoTag;
       canvasStatusOverlay.style.color = "#38bdf8";
     } else {
-      flowStatusPill.textContent = "PHOTOCURRENT FLOWING";
+      flowStatusPill.textContent = "ફોટોઇલેક્ટ્રિક પ્રવાહ વહી રહ્યો છે";
       flowStatusPill.className = "status-pill status-flow";
-      canvasStatusOverlay.textContent = `Status: Photoelectrons Reaching Collector A — I = ${phys.current.toFixed(1)} μA | |V₀| = ${phys.v0.toFixed(2)} V` + sloMoTag;
+      canvasStatusOverlay.textContent = `સ્થિતિ: ઇલેક્ટ્રોન કલેક્ટર A પર પહોંચ્યા — પ્રવાહ I = ${phys.current.toFixed(1)} μA | |V₀| = ${phys.v0.toFixed(2)} V` + sloMoTag;
       canvasStatusOverlay.style.color = "#4ade80";
     }
   }
@@ -901,7 +889,7 @@
 
   function drawMicroammeter(mx, my, currentUa) {
     ctx.save();
-    const r = 34;
+    const r = 30;
 
     const bezelGrad = ctx.createLinearGradient(mx - r, my - r, mx + r, my + r);
     bezelGrad.addColorStop(0, "#475569");
@@ -925,26 +913,26 @@
     ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(mx, my, r - 7, startAng, endAng);
+    ctx.arc(mx, my, r - 6, startAng, endAng);
     ctx.stroke();
 
     const frac = Math.min(1, Math.max(0, currentUa / 70));
     const needleAng = startAng + frac * (endAng - startAng);
     if (frac > 0.005) {
       ctx.strokeStyle = "#22c55e";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(mx, my, r - 7, startAng, needleAng);
+      ctx.arc(mx, my, r - 6, startAng, needleAng);
       ctx.stroke();
     }
 
     for (let t = 0; t <= 7; t++) {
       const a = startAng + (t / 7) * (endAng - startAng);
       ctx.strokeStyle = t === 0 ? "#94a3b8" : "#cbd5e1";
-      ctx.lineWidth = t % 2 === 0 ? 1.6 : 1;
+      ctx.lineWidth = t % 2 === 0 ? 1.5 : 1;
       ctx.beginPath();
-      ctx.moveTo(mx + Math.cos(a) * (r - 11), my + Math.sin(a) * (r - 11));
-      ctx.lineTo(mx + Math.cos(a) * (r - 5), my + Math.sin(a) * (r - 5));
+      ctx.moveTo(mx + Math.cos(a) * (r - 10), my + Math.sin(a) * (r - 10));
+      ctx.lineTo(mx + Math.cos(a) * (r - 4), my + Math.sin(a) * (r - 4));
       ctx.stroke();
     }
 
@@ -952,48 +940,48 @@
     ctx.strokeStyle = "#4ade80";
     ctx.shadowColor = "rgba(74, 222, 128, 0.7)";
     ctx.shadowBlur = 6;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(mx, my + 2);
-    ctx.lineTo(mx + Math.cos(needleAng) * (r - 9), my + 2 + Math.sin(needleAng) * (r - 9));
+    ctx.lineTo(mx + Math.cos(needleAng) * (r - 8), my + 2 + Math.sin(needleAng) * (r - 8));
     ctx.stroke();
     ctx.restore();
 
     ctx.fillStyle = "#f8fafc";
     ctx.beginPath();
-    ctx.arc(mx, my + 2, 3.2, 0, Math.PI * 2);
+    ctx.arc(mx, my + 2, 3, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#94a3b8";
     ctx.font = "bold 9px system-ui";
     ctx.textAlign = "center";
-    ctx.fillText("μA", mx, my + 18);
+    ctx.fillText("μA", mx, my + 16);
 
     const boxW = 84;
-    const boxH = 22;
+    const boxH = 20;
     ctx.fillStyle = "#040812";
     ctx.strokeStyle = currentUa > 0.05 ? "#22c55e" : "#334155";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(mx - boxW / 2, my + r + 8, boxW, boxH, 6);
+    ctx.roundRect(mx - boxW / 2, my + r + 6, boxW, boxH, 5);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = currentUa > 0.05 ? "#4ade80" : "#94a3b8";
-    ctx.font = "bold 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(currentUa.toFixed(1) + " μA", mx, my + r + 19);
+    ctx.fillText(currentUa.toFixed(1) + " μA", mx, my + r + 16);
 
     ctx.fillStyle = "#cbd5e1";
-    ctx.font = "bold 10px system-ui";
-    ctx.fillText("Microammeter", mx, my + r + 39);
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText("માઇક્રોએમીટર (શ્રેણી)", mx, my + r + 35);
     ctx.restore();
   }
 
   function drawVoltmeter(vx, vy, volts) {
     ctx.save();
-    const r = 34;
+    const r = 28;
 
     const bezelGrad = ctx.createLinearGradient(vx - r, vy - r, vx + r, vy + r);
     bezelGrad.addColorStop(0, "#475569");
@@ -1019,16 +1007,16 @@
     ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(vx, vy, r - 7, startAng, endAng);
+    ctx.arc(vx, vy, r - 6, startAng, endAng);
     ctx.stroke();
 
     for (let t = 0; t <= 8; t++) {
       const a = startAng + (t / 8) * (endAng - startAng);
       ctx.strokeStyle = t === 4 ? "#fbbf24" : "#94a3b8";
-      ctx.lineWidth = t === 4 ? 1.8 : 1;
+      ctx.lineWidth = t === 4 ? 1.6 : 1;
       ctx.beginPath();
-      ctx.moveTo(vx + Math.cos(a) * (r - 11), vy + Math.sin(a) * (r - 11));
-      ctx.lineTo(vx + Math.cos(a) * (r - 5), vy + Math.sin(a) * (r - 5));
+      ctx.moveTo(vx + Math.cos(a) * (r - 10), vy + Math.sin(a) * (r - 10));
+      ctx.lineTo(vx + Math.cos(a) * (r - 4), vy + Math.sin(a) * (r - 4));
       ctx.stroke();
     }
 
@@ -1037,9 +1025,9 @@
 
     if (Math.abs(volts) > 0.05) {
       ctx.strokeStyle = accentCol;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(vx, vy, r - 7, Math.min(midAng, needleAng), Math.max(midAng, needleAng));
+      ctx.arc(vx, vy, r - 6, Math.min(midAng, needleAng), Math.max(midAng, needleAng));
       ctx.stroke();
     }
 
@@ -1047,30 +1035,33 @@
     ctx.strokeStyle = accentCol;
     ctx.shadowColor = accentCol;
     ctx.shadowBlur = 6;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(vx, vy + 2);
-    ctx.lineTo(vx + Math.cos(needleAng) * (r - 9), vy + 2 + Math.sin(needleAng) * (r - 9));
+    ctx.lineTo(vx + Math.cos(needleAng) * (r - 8), vy + 2 + Math.sin(needleAng) * (r - 8));
     ctx.stroke();
     ctx.restore();
 
     ctx.fillStyle = "#f8fafc";
     ctx.beginPath();
-    ctx.arc(vx, vy + 2, 3.2, 0, Math.PI * 2);
+    ctx.arc(vx, vy + 2, 3, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#94a3b8";
     ctx.font = "bold 9px system-ui";
     ctx.textAlign = "center";
-    ctx.fillText("VOLTS", vx, vy + 18);
+    ctx.fillText("V", vx, vy + 15);
 
-    const boxW = 84;
+    // વોલ્ટમીટરની જમણી બાજુ ડિજિટલ રીડઆઉટ અને લેબલ
+    const boxW = 86;
     const boxH = 22;
+    const boxX = vx + r + 10;
+    const boxY = vy - 18;
     ctx.fillStyle = "#040812";
     ctx.strokeStyle = accentCol;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(vx - boxW / 2, vy + r + 8, boxW, boxH, 6);
+    ctx.roundRect(boxX, boxY, boxW, boxH, 5);
     ctx.fill();
     ctx.stroke();
 
@@ -1079,11 +1070,15 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const vText = (volts > 0 ? "+" : "") + volts.toFixed(2) + " V";
-    ctx.fillText(vText, vx, vy + r + 19);
+    ctx.fillText(vText, boxX + boxW / 2, boxY + boxH / 2);
 
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "bold 10px system-ui";
-    ctx.fillText("Collector Vₐ", vx, vy + r + 39);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("વોલ્ટમીટર (Vₐ)", boxX, vy + 14);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "9.5px sans-serif";
+    ctx.fillText("(કલેક્ટર A સાથે સમાંતર)", boxX, vy + 27);
     ctx.restore();
   }
 
@@ -1100,24 +1095,24 @@
     ctx.stroke();
 
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 12px system-ui";
+    ctx.font = "bold 12px sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(title, gx + 14, gy + 22);
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "10.5px system-ui";
-    ctx.fillText(subtitle, gx + 14, gy + 38);
+    ctx.font = "10.5px sans-serif";
+    ctx.fillText(subtitle, gx + 14, gy + 39);
   }
 
   function drawGraph1_CurrentVsIntensity(gx, gy, gw, gh, phys) {
     ctx.save();
     drawGraphShell(
       gx, gy, gw, gh,
-      "(1) Photoelectric Current (I) vs. Light Intensity",
-      `Fixed ν = ${state.freq15.toFixed(2)}×10¹⁵ Hz, V = ${(state.voltage >= 0 ? "+" : "") + state.voltage.toFixed(2)} V`
+      "(૧) ફોટોઇલેક્ટ્રિક પ્રવાહ (I) વિરુદ્ધ પ્રકાશની તીવ્રતા",
+      `અચળ આવૃત્તિ ν = ${state.freq15.toFixed(2)}×10¹⁵ Hz, V = ${(state.voltage >= 0 ? "+" : "") + state.voltage.toFixed(2)} V`
     );
 
-    const padL = 44, padR = 20, padT = 54, padB = 36;
+    const padL = 46, padR = 20, padT = 56, padB = 38;
     const plotX = gx + padL;
     const plotY = gy + padT;
     const plotW = gw - padL - padR;
@@ -1149,12 +1144,12 @@
     ctx.stroke();
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "10px system-ui";
+    ctx.font = "10px sans-serif";
     ctx.textAlign = "center";
     for (let p = 0; p <= 100; p += 20) {
       ctx.fillText(p + "%", toPxX(p), zeroY + 14);
     }
-    ctx.fillText("Intensity of Light (I)", plotX + plotW * 0.5, zeroY + 28);
+    ctx.fillText("પ્રકાશની તીવ્રતા (I)", plotX + plotW * 0.5, zeroY + 29);
 
     ctx.textAlign = "right";
     ctx.fillText("I (μA)", plotX - 6, plotY + 6);
@@ -1205,7 +1200,7 @@
     ctx.restore();
 
     ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 10.5px system-ui";
+    ctx.font = "bold 10.5px sans-serif";
     ctx.textAlign = "left";
     const lblX = Math.min(opX + 10, plotX + plotW - 105);
     const lblY = Math.max(opY - 10, plotY + 14);
@@ -1213,9 +1208,9 @@
 
     if (cAt100 <= 0.05) {
       ctx.fillStyle = "#fca5a5";
-      ctx.font = "bold 10.5px system-ui";
+      ctx.font = "bold 10.5px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Current = 0 (ν < ν₀ or V ≤ -V₀)", plotX + plotW * 0.5, plotY + plotH * 0.45);
+      ctx.fillText("પ્રવાહ = 0 (ν < ν₀ અથવા V ≤ -V₀)", plotX + plotW * 0.5, plotY + plotH * 0.45);
     }
 
     ctx.restore();
@@ -1226,11 +1221,11 @@
     const v0Display = Math.max(0, h_eVs * state.freq15 - phys.metal.phi);
     drawGraphShell(
       gx, gy, gw, gh,
-      "(2) Photocurrent (I) vs. Collector Potential (V) — Different Intensities",
-      `Fixed ν = ${state.freq15.toFixed(2)}×10¹⁵ Hz | Same -V₀ = -${v0Display.toFixed(2)} V for all intensities`
+      "(૨) ફોટોપ્રવાહ (I) વિરુદ્ધ કલેક્ટર સ્થિતિમાન (V) — જુદી-જુદી તીવ્રતા",
+      `અચળ ν = ${state.freq15.toFixed(2)}×10¹⁵ Hz | બધી તીવ્રતા માટે સમાન -V₀ = -${v0Display.toFixed(2)} V`
     );
 
-    const padL = 38, padR = 18, padT = 54, padB = 34;
+    const padL = 40, padR = 18, padT = 56, padB = 36;
     const plotX = gx + padL;
     const plotY = gy + padT;
     const plotW = gw - padL - padR;
@@ -1265,12 +1260,12 @@
     ctx.stroke();
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "10px system-ui";
+    ctx.font = "10px sans-serif";
     ctx.textAlign = "center";
     for (let v = -4; v <= 4; v += 2) {
       if (v !== 0) ctx.fillText((v > 0 ? "+" : "") + v + "V", toPxX(v), zeroY + 14);
     }
-    ctx.fillText("Collector Potential V (Volts)", plotX + plotW * 0.5, zeroY + 27);
+    ctx.fillText("કલેક્ટર સ્થિતિમાન V (વોલ્ટ)", plotX + plotW * 0.5, zeroY + 28);
     ctx.textAlign = "right";
     ctx.fillText("I (μA)", zeroX - 5, plotY + 8);
     ctx.fillText("0", zeroX - 5, zeroY + 12);
@@ -1278,9 +1273,9 @@
     const hasEmission = h_eVs * state.freq15 > phys.metal.phi + 0.015;
     if (hasEmission) {
       const refCurves = [
-        { pct: 35, label: "I₁ (35%)", col: "rgba(148, 163, 184, 0.55)" },
-        { pct: 65, label: "I₂ (65%)", col: "rgba(129, 140, 248, 0.65)" },
-        { pct: 100, label: "I₃ (100%)", col: "rgba(251, 191, 36, 0.65)" }
+        { pct: 35, label: "તીવ્રતા I₁ (35%)", col: "rgba(148, 163, 184, 0.55)" },
+        { pct: 65, label: "તીવ્રતા I₂ (65%)", col: "rgba(129, 140, 248, 0.65)" },
+        { pct: 100, label: "તીવ્રતા I₃ (100%)", col: "rgba(251, 191, 36, 0.65)" }
       ];
 
       refCurves.forEach(rc => {
@@ -1300,7 +1295,7 @@
         ctx.restore();
 
         ctx.fillStyle = rc.col;
-        ctx.font = "9.5px system-ui";
+        ctx.font = "9.5px sans-serif";
         ctx.textAlign = "right";
         ctx.fillText(rc.label, plotX + plotW - 4, toPxY(sat) - 4);
       });
@@ -1330,7 +1325,7 @@
         ctx.fill();
 
         ctx.fillStyle = "#fde047";
-        ctx.font = "bold 9.5px system-ui";
+        ctx.font = "bold 9.5px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`-V₀ = -${v0Display.toFixed(2)}V`, stopX, zeroY - 10);
       }
@@ -1366,11 +1361,11 @@
     ctx.save();
     drawGraphShell(
       gx, gy, gw, gh,
-      "(3) Photocurrent (I) vs. Collector Potential (V) — Different Frequencies",
-      `Fixed Intensity = ${state.intensity}% | Same I_sat = ${(state.intensity * 0.65).toFixed(1)} μA, different -V₀`
+      "(૩) ફોટોપ્રવાહ (I) વિરુદ્ધ કલેક્ટર સ્થિતિમાન (V) — જુદી-જુદી આવૃત્તિ",
+      `અચળ તીવ્રતા = ${state.intensity}% | સમાન સંતૃપ્ત પ્રવાહ = ${(state.intensity * 0.65).toFixed(1)} μA, જુદા -V₀`
     );
 
-    const padL = 38, padR = 18, padT = 54, padB = 34;
+    const padL = 40, padR = 18, padT = 56, padB = 36;
     const plotX = gx + padL;
     const plotY = gy + padT;
     const plotW = gw - padL - padR;
@@ -1405,12 +1400,12 @@
     ctx.stroke();
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "10px system-ui";
+    ctx.font = "10px sans-serif";
     ctx.textAlign = "center";
     for (let v = -4; v <= 4; v += 2) {
       if (v !== 0) ctx.fillText((v > 0 ? "+" : "") + v + "V", toPxX(v), zeroY + 14);
     }
-    ctx.fillText("Collector Potential V (Volts)", plotX + plotW * 0.5, zeroY + 27);
+    ctx.fillText("કલેક્ટર સ્થિતિમાન V (વોલ્ટ)", plotX + plotW * 0.5, zeroY + 28);
     ctx.textAlign = "right";
     ctx.fillText("I (μA)", zeroX - 5, plotY + 8);
     ctx.fillText("0", zeroX - 5, zeroY + 12);
@@ -1446,7 +1441,7 @@
           ctx.beginPath();
           ctx.arc(sx, zeroY, 3.8, 0, Math.PI * 2);
           ctx.fill();
-          ctx.font = "bold 9px system-ui";
+          ctx.font = "bold 9px sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(`-V₀(${rf.tag})`, sx, zeroY - 9);
         }
@@ -1508,11 +1503,11 @@
     ctx.save();
     drawGraphShell(
       gx, gy, gw, gh,
-      "(4) Stopping Potential (V₀) vs. Frequency (ν) — Different Metals",
-      `Parallel lines of slope h/e | Active ${phys.metal.short}: ν₀ = ${phys.nu0.toFixed(2)}×10¹⁵ Hz → V₀ = 0 V`
+      "(૪) સ્ટોપિંગ પોટેન્શિયલ (V₀) વિરુદ્ધ આવૃત્તિ (ν) — જુદી-જુદી ધાતુઓ",
+      `સમાન ઢાળ (h/e) વાળી સમાંતર રેખાઓ | પસંદ કરેલ ${phys.metal.short}: ν₀ = ${phys.nu0.toFixed(2)}×10¹⁵ Hz → V₀ = 0 V`
     );
 
-    const padL = 42, padR = 18, padT = 54, padB = 34;
+    const padL = 44, padR = 18, padT = 56, padB = 36;
     const plotX = gx + padL;
     const plotY = gy + padT;
     const plotW = gw - padL - padR;
@@ -1546,12 +1541,12 @@
     ctx.stroke();
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "10px system-ui";
+    ctx.font = "10px sans-serif";
     ctx.textAlign = "center";
     for (let f = 0.5; f <= 1.5; f += 0.25) {
       ctx.fillText(f.toFixed(2), toPxX(f), zeroY + 14);
     }
-    ctx.fillText("Incident Frequency ν (×10¹⁵ Hz)", plotX + plotW * 0.5, zeroY + 27);
+    ctx.fillText("આપાત પ્રકાશની આવૃત્તિ ν (×10¹⁵ Hz)", plotX + plotW * 0.5, zeroY + 28);
 
     ctx.textAlign = "right";
     ctx.fillText("V₀ (V)", plotX - 5, plotY + 6);
@@ -1591,7 +1586,7 @@
       ctx.fill();
 
       ctx.fillStyle = m.lineCol;
-      ctx.font = isSelected ? "bold 10px system-ui" : "9.5px system-ui";
+      ctx.font = isSelected ? "bold 10px sans-serif" : "9.5px sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(`${m.short} (ν₀=${mNu0.toFixed(2)})`, x1 - 4, Math.max(plotY + 12, y1 - 5));
     });
@@ -1623,7 +1618,7 @@
     ctx.restore();
 
     ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 10px system-ui";
+    ctx.font = "bold 10px sans-serif";
     ctx.textAlign = "left";
     const lx = Math.min(curX + 9, plotX + plotW - 95);
     const ly = Math.max(curY - 9, plotY + 14);
@@ -1642,7 +1637,7 @@
     ctx.fill();
     ctx.stroke();
 
-    ctx.font = "10.5px system-ui";
+    ctx.font = "10.5px sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     const cy = ly + 19;
@@ -1653,23 +1648,23 @@
     ctx.arc(lx + 16, cy, 3.8, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillText("Photons (hν)", lx + 25, cy);
+    ctx.fillText("ફોટોન (hν)", lx + 25, cy);
 
-    const x2 = lx + lw * 0.36;
+    const x2 = lx + lw * 0.35;
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
     ctx.arc(x2, cy, 3.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillText("Electrons (e⁻)", x2 + 9, cy);
+    ctx.fillText("ઇલેક્ટ્રોન (e⁻)", x2 + 9, cy);
 
-    const x3 = lx + lw * 0.70;
+    const x3 = lx + lw * 0.69;
     ctx.fillStyle = "#22c55e";
     ctx.beginPath();
     ctx.arc(x3, cy, 3.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillText("Live Point", x3 + 9, cy);
+    ctx.fillText("જીવંત બિંદુ", x3 + 9, cy);
 
     ctx.restore();
   }
@@ -1724,16 +1719,16 @@
     }
 
     const tubeCenterX = leftAreaW * 0.5;
-    const tubeCenterY = isWide ? 205 : 195;
+    const tubeCenterY = isWide ? 185 : 178;
     const tubeW = Math.min(390, leftAreaW - 110);
-    const tubeH = 124;
+    const tubeH = 118;
 
     const emitterX = tubeCenterX - tubeW * 0.33;
     const collectorX = tubeCenterX + tubeW * 0.33;
 
-    // 1. Optical Collimator Light Source
+    // ૧. એકરંગી પ્રકાશ ઉદ્ગમ
     const lampX = tubeCenterX + 8;
-    const lampY = 58;
+    const lampY = 50;
     const aimAngle = Math.atan2(tubeCenterY - lampY, emitterX - lampX);
 
     ctx.strokeStyle = "#334155";
@@ -1782,11 +1777,11 @@
     ctx.restore();
 
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 11.5px system-ui";
+    ctx.font = "bold 11.5px sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("Monochromatic Light Source", lampX + 34, lampY - 4);
+    ctx.fillText("એકરંગી પ્રકાશ ઉદ્ગમ", lampX + 34, lampY - 4);
 
-    // 2. 3D Evacuated Quartz Tube
+    // ૨. શૂન્યાવકાશિત ક્વાર્ટઝ નળી
     ctx.save();
     const tubeLeft = tubeCenterX - tubeW * 0.5;
     const tubeTop = tubeCenterY - tubeH * 0.5;
@@ -1825,29 +1820,29 @@
     ctx.restore();
 
     ctx.fillStyle = "#e9d5ff";
-    ctx.font = "bold 10.5px system-ui";
+    ctx.font = "bold 10.5px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText("Quartz Window", tubeCenterX - 54, tubeTop - 7);
+    ctx.fillText("ક્વાર્ટઝ બારી", tubeCenterX - 54, tubeTop - 7);
     ctx.restore();
 
-    // Emitter Plate (C)
-    const emGrad = ctx.createLinearGradient(emitterX - 7, tubeCenterY - 36, emitterX + 7, tubeCenterY + 36);
+    // ઉત્સર્જક પ્લેટ (C)
+    const emGrad = ctx.createLinearGradient(emitterX - 7, tubeCenterY - 34, emitterX + 7, tubeCenterY + 34);
     emGrad.addColorStop(0, physBefore.metal.colorTop);
     emGrad.addColorStop(1, physBefore.metal.colorBot);
     ctx.fillStyle = emGrad;
     ctx.strokeStyle = "#f8fafc";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(emitterX - 7, tubeCenterY - 36, 14, 72, 4);
+    ctx.roundRect(emitterX - 7, tubeCenterY - 34, 14, 68, 4);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 11.5px system-ui";
+    ctx.font = "bold 11px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`Emitter (C): ${state.metalKey}`, emitterX, tubeCenterY - 44);
+    ctx.fillText(`ઉત્સર્જક (C): ${state.metalKey}`, emitterX, tubeCenterY - 42);
 
-    // Collector Plate (A)
+    // કલેક્ટર પ્લેટ (A)
     const colColor = state.voltage > 0.05 ? "#22c55e" : (state.voltage < -0.05 ? "#ef4444" : "#94a3b8");
     ctx.save();
     if (Math.abs(state.voltage) > 0.05) {
@@ -1858,16 +1853,16 @@
     ctx.strokeStyle = "#f8fafc";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(collectorX - 7, tubeCenterY - 36, 14, 72, 4);
+    ctx.roundRect(collectorX - 7, tubeCenterY - 34, 14, 68, 4);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
     ctx.fillStyle = colColor;
     const polStr = state.voltage > 0.05 ? "(+)" : (state.voltage < -0.05 ? "(-)" : "(0V)");
-    ctx.fillText(`Collector (A) ${polStr}`, collectorX, tubeCenterY - 44);
+    ctx.fillText(`કલેક્ટર (A) ${polStr}`, collectorX, tubeCenterY - 42);
 
-    // 3. Volumetric Light Beam & Wave-Packet Photons
+    // ૩. પ્રકાશ કિરણપુંજ અને ફોટોન તરંગ-પેકેટ્સ
     if (state.lightOn && state.intensity > 0) {
       const intensityFrac = state.intensity / 100;
       const beamGrad = ctx.createLinearGradient(lampX, lampY, emitterX, tubeCenterY);
@@ -1878,15 +1873,15 @@
       ctx.fillStyle = beamGrad;
       ctx.beginPath();
       ctx.moveTo(lampX + Math.cos(aimAngle) * 24, lampY + Math.sin(aimAngle) * 24);
-      ctx.lineTo(emitterX + 5, tubeCenterY - 32);
-      ctx.lineTo(emitterX + 5, tubeCenterY + 32);
+      ctx.lineTo(emitterX + 5, tubeCenterY - 30);
+      ctx.lineTo(emitterX + 5, tubeCenterY + 30);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
 
       const spawnChance = Math.max(0.04, intensityFrac * 0.55) * (state.sloMo ? 0.28 : 1.0);
       if (!state.paused && Math.random() < spawnChance) {
-        const targetY = tubeCenterY + (Math.random() - 0.5) * 54;
+        const targetY = tubeCenterY + (Math.random() - 0.5) * 50;
         state.photons.push({
           x: lampX + Math.cos(aimAngle) * 24,
           y: lampY + Math.sin(aimAngle) * 24,
@@ -1945,7 +1940,7 @@
       ctx.restore();
     }
 
-    // 4. Luminous Photoelectrons & Collector Arrival Detection
+    // ૪. ફોટોઇલેક્ટ્રોન ગતિ અને કલેક્ટર A પર પહોંચવાની તપાસ
     const accelX = state.voltage * 145;
     let electronsArrivedThisFrame = 0;
 
@@ -1990,7 +1985,6 @@
       ctx.restore();
     }
 
-    // Update Physical Circuit Conduction Based on Electron Arrival at Collector A
     if (!state.paused) {
       if (electronsArrivedThisFrame > 0 && physBefore.steadyCurrent > 0.05) {
         state.collectorHitTimer = 0.65;
@@ -2011,26 +2005,48 @@
     const phys = computePhysics();
     updateUI();
 
-    // 5. External Circuit & Meters
-    const meterRowY = tubeCenterY + tubeH * 0.5 + 72;
-    const wireLeftX = emitterX - 30;
-    const wireRightX = collectorX + 30;
-    const ammeterX = tubeCenterX - 66;
-    const voltmeterX = tubeCenterX + 66;
+    // ૫. બાહ્ય પરિપથ: સમાંતર વોલ્ટમીટર (ઉપરની શાખા) અને શ્રેણી માઇક્રોએમીટર (નીચેની શાખા)
+    const wireLeftX = emitterX - 34;
+    const wireRightX = collectorX + 34;
+
+    // A) વોલ્ટમીટર શાખા — પ્લેટ C અને કલેક્ટર પ્લેટ A સાથે સમાંતર (Parallel) જોડાણ
+    const voltTapY = tubeCenterY + tubeH * 0.5 + 32;
+    const voltmeterX = tubeCenterX - 36;
+    const voltAccent = state.voltage > 0.05 ? "#38bdf8" : (state.voltage < -0.05 ? "#f87171" : "#64748b");
+
+    ctx.save();
+    ctx.strokeStyle = voltAccent;
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(wireLeftX, voltTapY);
+    ctx.lineTo(voltmeterX - 32, voltTapY);
+    ctx.moveTo(voltmeterX + 32, voltTapY);
+    ctx.lineTo(wireRightX, voltTapY);
+    ctx.stroke();
+    ctx.restore();
+
+    // સમાંતર જોડાણના જંકશન બિંદુઓ (Nodes)
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(wireLeftX, voltTapY, 3.8, 0, Math.PI * 2);
+    ctx.arc(wireRightX, voltTapY, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // B) મુખ્ય શ્રેણી પરિપથ — માઇક્રોએમીટર (Series Loop)
+    const ammeterRowY = voltTapY + 78;
+    const ammeterX = tubeCenterX;
 
     ctx.strokeStyle = "#475569";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(emitterX - 7, tubeCenterY);
     ctx.lineTo(wireLeftX, tubeCenterY);
-    ctx.lineTo(wireLeftX, meterRowY);
-    ctx.lineTo(ammeterX - 38, meterRowY);
+    ctx.lineTo(wireLeftX, ammeterRowY);
+    ctx.lineTo(ammeterX - 34, ammeterRowY);
 
-    ctx.moveTo(ammeterX + 38, meterRowY);
-    ctx.lineTo(voltmeterX - 38, meterRowY);
-
-    ctx.moveTo(voltmeterX + 38, meterRowY);
-    ctx.lineTo(wireRightX, meterRowY);
+    ctx.moveTo(ammeterX + 34, ammeterRowY);
+    ctx.lineTo(wireRightX, ammeterRowY);
     ctx.lineTo(wireRightX, tubeCenterY);
     ctx.lineTo(collectorX + 7, tubeCenterY);
     ctx.stroke();
@@ -2047,18 +2063,18 @@
       ctx.beginPath();
       ctx.moveTo(emitterX - 7, tubeCenterY);
       ctx.lineTo(wireLeftX, tubeCenterY);
-      ctx.lineTo(wireLeftX, meterRowY);
-      ctx.lineTo(wireRightX, meterRowY);
+      ctx.lineTo(wireLeftX, ammeterRowY);
+      ctx.lineTo(wireRightX, ammeterRowY);
       ctx.lineTo(wireRightX, tubeCenterY);
       ctx.lineTo(collectorX + 7, tubeCenterY);
       ctx.stroke();
       ctx.restore();
     }
 
-    drawMicroammeter(ammeterX, meterRowY, phys.current);
-    drawVoltmeter(voltmeterX, meterRowY, state.voltage);
+    drawVoltmeter(voltmeterX, voltTapY, state.voltage);
+    drawMicroammeter(ammeterX, ammeterRowY, phys.current);
 
-    // 6. Right Column: Legend + Single Selected Graph
+    // ૬. જમણી બાજુ: કલર કી + પસંદ કરેલો આલેખ
     let gx, gy, gw, gh;
     if (isWide) {
       const rightColX = leftAreaW + 14;
@@ -2070,7 +2086,7 @@
       gh = h - 72;
     } else {
       gx = 16;
-      gy = meterRowY + 118;
+      gy = ammeterRowY + 92;
       gw = w - 32;
       gh = Math.max(210, h - gy - 14);
     }
