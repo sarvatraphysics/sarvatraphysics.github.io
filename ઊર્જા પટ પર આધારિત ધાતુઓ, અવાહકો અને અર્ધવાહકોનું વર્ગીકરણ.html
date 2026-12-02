@@ -6,156 +6,221 @@
     <title>ઊર્જા પટ પર આધારિત ધાતુઓ, અવાહકો અને અર્ધવાહકોનું વર્ગીકરણ</title>
     <style>
         :root {
-            --bg-color: #0f172a;
+            --bg-dark: #060b19;
+            --panel-bg: #0f172a;
             --card-bg: #1e293b;
+            --border: rgba(148, 163, 184, 0.2);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --accent-blue: #38bdf8;
-            --accent-emerald: #10b981;
-            --accent-amber: #f59e0b;
-            --accent-rose: #f43f5e;
-            --border-color: #334155;
+            --cyan: #38bdf8;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #fb7185;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Noto Sans Gujarati', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Noto Sans Gujarati', 'Shruti', 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
 
         body {
-            background-color: var(--bg-color);
+            background: radial-gradient(circle at top, #0f172a 0%, #050914 100%);
             color: var(--text-main);
             line-height: 1.6;
-            padding: 20px;
+            padding: 18px;
+            min-height: 100vh;
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1180px;
             margin: 0 auto;
         }
 
         header {
-            text-align: center;
-            margin-bottom: 24px;
-            padding: 20px;
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid var(--border-color);
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            padding: 18px 24px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
 
         header h1 {
-            font-size: 1.75rem;
-            color: var(--accent-blue);
-            margin-bottom: 6px;
+            font-size: 1.55rem;
+            color: #7dd3fc;
+            font-weight: 700;
         }
 
         header p {
+            font-size: 0.9rem;
             color: var(--text-muted);
-            font-size: 0.95rem;
+            margin-top: 2px;
         }
 
-        .main-grid {
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .speed-btn {
+            background: rgba(30, 41, 59, 0.95);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .speed-btn:hover {
+            border-color: var(--amber);
+            background: #334155;
+        }
+
+        .speed-btn.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #090d16;
+            border-color: #fde68a;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Material Selection Bar (Original Clean Pill Grid Look) */
+        .material-bar {
             display: grid;
-            grid-template-columns: 1fr 340px;
-            gap: 20px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
         }
 
-        @media (max-width: 900px) {
-            .main-grid {
+        @media (max-width: 850px) {
+            .material-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .material-bar {
                 grid-template-columns: 1fr;
             }
         }
 
-        .canvas-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 16px;
+        .mat-tab {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            position: relative;
+            gap: 3px;
         }
 
-        .canvas-header {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-            gap: 10px;
+        .mat-tab:hover {
+            border-color: var(--cyan);
+            background: rgba(30, 41, 59, 0.9);
+            transform: translateY(-1px);
         }
 
-        .material-badge {
-            background: rgba(56, 189, 248, 0.15);
-            color: var(--accent-blue);
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 0.95rem;
+        .mat-tab.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(14, 165, 233, 0.08) 100%);
+            border-color: #38bdf8;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
         }
 
-        .speed-btn {
-            background-color: #334155;
+        .mat-tab .mat-title {
+            font-size: 0.98rem;
+            font-weight: 700;
             color: #f8fafc;
-            border: 1px solid #475569;
-            padding: 6px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: all 0.2s;
         }
 
-        .speed-btn:hover {
-            background-color: #475569;
+        .mat-tab.active .mat-title {
+            color: #7dd3fc;
         }
 
-        .speed-btn.active {
-            background-color: var(--accent-amber);
-            color: #0f172a;
-            border-color: var(--accent-amber);
+        .mat-tab .mat-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Simulation Stage + Side Controls */
+        .sim-layout {
+            display: grid;
+            grid-template-columns: 1fr 310px;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 920px) {
+            .sim-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-wrapper {
+            background: #080e1e;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
         }
 
         canvas {
             width: 100%;
-            height: 460px;
-            background-color: #0b1120;
+            height: 550px;
+            background: #060b17;
             border-radius: 12px;
-            border: 1px solid #1e293b;
+            border: 1px solid rgba(51, 65, 85, 0.6);
             display: block;
         }
 
-        .legend-bar {
+        .legend-strip {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 18px;
-            margin-top: 14px;
-            font-size: 0.85rem;
-            color: var(--text-muted);
+            gap: 20px;
+            padding-top: 12px;
+            font-size: 0.86rem;
+            color: #cbd5e1;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
         }
 
-        .dot {
+        .dot-vb {
             width: 12px;
             height: 12px;
             border-radius: 50%;
+            background: #38bdf8;
             display: inline-block;
         }
 
-        .hole-dot {
+        .dot-cb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #34d399;
+            display: inline-block;
+        }
+
+        .dot-hole {
             width: 12px;
             height: 12px;
             border-radius: 50%;
@@ -163,145 +228,134 @@
             display: inline-block;
         }
 
-        .controls-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
+        .dot-photon {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fbbf24;
+            display: inline-block;
+        }
+
+        /* Side Control Panel */
+        .side-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 20px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
         }
 
-        .control-group h3 {
-            font-size: 1rem;
-            color: var(--accent-blue);
+        .panel-section h3 {
+            font-size: 0.98rem;
+            color: #7dd3fc;
             margin-bottom: 10px;
-            border-bottom: 1px solid var(--border-color);
             padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
         }
 
-        .material-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        .temp-card {
+            background: #080e1e;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
         }
 
-        .mat-btn {
-            background-color: #0f172a;
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 10px 14px;
-            border-radius: 10px;
-            text-align: left;
-            cursor: pointer;
-            transition: all 0.2s;
+        .temp-readout {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
         }
 
-        .mat-btn:hover {
-            border-color: var(--accent-blue);
-        }
-
-        .mat-btn.active {
-            background: rgba(56, 189, 248, 0.15);
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
-        }
-
-        .mat-btn .sub {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .slider-box {
-            background: #0f172a;
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-        }
-
-        .slider-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-weight: 600;
+        .temp-readout span:last-child {
+            color: #fbbf24;
+            font-size: 1.1rem;
         }
 
         input[type="range"] {
             width: 100%;
-            accent-color: var(--accent-amber);
+            accent-color: #f59e0b;
             cursor: pointer;
+            height: 6px;
         }
 
-        .temp-presets {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 12px;
         }
 
         .preset-btn {
-            flex: 1;
             background: #1e293b;
-            color: var(--text-muted);
-            border: 1px solid var(--border-color);
-            padding: 5px;
-            border-radius: 6px;
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 6px 4px;
+            border-radius: 8px;
             font-size: 0.8rem;
+            font-weight: 600;
             cursor: pointer;
+            transition: all 0.15s;
         }
 
         .preset-btn:hover {
+            background: #334155;
             color: #fff;
-            border-color: var(--accent-amber);
+            border-color: #fbbf24;
         }
 
-        .stats-box {
-            background: #0f172a;
-            padding: 14px;
+        .stats-list {
+            background: #080e1e;
+            border: 1px solid var(--border);
             border-radius: 12px;
-            border: 1px solid var(--border-color);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
             font-size: 0.88rem;
         }
 
-        .stat-row {
+        .stat-item {
             display: flex;
             justify-content: space-between;
-            padding: 5px 0;
-            border-bottom: 1px dashed #1e293b;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+            padding-bottom: 6px;
         }
 
-        .stat-row:last-child {
+        .stat-item:last-child {
             border-bottom: none;
+            padding-bottom: 0;
         }
 
         .stat-val {
             font-weight: 700;
-            color: var(--accent-emerald);
+            color: #34d399;
         }
 
-        .info-note {
+        .note-box {
             background: rgba(245, 158, 11, 0.1);
-            border-left: 3px solid var(--accent-amber);
-            padding: 10px 12px;
-            border-radius: 6px;
+            border-left: 3.5px solid #f59e0b;
+            border-radius: 8px;
+            padding: 12px;
             font-size: 0.85rem;
             color: #fde68a;
         }
 
-        .table-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
+        /* Comparison Table */
+        .table-section {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border);
             border-radius: 16px;
             padding: 20px;
             overflow-x: auto;
         }
 
-        .table-card h2 {
-            font-size: 1.25rem;
-            color: var(--accent-blue);
+        .table-section h2 {
+            font-size: 1.2rem;
+            color: #7dd3fc;
             margin-bottom: 14px;
         }
 
@@ -312,25 +366,25 @@
         }
 
         th, td {
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border);
             padding: 12px 14px;
             text-align: left;
         }
 
         th {
-            background-color: #0f172a;
-            color: var(--accent-blue);
+            background: #080e1e;
+            color: #7dd3fc;
         }
 
         tr:nth-child(even) {
-            background-color: rgba(15, 23, 42, 0.4);
+            background: rgba(30, 41, 59, 0.35);
         }
 
         footer {
             text-align: center;
-            margin-top: 24px;
-            color: var(--text-muted);
+            margin-top: 20px;
             font-size: 0.85rem;
+            color: var(--text-muted);
         }
     </style>
 </head>
@@ -338,105 +392,98 @@
 
 <div class="container">
     <header>
-        <h1>ઊર્જા પટ પર આધારિત ધાતુઓ, અવાહકો અને અર્ધવાહકોનું વર્ગીકરણ</h1>
-        <p>ધોરણ ૧૨ ભૌતિકવિજ્ઞાન (પ્રકરણ ૧૪: અર્ધવાહક ઇલેક્ટ્રોનિક્સ) — ઇન્ટરેક્ટિવ ઉર્જા પટ સિમ્યુલેટર</p>
+        <div>
+            <h1>ઊર્જા પટ પર આધારિત ધાતુઓ, અવાહકો અને અર્ધવાહકોનું વર્ગીકરણ</h1>
+            <p>ધોરણ ૧૨ ભૌતિકવિજ્ઞાન (પ્રકરણ ૧૪: અર્ધવાહક ઇલેક્ટ્રોનિક્સ) — ઉર્જા પટ સિમ્યુલેટર</p>
+        </div>
+        <div class="header-controls">
+            <button class="speed-btn" id="slowMoBtn" onclick="toggleSlowMotion()">ગતિ: 1x (સામાન્ય)</button>
+        </div>
     </header>
 
-    <div class="main-grid">
-        <div class="canvas-card">
-            <div class="canvas-header">
-                <div class="material-badge" id="activeMatBadge">અર્ધવાહક: સિલિકોન (Si) — Eg = 1.1 eV</div>
-                <button class="speed-btn" id="slowMoBtn" onclick="toggleSlowMotion()">ગતિ: 1x (સામાન્ય)</button>
-            </div>
+    <!-- ૧. દ્રવ્યની પસંદગી (મૂળ ૪-કોલમ ટેબ બાર લુક) -->
+    <div class="material-bar">
+        <button class="mat-tab" data-mat="metal" onclick="selectMaterial('metal')">
+            <span class="mat-title">⚡ ધાતુ / સુવાહક (તાંબુ - Cu)</span>
+            <span class="mat-sub">ઓવરલેપ બેન્ડ | Eg = 0 eV</span>
+        </button>
+        <button class="mat-tab active" data-mat="si" onclick="selectMaterial('si')">
+            <span class="mat-title">💎 અર્ધવાહક (સિલિકોન - Si)</span>
+            <span class="mat-sub">ફોરબિડન ગેપ Eg &lt; 3 eV (1.1 eV)</span>
+        </button>
+        <button class="mat-tab" data-mat="ge" onclick="selectMaterial('ge')">
+            <span class="mat-title">🔬 અર્ધવાહક (જર્મેનિયમ - Ge)</span>
+            <span class="mat-sub">ફોરબિડન ગેપ Eg &lt; 3 eV (0.72 eV)</span>
+        </button>
+        <button class="mat-tab" data-mat="insulator" onclick="selectMaterial('insulator')">
+            <span class="mat-title">🛡️ અવાહક (હીરો - Diamond)</span>
+            <span class="mat-sub">મોટો ગેપ Eg &gt; 3 eV (5.5 eV)</span>
+        </button>
+    </div>
+
+    <!-- ૨. મુખ્ય સિમ્યુલેશન અને તાપમાન નિયંત્રણ -->
+    <div class="sim-layout">
+        <div class="canvas-wrapper">
             <canvas id="bandCanvas"></canvas>
-            <div class="legend-bar">
-                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> વેલેન્સ ઇલેક્ટ્રોન (e⁻)</div>
-                <div class="legend-item"><span class="dot" style="background:#34d399;"></span> મુક્ત / કન્ડક્શન ઇલેક્ટ્રોન (e⁻)</div>
-                <div class="legend-item"><span class="hole-dot"></span> હોલ (Hole, h⁺)</div>
-                <div class="legend-item"><span class="dot" style="background:#fbbf24;"></span> ઉત્સર્જિત ફોટોન (ઉર્જા hf)</div>
+            <div class="legend-strip">
+                <div class="legend-item"><span class="dot-vb"></span> વેલેન્સ ઇલેક્ટ્રોન (e⁻)</div>
+                <div class="legend-item"><span class="dot-cb"></span> કન્ડક્શન / મુક્ત ઇલેક્ટ્રોન (e⁻)</div>
+                <div class="legend-item"><span class="dot-hole"></span> હોલ (Hole, h⁺)</div>
+                <div class="legend-item"><span class="dot-photon"></span> ઉત્સર્જિત ફોટોન (ઉર્જા hf)</div>
             </div>
         </div>
 
-        <div class="controls-card">
-            <div class="control-group">
-                <h3>૧. દ્રવ્યની પસંદગી</h3>
-                <div class="material-buttons">
-                    <button class="mat-btn" data-mat="metal" onclick="selectMaterial('metal')">
-                        <div>
-                            <strong>ધાતુ / સુવાહક (તાંબુ - Cu)</strong>
-                            <div class="sub">ઓવરલેપ બેન્ડ | Eg = 0 eV</div>
-                        </div>
-                        <span>⚡</span>
-                    </button>
-                    <button class="mat-btn active" data-mat="si" onclick="selectMaterial('si')">
-                        <div>
-                            <strong>અર્ધવાહક (સિલિકોન - Si)</strong>
-                            <div class="sub">Eg &lt; 3 eV (1.1 eV)</div>
-                        </div>
-                        <span>💎</span>
-                    </button>
-                    <button class="mat-btn" data-mat="ge" onclick="selectMaterial('ge')">
-                        <div>
-                            <strong>અર્ધવાહક (જર્મેનિયમ - Ge)</strong>
-                            <div class="sub">Eg &lt; 3 eV (0.72 eV)</div>
-                        </div>
-                        <span>🔬</span>
-                    </button>
-                    <button class="mat-btn" data-mat="insulator" onclick="selectMaterial('insulator')">
-                        <div>
-                            <strong>અવાહક (હીરો - Diamond)</strong>
-                            <div class="sub">Eg &gt; 3 eV (5.5 eV)</div>
-                        </div>
-                        <span>🛡️</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="control-group">
-                <h3>૨. તાપમાન નિયંત્રણ (T)</h3>
-                <div class="slider-box">
-                    <div class="slider-header">
+        <div class="side-panel">
+            <div class="panel-section">
+                <h3>તાપમાન નિયંત્રણ (T)</h3>
+                <div class="temp-card">
+                    <div class="temp-readout">
                         <span>તાપમાન (T):</span>
-                        <span id="tempDisplay" style="color:#fbbf24;">0 K</span>
+                        <span id="tempDisplay">0 K</span>
                     </div>
                     <input type="range" id="tempSlider" min="0" max="600" value="0" step="10" oninput="updateTemp(this.value)">
-                    <div class="temp-presets">
-                        <button class="preset-btn" onclick="setTemp(0)">0 K (નિરપેક્ષ શૂન્ય)</button>
-                        <button class="preset-btn" onclick="setTemp(300)">300 K (ઓરડાનું)</button>
-                        <button class="preset-btn" onclick="setTemp(600)">600 K (ઊંચું)</button>
+                    <div class="preset-row">
+                        <button class="preset-btn" onclick="setTemp(0)">0 K</button>
+                        <button class="preset-btn" onclick="setTemp(300)">300 K</button>
+                        <button class="preset-btn" onclick="setTemp(600)">600 K</button>
                     </div>
                 </div>
             </div>
 
-            <div class="control-group">
-                <h3>૩. ભૌતિક અવલોકન</h3>
-                <div class="stats-box">
-                    <div class="stat-row">
-                        <span>ફોરબિડન ગેપ (Eg):</span>
-                        <span class="stat-val" id="statEg">1.1 eV</span>
+            <div class="panel-section">
+                <h3>જીવંત ભૌતિક માહિતી</h3>
+                <div class="stats-list">
+                    <div class="stat-item">
+                        <span>પસંદ કરેલ દ્રવ્ય:</span>
+                        <span class="stat-val" id="statMat" style="color:#7dd3fc;">સિલિકોન (Si)</span>
                     </div>
-                    <div class="stat-row">
+                    <div class="stat-item">
+                        <span>ફોરબિડન ગેપ (Eg):</span>
+                        <span class="stat-val" id="statEg" style="color:#fbbf24;">1.1 eV</span>
+                    </div>
+                    <div class="stat-item">
                         <span>ઉષ્મીય ઉર્જા (k_B T):</span>
                         <span class="stat-val" id="statKt">0.000 eV</span>
                     </div>
-                    <div class="stat-row">
+                    <div class="stat-item">
                         <span>કન્ડક્શન ઇલેક્ટ્રોન:</span>
                         <span class="stat-val" id="statCond">0</span>
                     </div>
-                    <div class="stat-row">
+                    <div class="stat-item">
                         <span>વેલેન્સ બેન્ડમાં હોલ:</span>
-                        <span class="stat-val" id="statHoles">0</span>
+                        <span class="stat-val" id="statHoles" style="color:#fb7185;">0</span>
                     </div>
                 </div>
             </div>
 
-            <div class="info-note" id="physicsNote">
+            <div class="note-box" id="physicsNote">
                 <strong>0 K પર અર્ધવાહક:</strong> વેલેન્સ બેન્ડ સંપૂર્ણ ભરેલો અને કન્ડક્શન બેન્ડ ખાલી હોવાથી તે સંપૂર્ણ અવાહક તરીકે વર્તે છે. તાપમાન વધારીને જુઓ!
             </div>
         </div>
     </div>
 
-    <div class="table-card">
+    <!-- ૩. તુલનાત્મક કોષ્ટક -->
+    <div class="table-section">
         <h2>ઉર્જા પટને આધારે દ્રવ્યોનું તુલનાત્મક કોષ્ટક</h2>
         <table>
             <thead>
@@ -483,7 +530,7 @@
     </div>
 
     <footer>
-        Sarvatra Physics — શૈક્ષણિક ભૌતિકવિજ્ઞાન સિમ્યુલેટર
+        Created by Maulik Patel for the Love of Physics.
     </footer>
 </div>
 
@@ -493,30 +540,24 @@
 
     const MATERIALS = {
         metal: {
-            name: 'ધાતુ: તાંબુ (Cu)',
+            shortName: 'તાંબુ (Cu)',
             eg: '0 eV',
-            gapRule: 'ઓવરલેપ (Overlapping) | Eg = 0 eV',
-            type: 'metal'
+            gapRule: 'ઓવરલેપ (Overlapping) | Eg = 0 eV'
         },
         si: {
-            name: 'અર્ધવાહક: સિલિકોન (Si)',
+            shortName: 'સિલિકોન (Si)',
             eg: '1.1 eV',
-            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Si: 1.1 eV',
-            type: 'semi',
-            egVal: 1.1
+            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Si: 1.1 eV'
         },
         ge: {
-            name: 'અર્ધવાહક: જર્મેનિયમ (Ge)',
+            shortName: 'જર્મેનિયમ (Ge)',
             eg: '0.72 eV',
-            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Ge: 0.72 eV',
-            type: 'semi',
-            egVal: 0.72
+            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Ge: 0.72 eV'
         },
         insulator: {
-            name: 'અવાહક: હીરો (Diamond)',
+            shortName: 'હીરો (Diamond)',
             eg: '5.5 eV',
-            gapRule: 'મોટો ફોરબિડન એનર્જી ગેપ (Eg > 3 eV) | Diamond: 5.5 eV',
-            type: 'insulator'
+            gapRule: 'મોટો ફોરબિડન એનર્જી ગેપ (Eg > 3 eV) | Diamond: 5.5 eV'
         }
     };
 
@@ -525,7 +566,7 @@
     let slowMotion = false;
     let timeCounter = 0;
 
-    // 10 electron slots in Valence Band (5 levels x 2 electrons)
+    // 10 electron slots (5 discrete energy levels x 2 columns)
     const NUM_SLOTS = 10;
     let slots = [];
     let jumpingElectrons = [];
@@ -542,7 +583,7 @@
                 id: i,
                 level: i % 5,
                 col: Math.floor(i / 5),
-                state: 'valence', // 'valence', 'jumping_up', 'conduction', 'jumping_down'
+                state: 'valence',
                 condLevel: i % 5,
                 phase: Math.random() * Math.PI * 2,
                 holdTimer: 0
@@ -574,8 +615,8 @@
 
     function selectMaterial(matKey) {
         currentMat = matKey;
-        document.querySelectorAll('.mat-btn').forEach(b => {
-            b.classList.toggle('active', b.dataset.mat === matKey);
+        document.querySelectorAll('.mat-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.mat === matKey);
         });
         initSlots();
         updateUI();
@@ -603,7 +644,7 @@
 
     function updateUI() {
         const mat = MATERIALS[currentMat];
-        document.getElementById('activeMatBadge').textContent = `${mat.name} — Eg = ${mat.eg}`;
+        document.getElementById('statMat').textContent = mat.shortName;
         document.getElementById('statEg').textContent = mat.eg;
         const kt = (8.617e-5 * temperature).toFixed(3);
         document.getElementById('statKt').textContent = `${kt} eV`;
@@ -622,26 +663,27 @@
         }
     }
 
+    // Large, spacious Valence Band & Conduction Band geometry
     function getBandGeometry(w, h) {
-        const bandX = w * 0.14;
-        const bandW = w * 0.56;
+        const bandX = w * 0.13;
+        const bandW = w * 0.62;
         let cbTop, cbHeight, vbTop, vbHeight;
 
         if (currentMat === 'metal') {
-            cbTop = 75;
-            cbHeight = 135;
-            vbTop = 180; // Overlaps with CB (75 + 135 = 210 > 180)
-            vbHeight = 135;
+            cbTop = 58;
+            cbHeight = 185;
+            vbTop = 198; // Generous overlap (58 + 185 = 243 > 198)
+            vbHeight = 185;
         } else if (currentMat === 'si' || currentMat === 'ge') {
-            cbTop = 55;
-            cbHeight = 115;
-            vbTop = 245;
-            vbHeight = 115;
+            cbTop = 48;
+            cbHeight = 155;
+            vbTop = 275;
+            vbHeight = 155;
         } else {
-            cbTop = 42;
-            cbHeight = 95;
-            vbTop = 285;
-            vbHeight = 95;
+            cbTop = 38;
+            cbHeight = 135;
+            vbTop = 315;
+            vbHeight = 135;
         }
 
         return { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight };
@@ -652,16 +694,16 @@
         const top = isConduction ? cbTop : vbTop;
         const height = isConduction ? cbHeight : vbHeight;
         const lvl = isConduction ? slot.condLevel : slot.level;
-        const padY = 18;
+        const padY = 22;
         const stepY = (height - padY * 2) / 4;
         const y = top + padY + lvl * stepY;
-        const xBase = bandX + bandW * (slot.col === 0 ? 0.32 : 0.68);
-        const offset = (lvl % 2 === 0 ? -18 : 18);
+        const xBase = bandX + bandW * (slot.col === 0 ? 0.34 : 0.66);
+        const offset = (lvl % 2 === 0 ? -24 : 24);
         return { x: xBase + offset, y };
     }
 
     function drawHeatWaves(w, h, geom) {
-        const heatStartY = geom.vbTop + geom.vbHeight + 16;
+        const heatStartY = geom.vbTop + geom.vbHeight + 24;
         const heatAreaH = h - heatStartY - 8;
         if (heatAreaH <= 10) return;
 
@@ -669,27 +711,27 @@
             ctx.fillStyle = '#64748b';
             ctx.font = '13px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('❄️ તાપમાન 0 K (નિરપેક્ષ શૂન્ય) — કોઈ ઉષ્મીય ઉર્જા નથી', geom.bandX + geom.bandW / 2, heatStartY + 26);
+            ctx.fillText('❄️ તાપમાન 0 K (નિરપેક્ષ શૂન્ય) — કોઈ ઉષ્મીય ઉર્જા નથી', geom.bandX + geom.bandW / 2, heatStartY + 28);
             return;
         }
 
         const intensity = temperature / 600;
-        const grad = ctx.createLinearGradient(0, h, 0, heatStartY - 10);
-        grad.addColorStop(0, `rgba(239, 68, 68, ${0.12 + intensity * 0.32})`);
+        const grad = ctx.createLinearGradient(0, h, 0, heatStartY - 8);
+        grad.addColorStop(0, `rgba(239, 68, 68, ${0.14 + intensity * 0.34})`);
         grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
         ctx.fillStyle = grad;
-        ctx.fillRect(geom.bandX, heatStartY - 6, geom.bandW, heatAreaH + 6);
+        ctx.fillRect(geom.bandX, heatStartY - 4, geom.bandW, heatAreaH + 4);
 
-        const waveCount = 7;
+        const waveCount = 8;
         for (let i = 0; i < waveCount; i++) {
             const wx = geom.bandX + (geom.bandW / (waveCount + 1)) * (i + 1);
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(251, 146, 60, ${0.35 + intensity * 0.6})`;
-            ctx.lineWidth = 2.2;
-            for (let dy = 0; dy <= heatAreaH - 12; dy += 3) {
-                const yPos = h - 10 - dy;
-                const amp = 4 + intensity * 5;
-                const xOff = Math.sin(dy * 0.16 - timeCounter * (2.5 + intensity * 3) + i) * amp;
+            ctx.strokeStyle = `rgba(251, 146, 60, ${0.4 + intensity * 0.6})`;
+            ctx.lineWidth = 2.4;
+            for (let dy = 0; dy <= heatAreaH - 14; dy += 3) {
+                const yPos = h - 12 - dy;
+                const amp = 4 + intensity * 5.5;
+                const xOff = Math.sin(dy * 0.15 - timeCounter * (2.5 + intensity * 3) + i) * amp;
                 if (dy === 0) ctx.moveTo(wx + xOff, yPos);
                 else ctx.lineTo(wx + xOff, yPos);
             }
@@ -697,7 +739,7 @@
         }
 
         ctx.fillStyle = '#fdba74';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12.5px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`🔥 ઉષ્મીય ઉર્જા (T = ${temperature} K)`, geom.bandX + geom.bandW / 2, h - 10);
     }
@@ -705,14 +747,14 @@
     function drawWavyPhoton(x, y) {
         ctx.save();
         ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.6;
         ctx.shadowColor = '#fbbf24';
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 9;
 
         ctx.beginPath();
-        const len = 34;
+        const len = 38;
         for (let dx = 0; dx <= len; dx += 2) {
-            const wy = y + Math.sin(dx * 0.45) * 5;
+            const wy = y + Math.sin(dx * 0.45) * 5.5;
             if (dx === 0) ctx.moveTo(x + dx, wy);
             else ctx.lineTo(x + dx, wy);
         }
@@ -721,39 +763,38 @@
         // Arrow head
         ctx.beginPath();
         ctx.fillStyle = '#fbbf24';
-        ctx.moveTo(x + len + 7, y);
-        ctx.lineTo(x + len - 2, y - 5);
-        ctx.lineTo(x + len - 2, y + 5);
+        ctx.moveTo(x + len + 8, y);
+        ctx.lineTo(x + len - 2, y - 5.5);
+        ctx.lineTo(x + len - 2, y + 5.5);
         ctx.closePath();
         ctx.fill();
 
-        // Label
+        // Label badge
         ctx.shadowBlur = 0;
         const label = 'ફોટોન (ઉર્જા hf)';
         ctx.font = 'bold 12px sans-serif';
         const tw = ctx.measureText(label).width;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
         ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.roundRect(x + len + 12, y - 12, tw + 14, 24, 6);
+        ctx.roundRect(x + len + 13, y - 13, tw + 16, 26, 6);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#fde047';
         ctx.textAlign = 'left';
-        ctx.fillText(label, x + len + 19, y + 4);
+        ctx.fillText(label, x + len + 21, y + 4);
         ctx.restore();
     }
 
     function updateSimulation(dt) {
-        const speedFactor = slowMotion ? 0.25 : 0.65; // Slower & calm overall speed
+        const speedFactor = slowMotion ? 0.25 : 0.65;
         timeCounter += dt * speedFactor;
 
         const targetExcited = getTargetExcitedCount();
 
         if (currentMat === 'metal') {
-            // Keep first 6 in conduction band statically for metal
             slots.forEach((s, idx) => {
                 s.state = idx < 6 ? 'conduction' : 'valence';
             });
@@ -765,7 +806,6 @@
                 s.state === 'conduction' || s.state === 'jumping_up'
             ).length;
 
-            // Trigger thermal excitation if needed
             if (activeCount < targetExcited && Math.random() < 0.035 * speedFactor) {
                 const candidates = slots.filter(s => s.state === 'valence');
                 if (candidates.length > 0) {
@@ -780,7 +820,6 @@
                 }
             }
 
-            // Trigger recombination naturally or when temperature drops
             slots.forEach(s => {
                 if (s.state === 'conduction') {
                     s.holdTimer += dt * speedFactor;
@@ -788,13 +827,12 @@
                     if (shouldDrop) {
                         s.state = 'jumping_down';
                         s.holdTimer = 0;
-                        // Emit photon at the exact start of downward transition!
                         const geom = getBandGeometry(canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height);
                         const startPos = getSlotCoords(s, true, geom);
                         photons.push({
-                            x: startPos.x + 10,
+                            x: startPos.x + 12,
                             y: startPos.y,
-                            vy: 0.35
+                            vy: 0.3
                         });
                         jumpingElectrons.push({
                             slot: s,
@@ -805,10 +843,9 @@
                 }
             });
 
-            // Update jumping electrons
             for (let i = jumpingElectrons.length - 1; i >= 0; i--) {
                 const je = jumpingElectrons[i];
-                je.progress += dt * 0.55 * speedFactor; // Smooth, unhurried jump
+                je.progress += dt * 0.55 * speedFactor;
                 if (je.progress >= 1) {
                     if (je.dir === 'up') {
                         je.slot.state = 'conduction';
@@ -818,7 +855,7 @@
                         const geom = getBandGeometry(canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height);
                         const endPos = getSlotCoords(je.slot, false, geom);
                         recombNotices.push({
-                            x: endPos.x + 18,
+                            x: endPos.x + 20,
                             y: endPos.y,
                             life: 2.6
                         });
@@ -828,17 +865,15 @@
             }
         }
 
-        // Move photons all the way off the right edge of the screen
         const canvasW = canvas.getBoundingClientRect().width;
         for (let i = photons.length - 1; i >= 0; i--) {
             photons[i].x += 95 * dt * speedFactor;
-            photons[i].y += photons[i].vy * 25 * dt * speedFactor;
+            photons[i].y += photons[i].vy * 22 * dt * speedFactor;
             if (photons[i].x > canvasW + 20) {
                 photons.splice(i, 1);
             }
         }
 
-        // Update recombination notices
         for (let i = recombNotices.length - 1; i >= 0; i--) {
             recombNotices[i].life -= dt * speedFactor;
             recombNotices[i].y -= 8 * dt * speedFactor;
@@ -847,7 +882,6 @@
             }
         }
 
-        // Update stats
         const condCount = slots.filter(s => s.state === 'conduction').length;
         const holeCount = currentMat === 'metal' ? 0 : slots.filter(s => s.state !== 'valence').length;
         document.getElementById('statCond').textContent = condCount;
@@ -863,100 +897,107 @@
         const geom = getBandGeometry(w, h);
         const { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight } = geom;
 
-        // Draw Energy Axis on Left
-        const axisX = bandX - 28;
+        // Energy Axis on Left
+        const axisX = bandX - 32;
         ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(axisX, vbTop + vbHeight);
         ctx.lineTo(axisX, cbTop - 10);
         ctx.stroke();
-        // Arrow
+
         ctx.beginPath();
         ctx.fillStyle = '#64748b';
-        ctx.moveTo(axisX, cbTop - 16);
-        ctx.lineTo(axisX - 5, cbTop - 6);
-        ctx.lineTo(axisX + 5, cbTop - 6);
+        ctx.moveTo(axisX, cbTop - 18);
+        ctx.lineTo(axisX - 6, cbTop - 6);
+        ctx.lineTo(axisX + 6, cbTop - 6);
         ctx.closePath();
         ctx.fill();
 
         ctx.save();
-        ctx.translate(axisX - 14, (cbTop + vbTop + vbHeight) / 2);
+        ctx.translate(axisX - 16, (cbTop + vbTop + vbHeight) / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('ઇલેક્ટ્રોનની ઊર્જા (E in eV) →', 0, 0);
         ctx.restore();
 
-        // Draw Heat Waves below Valence Band
+        // Heat Waves below Valence Band
         drawHeatWaves(w, h, geom);
 
-        // Draw Conduction Band Box
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+        // Conduction Band Box
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
         ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.roundRect(bandX, cbTop, bandW, cbHeight, 10);
+        ctx.roundRect(bandX, cbTop, bandW, cbHeight, 12);
         ctx.fill();
         ctx.stroke();
 
-        // Draw Discrete Energy Levels in Conduction Band
+        // Discrete Energy Levels in Conduction Band (Ec1 - Ec5)
         for (let l = 0; l < 5; l++) {
-            const padY = 18;
+            const padY = 22;
             const stepY = (cbHeight - padY * 2) / 4;
             const ly = cbTop + padY + l * stepY;
-            ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.moveTo(bandX + 12, ly);
-            ctx.lineTo(bandX + bandW - 12, ly);
+            ctx.moveTo(bandX + 16, ly);
+            ctx.lineTo(bandX + bandW - 16, ly);
             ctx.stroke();
+
+            ctx.fillStyle = 'rgba(110, 231, 183, 0.65)';
+            ctx.font = '10.5px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Ec${5 - l}`, bandX + 18, ly - 3);
         }
 
         ctx.fillStyle = '#34d399';
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('કન્ડક્શન બેન્ડ (Conduction Band)', bandX + 12, cbTop - 8);
+        ctx.fillText('કન્ડક્શન બેન્ડ (Conduction Band)', bandX + 12, cbTop - 10);
 
-        // Draw Valence Band Box
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+        // Valence Band Box
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.13)';
         ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.roundRect(bandX, vbTop, bandW, vbHeight, 10);
+        ctx.roundRect(bandX, vbTop, bandW, vbHeight, 12);
         ctx.fill();
         ctx.stroke();
 
-        // Draw Discrete Energy Levels in Valence Band
+        // Discrete Energy Levels in Valence Band (Ev1 - Ev5)
         for (let l = 0; l < 5; l++) {
-            const padY = 18;
+            const padY = 22;
             const stepY = (vbHeight - padY * 2) / 4;
             const ly = vbTop + padY + l * stepY;
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.moveTo(bandX + 12, ly);
-            ctx.lineTo(bandX + bandW - 12, ly);
+            ctx.moveTo(bandX + 16, ly);
+            ctx.lineTo(bandX + bandW - 16, ly);
             ctx.stroke();
+
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+            ctx.font = '10.5px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Ev${5 - l}`, bandX + 18, ly - 3);
         }
 
         ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('વેલેન્સ બેન્ડ (Valence Band)', bandX + 12, vbTop + vbHeight + 15);
+        ctx.fillText('વેલેન્સ બેન્ડ (Valence Band)', bandX + 12, vbTop + vbHeight + 18);
 
-        // Draw Forbidden Energy Gap Badge between Bands
+        // Forbidden Energy Gap Badge between Bands
         const mat = MATERIALS[currentMat];
-        let gapMidY;
-        if (currentMat === 'metal') {
-            gapMidY = (cbTop + cbHeight + vbTop) / 2;
-        } else {
-            gapMidY = (cbTop + cbHeight + vbTop) / 2;
-            // Draw vertical double arrow for Eg
-            const arrowX = bandX + bandW + 18;
+        const gapMidY = (cbTop + cbHeight + vbTop) / 2;
+
+        if (currentMat !== 'metal') {
+            const arrowX = bandX + bandW + 20;
             ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.8;
             ctx.setLineDash([4, 3]);
             ctx.beginPath();
             ctx.moveTo(arrowX, cbTop + cbHeight);
@@ -965,17 +1006,17 @@
             ctx.setLineDash([]);
         }
 
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12.5px sans-serif';
         const badgeText = mat.gapRule;
         const textW = ctx.measureText(badgeText).width;
-        const badgeW = textW + 22;
-        const badgeH = 26;
+        const badgeW = textW + 26;
+        const badgeH = 28;
         const badgeX = bandX + (bandW - badgeW) / 2;
         const badgeY = gapMidY - badgeH / 2;
 
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
         ctx.strokeStyle = currentMat === 'metal' ? '#10b981' : '#f59e0b';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 8);
         ctx.fill();
@@ -983,23 +1024,22 @@
 
         ctx.fillStyle = currentMat === 'metal' ? '#6ee7b7' : '#fcd34d';
         ctx.textAlign = 'center';
-        ctx.fillText(badgeText, bandX + bandW / 2, badgeY + 17);
+        ctx.fillText(badgeText, bandX + bandW / 2, badgeY + 18);
 
-        // Draw Holes and Static Electrons
-        const vibAmp = temperature > 0 ? Math.min(3.5, (temperature / 600) * 3.5) : 0;
+        // Draw Holes & Static Electrons
+        const vibAmp = temperature > 0 ? Math.min(4.0, (temperature / 600) * 4.0) : 0;
 
         slots.forEach(s => {
             const vbPos = getSlotCoords(s, false, geom);
             const cbPos = getSlotCoords(s, true, geom);
 
-            // If electron is not in valence band (and not metal), draw Hole in Valence Band
             if (s.state !== 'valence' && currentMat !== 'metal') {
                 ctx.save();
                 ctx.strokeStyle = '#fb7185';
-                ctx.lineWidth = 2;
+                ctx.lineWidth = 2.2;
                 ctx.setLineDash([3, 2]);
                 ctx.beginPath();
-                ctx.arc(vbPos.x, vbPos.y, 7.5, 0, Math.PI * 2);
+                ctx.arc(vbPos.x, vbPos.y, 8.5, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.restore();
             }
@@ -1009,7 +1049,7 @@
                 const vy = vbPos.y + Math.cos(timeCounter * 10 + s.phase) * (vibAmp * 0.5);
                 drawElectron(vx, vy, '#38bdf8');
             } else if (s.state === 'conduction') {
-                const cx = cbPos.x + Math.sin(timeCounter * 6 + s.phase) * 4;
+                const cx = cbPos.x + Math.sin(timeCounter * 6 + s.phase) * 5;
                 const cy = cbPos.y;
                 drawElectron(cx, cy, '#34d399');
             }
@@ -1020,23 +1060,22 @@
             const vbPos = getSlotCoords(je.slot, false, geom);
             const cbPos = getSlotCoords(je.slot, true, geom);
             const t = je.progress;
-            // Smooth ease in-out
             const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
             let curX, curY, color;
             if (je.dir === 'up') {
-                curX = vbPos.x + (cbPos.x - vbPos.x) * ease - Math.sin(t * Math.PI) * 18;
+                curX = vbPos.x + (cbPos.x - vbPos.x) * ease - Math.sin(t * Math.PI) * 20;
                 curY = vbPos.y + (cbPos.y - vbPos.y) * ease;
                 color = '#34d399';
             } else {
-                curX = cbPos.x + (vbPos.x - cbPos.x) * ease + Math.sin(t * Math.PI) * 18;
+                curX = cbPos.x + (vbPos.x - cbPos.x) * ease + Math.sin(t * Math.PI) * 20;
                 curY = cbPos.y + (vbPos.y - cbPos.y) * ease;
                 color = '#38bdf8';
             }
             drawElectron(curX, curY, color, true);
         });
 
-        // Draw Emitted Photons
+        // Draw Photons
         photons.forEach(p => {
             drawWavyPhoton(p.x, p.y);
         });
@@ -1050,17 +1089,17 @@
             ctx.font = 'bold 12px sans-serif';
             const mw = ctx.measureText(msg).width;
 
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
             ctx.strokeStyle = '#fb7185';
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.3;
             ctx.beginPath();
-            ctx.roundRect(rn.x, rn.y - 12, mw + 14, 24, 6);
+            ctx.roundRect(rn.x, rn.y - 13, mw + 16, 26, 6);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#fda4af';
             ctx.textAlign = 'left';
-            ctx.fillText(msg, rn.x + 7, rn.y + 4);
+            ctx.fillText(msg, rn.x + 8, rn.y + 4);
             ctx.restore();
         });
     }
@@ -1069,17 +1108,17 @@
         ctx.save();
         if (glowing) {
             ctx.shadowColor = color;
-            ctx.shadowBlur = 10;
+            ctx.shadowBlur = 12;
         }
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+        ctx.arc(x, y, 8.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 11.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('e⁻', x, y + 3.5);
+        ctx.fillText('e⁻', x, y + 4);
         ctx.restore();
     }
 
@@ -1092,7 +1131,7 @@
         requestAnimationFrame(loop);
     }
 
-    // Initialize
+    // Start
     initSlots();
     resizeCanvas();
     updateUI();
