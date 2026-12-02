@@ -25,41 +25,51 @@
             font-family: 'Noto Sans Gujarati', 'Shruti', 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            background: radial-gradient(circle at top, #0f172a 0%, #050914 100%);
+            background-color: #060b19;
+            background-image: radial-gradient(circle at top, #0f172a 0%, #050914 100%);
+            background-attachment: scroll;
             color: var(--text-main);
             line-height: 1.6;
-            padding: 18px;
+            padding: clamp(10px, 2vw, 22px);
             min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
         }
 
         .container {
-            max-width: 1180px;
+            width: 100%;
+            max-width: 1600px;
             margin: 0 auto;
         }
 
         header {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 18px 24px;
-            margin-bottom: 18px;
+            padding: clamp(14px, 2vw, 20px) clamp(16px, 2.5vw, 26px);
+            margin-bottom: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            width: 100%;
         }
 
         header h1 {
-            font-size: 1.55rem;
+            font-size: clamp(1.2rem, 2.2vw, 1.65rem);
             color: #7dd3fc;
             font-weight: 700;
         }
 
         header p {
-            font-size: 0.9rem;
+            font-size: clamp(0.84rem, 1.2vw, 0.95rem);
             color: var(--text-muted);
             margin-top: 2px;
         }
@@ -71,7 +81,7 @@
         }
 
         .speed-btn {
-            background: rgba(30, 41, 59, 0.95);
+            background: #1e293b;
             color: #f8fafc;
             border: 1px solid rgba(148, 163, 184, 0.35);
             padding: 8px 16px;
@@ -79,7 +89,8 @@
             cursor: pointer;
             font-size: 0.9rem;
             font-weight: 600;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            white-space: nowrap;
         }
 
         .speed-btn:hover {
@@ -91,53 +102,52 @@
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             color: #090d16;
             border-color: #fde68a;
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
         }
 
-        /* Material Selection Bar (Original Clean Pill Grid Look) */
+        /* Material Selection Bar */
         .material-bar {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
+            width: 100%;
         }
 
-        @media (max-width: 850px) {
+        @media (max-width: 900px) {
             .material-bar {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
-        @media (max-width: 500px) {
+        @media (max-width: 520px) {
             .material-bar {
                 grid-template-columns: 1fr;
             }
         }
 
         .mat-tab {
-            background: rgba(15, 23, 42, 0.85);
+            background: #0f172a;
             border: 1.5px solid var(--border);
             border-radius: 12px;
             padding: 12px 16px;
             color: var(--text-main);
             cursor: pointer;
             text-align: left;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
             display: flex;
             flex-direction: column;
             gap: 3px;
+            width: 100%;
         }
 
         .mat-tab:hover {
             border-color: var(--cyan);
-            background: rgba(30, 41, 59, 0.9);
-            transform: translateY(-1px);
+            background: #1e293b;
         }
 
         .mat-tab.active {
             background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(14, 165, 233, 0.08) 100%);
             border-color: #38bdf8;
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
         }
 
         .mat-tab .mat-title {
@@ -158,14 +168,15 @@
         /* Main Simulation Stage + Side Controls */
         .sim-layout {
             display: grid;
-            grid-template-columns: 1fr 310px;
-            gap: 18px;
-            margin-bottom: 22px;
+            grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 350px);
+            gap: 16px;
+            margin-bottom: 20px;
+            width: 100%;
         }
 
         @media (max-width: 920px) {
             .sim-layout {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
@@ -173,10 +184,12 @@
             background: #080e1e;
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 14px;
+            padding: clamp(10px, 1.5vw, 16px);
             display: flex;
             flex-direction: column;
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            min-width: 0;
+            contain: content;
         }
 
         canvas {
@@ -186,13 +199,21 @@
             border-radius: 12px;
             border: 1px solid rgba(51, 65, 85, 0.6);
             display: block;
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        @media (max-width: 600px) {
+            canvas {
+                height: 490px;
+            }
         }
 
         .legend-strip {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 20px;
+            gap: 14px 22px;
             padding-top: 12px;
             font-size: 0.86rem;
             color: #cbd5e1;
@@ -210,6 +231,7 @@
             border-radius: 50%;
             background: #38bdf8;
             display: inline-block;
+            flex-shrink: 0;
         }
 
         .dot-cb {
@@ -218,6 +240,7 @@
             border-radius: 50%;
             background: #34d399;
             display: inline-block;
+            flex-shrink: 0;
         }
 
         .dot-hole {
@@ -226,6 +249,7 @@
             border-radius: 50%;
             border: 2px dashed #fb7185;
             display: inline-block;
+            flex-shrink: 0;
         }
 
         .dot-photon {
@@ -234,17 +258,21 @@
             border-radius: 50%;
             background: #fbbf24;
             display: inline-block;
+            flex-shrink: 0;
         }
 
         /* Side Control Panel */
         .side-panel {
-            background: rgba(15, 23, 42, 0.9);
+            background: #0f172a;
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 18px;
             display: flex;
             flex-direction: column;
             gap: 18px;
+            width: 100%;
+            min-width: 0;
+            contain: content;
         }
 
         .panel-section h3 {
@@ -295,10 +323,10 @@
             border: 1px solid rgba(148, 163, 184, 0.25);
             padding: 6px 4px;
             border-radius: 8px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: background-color 0.15s, border-color 0.15s;
         }
 
         .preset-btn:hover {
@@ -321,6 +349,7 @@
         .stat-item {
             display: flex;
             justify-content: space-between;
+            gap: 8px;
             border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
             padding-bottom: 6px;
         }
@@ -333,6 +362,7 @@
         .stat-val {
             font-weight: 700;
             color: #34d399;
+            text-align: right;
         }
 
         .note-box {
@@ -346,11 +376,12 @@
 
         /* Comparison Table */
         .table-section {
-            background: rgba(15, 23, 42, 0.9);
+            background: #0f172a;
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 20px;
+            padding: clamp(14px, 2vw, 22px);
             overflow-x: auto;
+            width: 100%;
         }
 
         .table-section h2 {
@@ -361,6 +392,7 @@
 
         table {
             width: 100%;
+            min-width: 650px;
             border-collapse: collapse;
             font-size: 0.92rem;
         }
@@ -401,7 +433,7 @@
         </div>
     </header>
 
-    <!-- ૧. દ્રવ્યની પસંદગી (મૂળ ૪-કોલમ ટેબ બાર લુક) -->
+    <!-- ૧. દ્રવ્યની પસંદગી -->
     <div class="material-bar">
         <button class="mat-tab" data-mat="metal" onclick="selectMaterial('metal')">
             <span class="mat-title">⚡ ધાતુ / સુવાહક (તાંબુ - Cu)</span>
@@ -530,34 +562,38 @@
     </div>
 
     <footer>
-        Created by Maulik Patel for the Love of Physics.
+        Sarvatra Physics — શૈક્ષણિક ભૌતિકવિજ્ઞાન સિમ્યુલેટર
     </footer>
 </div>
 
 <script>
     const canvas = document.getElementById('bandCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
 
     const MATERIALS = {
         metal: {
             shortName: 'તાંબુ (Cu)',
             eg: '0 eV',
-            gapRule: 'ઓવરલેપ (Overlapping) | Eg = 0 eV'
+            gapRule: 'ઓવરલેપ (Overlapping) | Eg = 0 eV',
+            gapRuleShort: 'ઓવરલેપ | Eg = 0 eV'
         },
         si: {
             shortName: 'સિલિકોન (Si)',
             eg: '1.1 eV',
-            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Si: 1.1 eV'
+            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Si: 1.1 eV',
+            gapRuleShort: 'Eg < 3 eV | Si: 1.1 eV'
         },
         ge: {
             shortName: 'જર્મેનિયમ (Ge)',
             eg: '0.72 eV',
-            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Ge: 0.72 eV'
+            gapRule: 'ફોરબિડન એનર્જી ગેપ (Eg < 3 eV) | Ge: 0.72 eV',
+            gapRuleShort: 'Eg < 3 eV | Ge: 0.72 eV'
         },
         insulator: {
             shortName: 'હીરો (Diamond)',
             eg: '5.5 eV',
-            gapRule: 'મોટો ફોરબિડન એનર્જી ગેપ (Eg > 3 eV) | Diamond: 5.5 eV'
+            gapRule: 'મોટો ફોરબિડન એનર્જી ગેપ (Eg > 3 eV) | Diamond: 5.5 eV',
+            gapRuleShort: 'Eg > 3 eV | Diamond: 5.5 eV'
         }
     };
 
@@ -566,7 +602,17 @@
     let slowMotion = false;
     let timeCounter = 0;
 
-    // 10 electron slots (5 discrete energy levels x 2 columns)
+    let canvasW = 800;
+    let canvasH = 550;
+    let isCanvasVisible = true;
+    let isScrolling = false;
+    let scrollTimeout = null;
+    let prevCondCount = -1;
+    let prevHoleCount = -1;
+
+    const statCondEl = document.getElementById('statCond');
+    const statHolesEl = document.getElementById('statHoles');
+
     const NUM_SLOTS = 10;
     let slots = [];
     let jumpingElectrons = [];
@@ -578,6 +624,8 @@
         jumpingElectrons = [];
         photons = [];
         recombNotices = [];
+        prevCondCount = -1;
+        prevHoleCount = -1;
         for (let i = 0; i < NUM_SLOTS; i++) {
             slots.push({
                 id: i,
@@ -593,13 +641,43 @@
 
     function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
+        if (rect.width === 0 || rect.height === 0) return;
+        canvasW = rect.width;
+        canvasH = rect.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(canvasW * dpr);
+        canvas.height = Math.round(canvasH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawScene();
     }
 
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    // ResizeObserver ensures width adapts instantly if container/iframe/modal resizes
+    if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(canvas.parentElement);
+    }
+
+    window.addEventListener('scroll', () => {
+        isScrolling = true;
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            isScrolling = false;
+        }, 90);
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                isCanvasVisible = entry.isIntersecting;
+                if (isCanvasVisible) {
+                    lastTime = performance.now();
+                }
+            });
+        }, { threshold: 0.05 });
+        observer.observe(canvas);
+    }
 
     function toggleSlowMotion() {
         slowMotion = !slowMotion;
@@ -620,6 +698,7 @@
         });
         initSlots();
         updateUI();
+        drawScene();
     }
 
     function setTemp(val) {
@@ -663,30 +742,35 @@
         }
     }
 
-    // Large, spacious Valence Band & Conduction Band geometry
+    // Responsive width-adaptive geometry for every screen width (mobile to wide monitor)
     function getBandGeometry(w, h) {
-        const bandX = w * 0.13;
-        const bandW = w * 0.62;
+        const isSmall = w < 520;
+        const leftMargin = isSmall ? 46 : Math.max(66, w * 0.09);
+        const rightMargin = isSmall ? 24 : Math.max(145, w * 0.20);
+        const bandX = leftMargin;
+        const bandW = Math.max(200, w - leftMargin - rightMargin);
+
+        const scaleY = h / 550;
         let cbTop, cbHeight, vbTop, vbHeight;
 
         if (currentMat === 'metal') {
-            cbTop = 58;
-            cbHeight = 185;
-            vbTop = 198; // Generous overlap (58 + 185 = 243 > 198)
-            vbHeight = 185;
+            cbTop = Math.round(58 * scaleY);
+            cbHeight = Math.round(185 * scaleY);
+            vbTop = Math.round(198 * scaleY);
+            vbHeight = Math.round(185 * scaleY);
         } else if (currentMat === 'si' || currentMat === 'ge') {
-            cbTop = 48;
-            cbHeight = 155;
-            vbTop = 275;
-            vbHeight = 155;
+            cbTop = Math.round(48 * scaleY);
+            cbHeight = Math.round(155 * scaleY);
+            vbTop = Math.round(275 * scaleY);
+            vbHeight = Math.round(155 * scaleY);
         } else {
-            cbTop = 38;
-            cbHeight = 135;
-            vbTop = 315;
-            vbHeight = 135;
+            cbTop = Math.round(38 * scaleY);
+            cbHeight = Math.round(135 * scaleY);
+            vbTop = Math.round(315 * scaleY);
+            vbHeight = Math.round(135 * scaleY);
         }
 
-        return { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight };
+        return { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight, isSmall };
     }
 
     function getSlotCoords(slot, isConduction, geom) {
@@ -694,11 +778,12 @@
         const top = isConduction ? cbTop : vbTop;
         const height = isConduction ? cbHeight : vbHeight;
         const lvl = isConduction ? slot.condLevel : slot.level;
-        const padY = 22;
+        const padY = Math.max(16, height * 0.14);
         const stepY = (height - padY * 2) / 4;
         const y = top + padY + lvl * stepY;
         const xBase = bandX + bandW * (slot.col === 0 ? 0.34 : 0.66);
-        const offset = (lvl % 2 === 0 ? -24 : 24);
+        const offsetSpan = Math.min(26, bandW * 0.06);
+        const offset = (lvl % 2 === 0 ? -offsetSpan : offsetSpan);
         return { x: xBase + offset, y };
     }
 
@@ -709,9 +794,9 @@
 
         if (temperature <= 0) {
             ctx.fillStyle = '#64748b';
-            ctx.font = '13px sans-serif';
+            ctx.font = geom.isSmall ? '11.5px sans-serif' : '13px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('❄️ તાપમાન 0 K (નિરપેક્ષ શૂન્ય) — કોઈ ઉષ્મીય ઉર્જા નથી', geom.bandX + geom.bandW / 2, heatStartY + 28);
+            ctx.fillText('❄️ તાપમાન 0 K (નિરપેક્ષ શૂન્ય) — કોઈ ઉષ્મીય ઉર્જા નથી', geom.bandX + geom.bandW / 2, heatStartY + 26);
             return;
         }
 
@@ -722,13 +807,13 @@
         ctx.fillStyle = grad;
         ctx.fillRect(geom.bandX, heatStartY - 4, geom.bandW, heatAreaH + 4);
 
-        const waveCount = 8;
+        const waveCount = Math.max(5, Math.min(11, Math.floor(geom.bandW / 65)));
         for (let i = 0; i < waveCount; i++) {
             const wx = geom.bandX + (geom.bandW / (waveCount + 1)) * (i + 1);
             ctx.beginPath();
             ctx.strokeStyle = `rgba(251, 146, 60, ${0.4 + intensity * 0.6})`;
-            ctx.lineWidth = 2.4;
-            for (let dy = 0; dy <= heatAreaH - 14; dy += 3) {
+            ctx.lineWidth = 2.2;
+            for (let dy = 0; dy <= heatAreaH - 14; dy += 5) {
                 const yPos = h - 12 - dy;
                 const amp = 4 + intensity * 5.5;
                 const xOff = Math.sin(dy * 0.15 - timeCounter * (2.5 + intensity * 3) + i) * amp;
@@ -748,12 +833,10 @@
         ctx.save();
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 2.6;
-        ctx.shadowColor = '#fbbf24';
-        ctx.shadowBlur = 9;
 
         ctx.beginPath();
-        const len = 38;
-        for (let dx = 0; dx <= len; dx += 2) {
+        const len = 36;
+        for (let dx = 0; dx <= len; dx += 3) {
             const wy = y + Math.sin(dx * 0.45) * 5.5;
             if (dx === 0) ctx.moveTo(x + dx, wy);
             else ctx.lineTo(x + dx, wy);
@@ -770,21 +853,20 @@
         ctx.fill();
 
         // Label badge
-        ctx.shadowBlur = 0;
         const label = 'ફોટોન (ઉર્જા hf)';
         ctx.font = 'bold 12px sans-serif';
         const tw = ctx.measureText(label).width;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.roundRect(x + len + 13, y - 13, tw + 16, 26, 6);
+        ctx.roundRect(x + len + 12, y - 13, tw + 14, 26, 6);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#fde047';
         ctx.textAlign = 'left';
-        ctx.fillText(label, x + len + 21, y + 4);
+        ctx.fillText(label, x + len + 19, y + 4);
         ctx.restore();
     }
 
@@ -827,7 +909,7 @@
                     if (shouldDrop) {
                         s.state = 'jumping_down';
                         s.holdTimer = 0;
-                        const geom = getBandGeometry(canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height);
+                        const geom = getBandGeometry(canvasW, canvasH);
                         const startPos = getSlotCoords(s, true, geom);
                         photons.push({
                             x: startPos.x + 12,
@@ -852,10 +934,10 @@
                         je.slot.holdTimer = 0;
                     } else {
                         je.slot.state = 'valence';
-                        const geom = getBandGeometry(canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height);
+                        const geom = getBandGeometry(canvasW, canvasH);
                         const endPos = getSlotCoords(je.slot, false, geom);
                         recombNotices.push({
-                            x: endPos.x + 20,
+                            x: endPos.x + 16,
                             y: endPos.y,
                             life: 2.6
                         });
@@ -865,7 +947,6 @@
             }
         }
 
-        const canvasW = canvas.getBoundingClientRect().width;
         for (let i = photons.length - 1; i >= 0; i--) {
             photons[i].x += 95 * dt * speedFactor;
             photons[i].y += photons[i].vy * 22 * dt * speedFactor;
@@ -884,21 +965,28 @@
 
         const condCount = slots.filter(s => s.state === 'conduction').length;
         const holeCount = currentMat === 'metal' ? 0 : slots.filter(s => s.state !== 'valence').length;
-        document.getElementById('statCond').textContent = condCount;
-        document.getElementById('statHoles').textContent = holeCount;
+        if (condCount !== prevCondCount) {
+            statCondEl.textContent = condCount;
+            prevCondCount = condCount;
+        }
+        if (holeCount !== prevHoleCount) {
+            statHolesEl.textContent = holeCount;
+            prevHoleCount = holeCount;
+        }
     }
 
     function drawScene() {
-        const rect = canvas.getBoundingClientRect();
-        const w = rect.width;
-        const h = rect.height;
-        ctx.clearRect(0, 0, w, h);
+        const w = canvasW;
+        const h = canvasH;
+
+        ctx.fillStyle = '#060b17';
+        ctx.fillRect(0, 0, w, h);
 
         const geom = getBandGeometry(w, h);
-        const { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight } = geom;
+        const { bandX, bandW, cbTop, cbHeight, vbTop, vbHeight, isSmall } = geom;
 
         // Energy Axis on Left
-        const axisX = bandX - 32;
+        const axisX = Math.max(24, bandX - (isSmall ? 16 : 28));
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -915,10 +1003,10 @@
         ctx.fill();
 
         ctx.save();
-        ctx.translate(axisX - 16, (cbTop + vbTop + vbHeight) / 2);
+        ctx.translate(axisX - 12, (cbTop + vbTop + vbHeight) / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = isSmall ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('ઇલેક્ટ્રોનની ઊર્જા (E in eV) →', 0, 0);
         ctx.restore();
@@ -937,26 +1025,26 @@
 
         // Discrete Energy Levels in Conduction Band (Ec1 - Ec5)
         for (let l = 0; l < 5; l++) {
-            const padY = 22;
+            const padY = Math.max(16, cbHeight * 0.14);
             const stepY = (cbHeight - padY * 2) / 4;
             const ly = cbTop + padY + l * stepY;
             ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.moveTo(bandX + 16, ly);
-            ctx.lineTo(bandX + bandW - 16, ly);
+            ctx.moveTo(bandX + 14, ly);
+            ctx.lineTo(bandX + bandW - 14, ly);
             ctx.stroke();
 
-            ctx.fillStyle = 'rgba(110, 231, 183, 0.65)';
+            ctx.fillStyle = 'rgba(110, 231, 183, 0.7)';
             ctx.font = '10.5px sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(`Ec${5 - l}`, bandX + 18, ly - 3);
+            ctx.fillText(`Ec${5 - l}`, bandX + 16, ly - 3);
         }
 
         ctx.fillStyle = '#34d399';
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = isSmall ? 'bold 12.5px sans-serif' : 'bold 14px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('કન્ડક્શન બેન્ડ (Conduction Band)', bandX + 12, cbTop - 10);
+        ctx.fillText('કન્ડક્શન બેન્ડ (Conduction Band)', bandX + 10, cbTop - 10);
 
         // Valence Band Box
         ctx.fillStyle = 'rgba(56, 189, 248, 0.13)';
@@ -969,33 +1057,33 @@
 
         // Discrete Energy Levels in Valence Band (Ev1 - Ev5)
         for (let l = 0; l < 5; l++) {
-            const padY = 22;
+            const padY = Math.max(16, vbHeight * 0.14);
             const stepY = (vbHeight - padY * 2) / 4;
             const ly = vbTop + padY + l * stepY;
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.moveTo(bandX + 16, ly);
-            ctx.lineTo(bandX + bandW - 16, ly);
+            ctx.moveTo(bandX + 14, ly);
+            ctx.lineTo(bandX + bandW - 14, ly);
             ctx.stroke();
 
-            ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.7)';
             ctx.font = '10.5px sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(`Ev${5 - l}`, bandX + 18, ly - 3);
+            ctx.fillText(`Ev${5 - l}`, bandX + 16, ly - 3);
         }
 
         ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = isSmall ? 'bold 12.5px sans-serif' : 'bold 14px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('વેલેન્સ બેન્ડ (Valence Band)', bandX + 12, vbTop + vbHeight + 18);
+        ctx.fillText('વેલેન્સ બેન્ડ (Valence Band)', bandX + 10, vbTop + vbHeight + 18);
 
         // Forbidden Energy Gap Badge between Bands
         const mat = MATERIALS[currentMat];
         const gapMidY = (cbTop + cbHeight + vbTop) / 2;
 
         if (currentMat !== 'metal') {
-            const arrowX = bandX + bandW + 20;
+            const arrowX = bandX + bandW + 14;
             ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 1.8;
             ctx.setLineDash([4, 3]);
@@ -1006,10 +1094,13 @@
             ctx.setLineDash([]);
         }
 
-        ctx.font = 'bold 12.5px sans-serif';
-        const badgeText = mat.gapRule;
+        ctx.font = isSmall ? 'bold 11.5px sans-serif' : 'bold 12.5px sans-serif';
+        let badgeText = mat.gapRule;
+        if (ctx.measureText(badgeText).width > bandW - 24) {
+            badgeText = mat.gapRuleShort;
+        }
         const textW = ctx.measureText(badgeText).width;
-        const badgeW = textW + 26;
+        const badgeW = Math.min(bandW - 12, textW + 24);
         const badgeH = 28;
         const badgeX = bandX + (bandW - badgeW) / 2;
         const badgeY = gapMidY - badgeH / 2;
@@ -1080,35 +1171,38 @@
             drawWavyPhoton(p.x, p.y);
         });
 
-        // Draw Recombination Notices
+        // Draw Recombination Notices (kept safely inside canvas width)
         recombNotices.forEach(rn => {
             ctx.save();
             const alpha = Math.min(1, rn.life);
             ctx.globalAlpha = alpha;
             const msg = 'ઇલેક્ટ્રોન અને હોલનું પુનઃસંયોજન થયું!';
-            ctx.font = 'bold 12px sans-serif';
+            ctx.font = 'bold 11.5px sans-serif';
             const mw = ctx.measureText(msg).width;
+            const boxW = mw + 14;
+            const drawX = Math.min(rn.x, w - boxW - 10);
 
             ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
             ctx.strokeStyle = '#fb7185';
             ctx.lineWidth = 1.3;
             ctx.beginPath();
-            ctx.roundRect(rn.x, rn.y - 13, mw + 16, 26, 6);
+            ctx.roundRect(drawX, rn.y - 13, boxW, 26, 6);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#fda4af';
             ctx.textAlign = 'left';
-            ctx.fillText(msg, rn.x + 8, rn.y + 4);
+            ctx.fillText(msg, drawX + 7, rn.y + 4);
             ctx.restore();
         });
     }
 
     function drawElectron(x, y, color, glowing = false) {
-        ctx.save();
         if (glowing) {
-            ctx.shadowColor = color;
-            ctx.shadowBlur = 12;
+            ctx.fillStyle = color === '#34d399' ? 'rgba(52, 211, 153, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+            ctx.beginPath();
+            ctx.arc(x, y, 13.5, 0, Math.PI * 2);
+            ctx.fill();
         }
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -1119,22 +1213,24 @@
         ctx.font = 'bold 11.5px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('e⁻', x, y + 4);
-        ctx.restore();
     }
 
     let lastTime = performance.now();
     function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        updateSimulation(dt);
-        drawScene();
+
+        if (isCanvasVisible && !isScrolling) {
+            updateSimulation(dt);
+            drawScene();
+        }
         requestAnimationFrame(loop);
     }
 
-    // Start
     initSlots();
     resizeCanvas();
     updateUI();
+    drawScene();
     requestAnimationFrame(loop);
 </script>
 
