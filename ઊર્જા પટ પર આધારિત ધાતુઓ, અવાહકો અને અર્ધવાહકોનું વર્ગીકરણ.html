@@ -194,7 +194,7 @@
             flex-shrink: 0;
         }
 
-        /* Side Control Panel — Original 3-Category + Sub-Material Selector Design */
+        /* Side Control Panel — Clean Icon-Free 3-Category + Sub-Material Selector Design */
         .side-panel {
             background: #0f172a;
             border: 1px solid var(--border);
@@ -216,7 +216,7 @@
             border-bottom: 1px solid var(--border);
         }
 
-        /* 3 Primary Category Buttons (ધાતુઓ, અર્ધવાહકો, અવાહકો) */
+        /* 3 Primary Category Buttons (ધાતુઓ, અર્ધવાહકો, અવાહકો) — Without Misleading Icons */
         .cat-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -228,7 +228,7 @@
             background: #080e1e;
             border: 1.5px solid var(--border);
             border-radius: 10px;
-            padding: 10px 6px;
+            padding: 11px 6px;
             color: #e2e8f0;
             cursor: pointer;
             text-align: center;
@@ -236,6 +236,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 4px;
         }
 
@@ -244,18 +245,13 @@
             background: #1e293b;
         }
 
-        .cat-btn .cat-icon {
-            font-size: 1.2rem;
-            line-height: 1;
-        }
-
         .cat-btn .cat-name {
-            font-size: 0.86rem;
+            font-size: 0.9rem;
             font-weight: 700;
         }
 
         .cat-btn .cat-eg {
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
         }
 
@@ -475,7 +471,7 @@
         </div>
     </header>
 
-    <!-- મુખ્ય સિમ્યુલેશન અને જમણી બાજુનું મૂળ કંટ્રોલ પેનલ -->
+    <!-- મુખ્ય સિમ્યુલેશન અને જમણી બાજુનું કંટ્રોલ પેનલ -->
     <div class="sim-layout">
         <div class="canvas-wrapper">
             <canvas id="bandCanvas"></canvas>
@@ -488,22 +484,19 @@
         </div>
 
         <div class="side-panel">
-            <!-- ૧. દ્રવ્યની પસંદગી (પહેલા જેવો મૂળ ૩ શ્રેણી + પેટા-દ્રવ્ય લુક) -->
+            <!-- ૧. દ્રવ્યની પસંદગી (વધારાના આઇકોન વિના સ્વચ્છ બટનો) -->
             <div class="panel-section">
                 <h3>૧. દ્રવ્યની પસંદગી</h3>
                 <div class="cat-grid">
                     <button class="cat-btn" data-cat="metal" onclick="selectCategory('metal')">
-                        <span class="cat-icon">⚡</span>
                         <span class="cat-name">ધાતુઓ</span>
                         <span class="cat-eg">Eg = 0 eV</span>
                     </button>
                     <button class="cat-btn active" data-cat="semi" onclick="selectCategory('semi')">
-                        <span class="cat-icon">💎</span>
                         <span class="cat-name">અર્ધવાહકો</span>
                         <span class="cat-eg">Eg &lt; 3 eV</span>
                     </button>
                     <button class="cat-btn" data-cat="insulator" onclick="selectCategory('insulator')">
-                        <span class="cat-icon">🛡️</span>
                         <span class="cat-name">અવાહકો</span>
                         <span class="cat-eg">Eg &gt; 3 eV</span>
                     </button>
@@ -855,19 +848,17 @@
         }
     }
 
-    // Balanced Energy Band Width for all screen sizes (well-proportioned, neither too narrow nor overly wide)
+    // Balanced Energy Band Width for all screen sizes
     function getBandGeometry(w, h) {
         const isSmall = w < 520;
         const leftAxisSpace = isSmall ? 44 : 68;
         const rightPhotonSpace = isSmall ? 24 : Math.max(150, w * 0.22);
 
-        // Ideal band width: proportional to screen, capped cleanly so bands look crisp & well-framed
         const availableW = w - leftAxisSpace - rightPhotonSpace;
         const bandW = isSmall
             ? Math.max(210, availableW)
             : Math.min(520, Math.max(320, availableW));
 
-        // Center the diagram nicely while leaving clean room on right for emitted photons
         const totalDiagramW = leftAxisSpace + bandW + rightPhotonSpace;
         const offsetX = Math.max(0, (w - totalDiagramW) * 0.45);
         const bandX = offsetX + leftAxisSpace;
@@ -918,7 +909,7 @@
             ctx.fillStyle = '#64748b';
             ctx.font = geom.isSmall ? '11.5px sans-serif' : '13px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('❄️ તાપમાન 0 K (નિરપેક્ષ શૂન્ય) — કોઈ ઉષ્મીય ઉર્જા નથી', geom.bandX + geom.bandW / 2, heatStartY + 26);
+            ctx.fillText('તાપમાન 0 K (નિરપેક્ષ શૂન્ય) — કોઈ ઉષ્મીય ઉર્જા નથી', geom.bandX + geom.bandW / 2, heatStartY + 26);
             return;
         }
 
@@ -948,7 +939,7 @@
         ctx.fillStyle = '#fdba74';
         ctx.font = 'bold 12.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`🔥 ઉષ્મીય ઉર્જા (T = ${temperature} K)`, geom.bandX + geom.bandW / 2, h - 10);
+        ctx.fillText(`ઉષ્મીય ઉર્જા (T = ${temperature} K)`, geom.bandX + geom.bandW / 2, h - 10);
     }
 
     function drawWavyPhoton(x, y) {
