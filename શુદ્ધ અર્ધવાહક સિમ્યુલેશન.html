@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>શુદ્ધ અર્ધવાહક (Intrinsic Semiconductor) — Sarvatra Physics</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --blue: #2563eb;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans Gujarati', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 1060px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .title-box h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+  .title-box p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .brand-badge {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--cyan);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .stat-value {
+    font-size: 1.18rem;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+  .val-temp { color: #fbbf24; }
+  .val-ne { color: #38bdf8; }
+  .val-nh { color: #fb923c; }
+  .val-ni { color: #34d399; }
+
+  .controls {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn.active {
+    background: var(--blue);
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .btn-preset {
+    padding: 5px 10px;
+    font-size: 0.82rem;
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 240px;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: #38bdf8;
+    cursor: pointer;
+    height: 6px;
+  }
+  .canvas-wrap {
+    width: 100%;
+    background: #060b16;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    padding: 10px 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 0.85rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .notes {
+    margin-top: 14px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+  .notes h3 {
+    font-size: 1rem;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  .notes ol {
+    padding-left: 20px;
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+  .notes li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title-box">
+      <h1>શુદ્ધ અર્ધવાહક (Intrinsic Semiconductor) — સ્ફટિક જાળી સિમ્યુલેશન</h1>
+      <p>સહસંયોજક બંધ, ઇલેક્ટ્રોન-હોલ નિર્માણ, પુનઃસંયોજન અને વિદ્યુત પ્રવાહની દિશા</p>
+    </div>
+    <div class="brand-badge">Sarvatra Physics</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">તાપમાન (Temperature)</span>
+      <span class="stat-value val-temp" id="statTemp">0 K</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">મુક્ત ઇલેક્ટ્રોનની સંખ્યા (n<sub>e</sub>)</span>
+      <span class="stat-value val-ne" id="statNe">nₑ = 0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">હોલની સંખ્યા (n<sub>h</sub>)</span>
+      <span class="stat-value val-nh" id="statNh">nₕ = 0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">અંતર્ગત વાહક સંખ્યા (n<sub>e</sub> = n<sub>h</sub> = n<sub>i</sub>)</span>
+      <span class="stat-value val-ni" id="statNi">nₑ = nₕ = nᵢ = 0</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <button class="btn active" id="btnSi" onclick="setMaterial('Si')">સિલિકોન (Si)</button>
+      <button class="btn" id="btnGe" onclick="setMaterial('Ge')">જર્મિનિયમ (Ge)</button>
+    </div>
+
+    <div class="slider-wrap">
+      <span style="font-size:0.88rem;font-weight:600;white-space:nowrap;">તાપમાન:</span>
+      <input type="range" id="tempSlider" min="0" max="300" step="10" value="0" oninput="onTempChange(this.value)" />
+      <span id="sliderLabel" style="font-weight:700;color:#fbbf24;min-width:48px;">0 K</span>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-preset active" id="pre0" onclick="setTempPreset(0)">0 K</button>
+      <button class="btn btn-preset" id="pre60" onclick="setTempPreset(60)">60 K</button>
+      <button class="btn btn-preset" id="pre150" onclick="setTempPreset(150)">150 K</button>
+      <button class="btn btn-preset" id="pre240" onclick="setTempPreset(240)">240 K</button>
+      <button class="btn btn-preset" id="pre300" onclick="setTempPreset(300)">300 K</button>
+    </div>
+
+    <div class="control-group">
+      <button class="btn" id="btnPlayPause" onclick="togglePlay()">⏸ પોઝ</button>
+      <button class="btn" onclick="resetSim()">↺ રીસેટ</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="simCanvas" width="1020" height="620"></canvas>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <span class="dot" style="background:radial-gradient(circle at 35% 35%, #93c5fd, #1d4ed8);border:1px solid #60a5fa;"></span>
+      <span>સંયોજકતા પરમાણુ (+4)</span>
+    </div>
+    <div class="legend-item">
+      <span class="dot" style="background:transparent;border:2px solid #475569;border-radius:999px;width:22px;"></span>
+      <span>સહસંયોજક બંધ</span>
+    </div>
+    <div class="legend-item">
+      <span class="dot" style="background:radial-gradient(circle at 30% 30%, #e0f2fe, #0284c7);box-shadow:0 0 8px #38bdf8;"></span>
+      <span>મુક્ત ઇલેક્ટ્રોન (e⁻)</span>
+    </div>
+    <div class="legend-item">
+      <span class="dot" style="background:rgba(249,115,22,0.18);border:2.5px dashed #fb923c;"></span>
+      <span>હોલ (h⁺)</span>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>મુખ્ય વૈજ્ઞાનિક મુદ્દાઓ:</h3>
+    <ol>
+      <li><strong>0 K તાપમાને અવાહક વર્તન:</strong> નિરપેક્ષ શૂન્ય તાપમાને (0 K) બધા જ સંયોજકતા ઇલેક્ટ્રોન સહસંયોજક બંધમાં મજબૂતાઈથી જકડાયેલા હોય છે (nₑ = nₕ = nᵢ = 0).</li>
+      <li><strong>ઉષ્મીય ઊર્જા અને બંધ તૂટવાની પ્રક્રિયા:</strong> તાપમાન વધારતા ઉષ્મીય ઊર્જાને કારણે ક્રમશઃ ૫ સહસંયોજક બંધ તૂટે છે; જ્યાંથી ઇલેક્ટ્રોન છૂટો પડે બરાબર તે જ સ્થાને હોલ (h⁺) બને છે (nₑ = nₕ = nᵢ).</li>
+      <li><strong>વિરુદ્ધ દિશામાં પ્રવાહ:</strong> મુક્ત ઇલેક્ટ્રોન ડાબી બાજુ (Iₑ ←) ગતિ કરે છે, જ્યારે પડોશી બંધમાંથી ઇલેક્ટ્રોનના કૂદકા દ્વારા હોલ ડાબીથી જમણી બાજુ (Iₕ →) ખસે છે; કુલ પ્રવાહ I = Iₑ + Iₕ જમણી દિશામાં મળે છે.</li>
+      <li><strong>પુનઃસંયોજન (Recombination):</strong> મુક્ત ઇલેક્ટ્રોન હોલની નજીક આવતા ધીમી ગતિએ તેમાં સમાઈ જાય છે, સહસંયોજક બંધ ફરી પૂર્ણ થાય છે અને ઊર્જા મુક્ત થાય છે.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+let material = 'Si';
+let temperature = 0;
+let isPlaying = true;
+let lastTime = performance.now();
+let elapsedTime = 0;
+
+// Lattice layout centered with generous left & right margins for outside callout labels
+const ROWS = 3;
+const COLS = 3;
+const START_X = 330;
+const START_Y = 120;
+const SPACING_X = 180;
+const SPACING_Y = 140;
+
+let atoms = [];
+let bonds = [];
+let freeElectrons = [];
+let holes = [];
+let activeHops = [];
+let flashes = [];
+let callouts = [];
+
+let bondBreakCooldown = 0;
+let hopCooldown = 1.2;
+
+function initLattice() {
+  atoms = [];
+  bonds = [];
+  freeElectrons = [];
+  holes = [];
+  activeHops = [];
+  flashes = [];
+  callouts = [];
+  bondBreakCooldown = 0.2;
+  hopCooldown = 1.2;
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      atoms.push({
+        id: r * COLS + c,
+        r,
+        c,
+        x: START_X + c * SPACING_X,
+        y: START_Y + r * SPACING_Y
+      });
+    }
+  }
+
+  let bondId = 0;
+  // Horizontal covalent bonds (row-ordered so holes can hop left-to-right cleanly)
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS - 1; c++) {
+      const a1 = atoms[r * COLS + c];
+      const a2 = atoms[r * COLS + (c + 1)];
+      bonds.push({
+        id: bondId++,
+        type: 'H',
+        row: r,
+        colIndex: c,
+        x1: a1.x, y1: a1.y,
+        x2: a2.x, y2: a2.y,
+        cx: (a1.x + a2.x) / 2,
+        cy: (a1.y + a2.y) / 2,
+        broken: false,
+        hasHole: false,
+        hoppingOut: false,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  // Vertical covalent bonds
+  for (let r = 0; r < ROWS - 1; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const a1 = atoms[r * COLS + c];
+      const a2 = atoms[(r + 1) * COLS + c];
+      bonds.push({
+        id: bondId++,
+        type: 'V',
+        row: r,
+        colIndex: c,
+        x1: a1.x, y1: a1.y,
+        x2: a2.x, y2: a2.y,
+        cx: (a1.x + a2.x) / 2,
+        cy: (a1.y + a2.y) / 2,
+        broken: false,
+        hasHole: false,
+        hoppingOut: false,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  updateStats();
+}
+
+function getTargetPairs(temp) {
+  if (temp <= 0) return 0;
+  if (temp < 60) return 1;
+  if (temp < 120) return 2;
+  if (temp < 180) return 3;
+  if (temp < 240) return 4;
+  return 5;
+}
+
+function setMaterial(mat) {
+  material = mat;
+  document.getElementById('btnSi').classList.toggle('active', mat === 'Si');
+  document.getElementById('btnGe').classList.toggle('active', mat === 'Ge');
+}
+
+function onTempChange(val) {
+  temperature = parseInt(val, 10);
+  document.getElementById('sliderLabel').textContent = temperature + ' K';
+  document.getElementById('statTemp').textContent = temperature + ' K';
+  updatePresetButtons();
+  if (temperature === 0) {
+    initLattice();
+  }
+}
+
+function setTempPreset(val) {
+  document.getElementById('tempSlider').value = val;
+  onTempChange(val);
+}
+
+function updatePresetButtons() {
+  [0, 60, 150, 240, 300].forEach(p => {
+    const btn = document.getElementById('pre' + p);
+    if (btn) btn.classList.toggle('active', temperature === p);
+  });
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  const btn = document.getElementById('btnPlayPause');
+  btn.textContent = isPlaying ? '⏸ પોઝ' : '▶ પ્લે';
+  if (isPlaying) {
+    lastTime = performance.now();
+  }
+}
+
+function resetSim() {
+  setTempPreset(0);
+  if (!isPlaying) togglePlay();
+}
+
+function updateStats() {
+  const ne = freeElectrons.length;
+  const nh = holes.length;
+  const ni = Math.min(ne, nh);
+  document.getElementById('statNe').textContent = 'nₑ = ' + ne;
+  document.getElementById('statNh').textContent = 'nₕ = ' + nh;
+  document.getElementById('statNi').textContent = `nₑ = nₕ = nᵢ = ${ni}`;
+}
+
+function breakOneBond() {
+  // Prefer intact horizontal bonds on left/middle columns first so holes can travel rightward
+  let candidates = bonds.filter(b => !b.broken && !b.hasHole && !b.hoppingOut);
+  if (candidates.length === 0) return;
+
+  candidates.sort((a, b) => {
+    const scoreA = (a.type === 'H' ? 0 : 10) + a.colIndex;
+    const scoreB = (b.type === 'H' ? 0 : 10) + b.colIndex;
+    return scoreA - scoreB + (Math.random() - 0.5) * 1.5;
+  });
+
+  const bond = candidates[0];
+  bond.broken = true;
+  bond.hasHole = true;
+
+  // Create hole at EXACT bond position where electron leaves
+  const holeObj = {
+    id: Math.random(),
+    bondId: bond.id,
+    x: bond.cx,
+    y: bond.cy,
+    row: bond.row,
+    colIndex: bond.colIndex,
+    type: bond.type,
+    busy: false,
+    createdAt: elapsedTime
+  };
+  holes.push(holeObj);
+
+  // Create free electron emerging from the exact same spot
+  freeElectrons.push({
+    id: Math.random(),
+    x: bond.cx,
+    y: bond.cy - 10,
+    vx: -28 - Math.random() * 12, // Drifts steadily leftward (I_e <-)
+    vy: (Math.random() - 0.5) * 12,
+    age: 0,
+    recombiningWith: null,
+    trail: []
+  });
+
+  flashes.push({
+    x: bond.cx,
+    y: bond.cy,
+    radius: 6,
+    alpha: 0.9,
+    color: '#38bdf8'
+  });
+
+  updateStats();
+}
+
+function scheduleHoleHop() {
+  // Only horizontal holes not yet at the rightmost column (colIndex < COLS - 2) can hop rightward
+  const eligibleHoles = holes.filter(h => !h.busy && h.type === 'H' && h.colIndex < COLS - 2);
+  if (eligibleHoles.length === 0) return;
+
+  const hole = eligibleHoles[Math.floor(Math.random() * eligibleHoles.length)];
+  const currentBond = bonds.find(b => b.id === hole.bondId);
+  const rightBond = bonds.find(b => b.type === 'H' && b.row === hole.row && b.colIndex === hole.colIndex + 1);
+
+  if (!currentBond || !rightBond || rightBond.broken || rightBond.hasHole || rightBond.hoppingOut) return;
+
+  // Valence electron from rightBond hops slowly leftward into currentBond, moving the hole rightward!
+  hole.busy = true;
+  rightBond.hoppingOut = true;
+
+  activeHops.push({
+    hole: hole,
+    fromBond: rightBond,
+    toBond: currentBond,
+    progress: 0,
+    duration: 2.0 // Slow, clear 2.0-second arc
+  });
+}
+
+function updateSimulation(dt) {
+  elapsedTime += dt;
+  const targetPairs = getTargetPairs(temperature);
+
+  // 1. Break bonds up to targetPairs (max 5)
+  const totalCarriers = freeElectrons.length;
+  if (totalCarriers < targetPairs) {
+    bondBreakCooldown -= dt;
+    if (bondBreakCooldown <= 0) {
+      breakOneBond();
+      bondBreakCooldown = 0.85;
+    }
+  } else if (totalCarriers > targetPairs) {
+    // Cool down: restore excess carriers cleanly
+    const e = freeElectrons.pop();
+    const h = holes.pop();
+    if (h) {
+      const b = bonds.find(x => x.id === h.bondId);
+      if (b) { b.broken = false; b.hasHole = false; b.hoppingOut = false; }
+    }
+    activeHops = activeHops.filter(hp => hp.hole !== h);
+    updateStats();
+  }
+
+  // 2. Schedule slow rightward hole hops (only up to rightmost bond; never wrap-around)
+  hopCooldown -= dt;
+  if (hopCooldown <= 0 && holes.length > 0 && temperature > 0) {
+    scheduleHoleHop();
+    hopCooldown = 1.6;
+  }
+
+  // 3. Update active valence-electron hops
+  for (let i = activeHops.length - 1; i >= 0; i--) {
+    const hop = activeHops[i];
+    hop.progress += dt / hop.duration;
+    if (hop.progress >= 1) {
+      // Hop completed: fromBond now has the hole, toBond is restored
+      hop.toBond.broken = false;
+      hop.toBond.hasHole = false;
+
+      hop.fromBond.hoppingOut = false;
+      hop.fromBond.broken = true;
+      hop.fromBond.hasHole = true;
+
+      hop.hole.bondId = hop.fromBond.id;
+      hop.hole.x = hop.fromBond.cx;
+      hop.hole.y = hop.fromBond.cy;
+      hop.hole.colIndex = hop.fromBond.colIndex;
+      hop.hole.busy = false;
+
+      activeHops.splice(i, 1);
+    }
+  }
+
+  // 4. Update free electrons & proximity recombination
+  for (let i = freeElectrons.length - 1; i >= 0; i--) {
+    const e = freeElectrons[i];
+    e.age += dt;
+
+    // Record short trail
+    e.trail.push({ x: e.x, y: e.y });
+    if (e.trail.length > 12) e.trail.shift();
+
+    // Check if already locked onto a hole for slow recombination
+    if (e.recombiningWith) {
+      const h = e.recombiningWith;
+      if (!holes.includes(h)) {
+        e.recombiningWith = null;
+      } else {
+        const dx = h.x - e.x;
+        const dy = h.y - e.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          // Recombination complete!
+          const bond = bonds.find(b => b.id === h.bondId);
+          if (bond) {
+            bond.broken = false;
+            bond.hasHole = false;
+            bond.hoppingOut = false;
+          }
+          holes = holes.filter(item => item !== h);
+          freeElectrons.splice(i, 1);
+
+          flashes.push({
+            x: h.x,
+            y: h.y,
+            radius: 10,
+            alpha: 1.0,
+            color: '#fbbf24'
+          });
+
+          // Place callout label strictly OUTSIDE the crystal lattice with a long pointer arrow
+          const side = h.x < W / 2 ? 'left' : 'right';
+          callouts.push({
+            targetX: h.x,
+            targetY: h.y,
+            side: side,
+            life: 3.4,
+            maxLife: 3.4
+          });
+
+          // Allow a new bond to break shortly to maintain thermal equilibrium at current T
+          bondBreakCooldown = 0.7;
+          updateStats();
+          continue;
+        } else {
+          // Move slowly and smoothly (~22 px/s) into the hole
+          const speed = 22;
+          e.x += (dx / dist) * speed * dt;
+          e.y += (dy / dist) * speed * dt;
+          continue;
+        }
+      }
+    }
+
+    // Normal leftward drift (I_e <-) within lattice bounds
+    e.x += e.vx * dt;
+    e.y += Math.sin(elapsedTime * 3 + e.id * 10) * 10 * dt;
+
+    // Keep within crystal area so it circulates cleanly
+    const leftBound = START_X - 65;
+    const rightBound = START_X + (COLS - 1) * SPACING_X + 65;
+    const topBound = START_Y - 50;
+    const bottomBound = START_Y + (ROWS - 1) * SPACING_Y + 50;
+
+    if (e.x < leftBound) e.x = rightBound;
+    if (e.y < topBound) e.y = topBound;
+    if (e.y > bottomBound) e.y = bottomBound;
+
+    // After drifting for at least 3.2 seconds, check proximity to any available hole
+    if (e.age > 3.2) {
+      for (let j = 0; j < holes.length; j++) {
+        const h = holes[j];
+        if (!h.busy && !freeElectrons.some(other => other.recombiningWith === h)) {
+          const dist = Math.hypot(h.x - e.x, h.y - e.y);
+          if (dist < 78) {
+            e.recombiningWith = h;
+            h.busy = true;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // 5. Update energy flashes
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    flashes[i].radius += 45 * dt;
+    flashes[i].alpha -= 0.75 * dt;
+    if (flashes[i].alpha <= 0) flashes.splice(i, 1);
+  }
+
+  // 6. Update outside callouts
+  for (let i = callouts.length - 1; i >= 0; i--) {
+    callouts[i].life -= dt;
+    if (callouts[i].life <= 0) callouts.splice(i, 1);
+  }
+}
+
+function drawGlossyElectron(x, y, radius, label = 'e⁻', isFree = true) {
+  // Subtle outer aura
+  ctx.beginPath();
+  ctx.arc(x, y, radius + 4, 0, Math.PI * 2);
+  ctx.fillStyle = isFree ? 'rgba(56, 189, 248, 0.22)' : 'rgba(96, 165, 250, 0.14)';
+  ctx.fill();
+
+  // 3D radial gradient sphere
+  const grad = ctx.createRadialGradient(
+    x - radius * 0.32, y - radius * 0.32, radius * 0.12,
+    x, y, radius
+  );
+  if (isFree) {
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.28, '#7dd3fc');
+    grad.addColorStop(0.75, '#0284c7');
+    grad.addColorStop(1, '#0c4a6e');
+  } else {
+    grad.addColorStop(0, '#e0f2fe');
+    grad.addColorStop(0.35, '#60a5fa');
+    grad.addColorStop(1, '#1e3a8a');
+  }
+
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = isFree ? '#bae6fd' : '#93c5fd';
+  ctx.stroke();
+
+  // Specular highlight
+  ctx.beginPath();
+  ctx.arc(x - radius * 0.32, y - radius * 0.32, radius * 0.24, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.fill();
+
+  if (label && isFree) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 0.5);
+  }
+}
+
+function drawHole(x, y) {
+  // Warm outer glow
+  ctx.beginPath();
+  ctx.arc(x, y, 16, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(249, 115, 22, 0.18)';
+  ctx.fill();
+
+  // Dashed ring representing electron vacancy
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, 11.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.fill();
+  ctx.lineWidth = 2.4;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = '#fb923c';
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#fdba74';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('h⁺', x, y + 0.5);
+}
+
+function drawCurvedBond(bond) {
+  const { x1, y1, x2, y2, type, broken, hasHole, hoppingOut, phase } = bond;
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const vibAmp = 0.6 + (temperature / 300) * 2.2;
+  const vx = Math.cos(elapsedTime * 14 + phase) * vibAmp;
+  const vy = Math.sin(elapsedTime * 16 + phase) * vibAmp;
+
+  ctx.save();
+  ctx.beginPath();
+  if (type === 'H') {
+    const rx = SPACING_X * 0.34;
+    const ry = 20;
+    ctx.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2);
+  } else {
+    const rx = 20;
+    const ry = SPACING_Y * 0.32;
+    ctx.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2);
+  }
+  ctx.lineWidth = broken ? 1.8 : 2.2;
+  if (broken) {
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+  } else {
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.65)';
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw bound valence electrons on the curved bond
+  if (type === 'H') {
+    // Top electron
+    if (!broken && !hoppingOut) {
+      drawGlossyElectron(mx + vx, my - 19 + vy, 7.2, '', false);
+    }
+    // Bottom electron (stays bound unless hoppingOut)
+    if (!hoppingOut) {
+      drawGlossyElectron(mx - vx, my + 19 - vy, 7.2, '', false);
+    }
+  } else {
+    // Left electron
+    if (!broken) {
+      drawGlossyElectron(mx - 19 + vx, my + vy, 7.2, '', false);
+    }
+    // Right electron
+    drawGlossyElectron(mx + 19 - vx, my - vy, 7.2, '', false);
+  }
+
+  if (hasHole) {
+    drawHole(mx, my);
+  }
+}
+
+function drawAtom(atom) {
+  const { x, y } = atom;
+  const vib = (temperature / 300) * 1.1;
+  const ax = x + Math.sin(elapsedTime * 10 + atom.id) * vib;
+  const ay = y + Math.cos(elapsedTime * 11 + atom.id) * vib;
+
+  // Outer shell aura
+  ctx.beginPath();
+  ctx.arc(ax, ay, 30, 0, Math.PI * 2);
+  ctx.fillStyle = material === 'Si' ? 'rgba(37, 99, 235, 0.14)' : 'rgba(16, 185, 129, 0.14)';
+  ctx.fill();
+
+  // Core 3D gradient
+  const grad = ctx.createRadialGradient(ax - 8, ay - 8, 4, ax, ay, 24);
+  if (material === 'Si') {
+    grad.addColorStop(0, '#93c5fd');
+    grad.addColorStop(0.5, '#2563eb');
+    grad.addColorStop(1, '#1e3a8a');
+  } else {
+    grad.addColorStop(0, '#6ee7b7');
+    grad.addColorStop(0.5, '#059669');
+    grad.addColorStop(1, '#064e3b');
+  }
+
+  ctx.beginPath();
+  ctx.arc(ax, ay, 24, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = material === 'Si' ? '#60a5fa' : '#34d399';
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(material === 'Si' ? 'Si (+4)' : 'Ge (+4)', ax, ay);
+}
+
+function drawArrow(x1, y1, x2, y2, color, width = 3) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const headLen = 11 + width;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawOutsideCallout(c) {
+  const alpha = Math.min(1, c.life / 0.5);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  const isLeft = c.side === 'left';
+  const boxW = 215;
+  const boxH = 66;
+  const boxX = isLeft ? 16 : (W - boxW - 16);
+  const boxY = Math.max(45, Math.min(410, c.targetY - boxH / 2));
+
+  // Callout box strictly outside the crystal lattice
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#fde047';
+  ctx.font = 'bold 15px "Noto Sans Gujarati", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('પુનઃસંયોજન થાય છે', boxX + boxW / 2, boxY + 25);
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 14px "Noto Sans Gujarati", sans-serif';
+  ctx.fillText('⚡ ઊર્જા મુક્ત થાય છે', boxX + boxW / 2, boxY + 49);
+
+  // Long pointer arrow from outside box directly to recombination point inside crystal
+  const startX = isLeft ? (boxX + boxW + 4) : (boxX - 4);
+  const startY = boxY + boxH / 2;
+  drawArrow(startX, startY, c.targetX, c.targetY, '#fbbf24', 2.8);
+
+  ctx.restore();
+}
+
+function drawCurrentPanel() {
+  const panelY = 472;
+  const panelH = 132;
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(24, panelY, W - 48, panelH, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  const active = freeElectrons.length > 0;
+  const dim = active ? 1.0 : 0.35;
+  ctx.globalAlpha = dim;
+
+  // 1. Electron Current (Leftward <-)
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 15px "Noto Sans Gujarati", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ઇલેક્ટ્રોન પ્રવાહ (Iₑ ←)', 210, panelY + 30);
+  drawArrow(315, panelY + 56, 105, panelY + 56, '#38bdf8', 4.5);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12.5px "Noto Sans Gujarati", sans-serif';
+  ctx.fillText('મુક્ત ઇલેક્ટ્રોનની ગતિની દિશા', 210, panelY + 84);
+
+  // 2. Hole Current (Rightward ->)
+  ctx.fillStyle = '#fb923c';
+  ctx.font = 'bold 15px "Noto Sans Gujarati", sans-serif';
+  ctx.fillText('હોલ પ્રવાહ (Iₕ →)', 510, panelY + 30);
+  drawArrow(405, panelY + 56, 615, panelY + 56, '#fb923c', 4.5);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12.5px "Noto Sans Gujarati", sans-serif';
+  ctx.fillText('હોલની વિરુદ્ધ દિશામાં ગતિ', 510, panelY + 84);
+
+  // 3. Total Current (Rightward ->)
+  ctx.fillStyle = '#34d399';
+  ctx.font = 'bold 15px "Noto Sans Gujarati", sans-serif';
+  ctx.fillText('કુલ પ્રવાહ (I = Iₑ + Iₕ →)', 810, panelY + 30);
+  drawArrow(705, panelY + 56, 915, panelY + 56, '#34d399', 5.2);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12.5px "Noto Sans Gujarati", sans-serif';
+  ctx.fillText('કુલ રૈવાજિક વિદ્યુત પ્રવાહ', 810, panelY + 84);
+
+  // Equation bar
+  ctx.globalAlpha = 1.0;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 13.5px sans-serif';
+  ctx.fillText(`nₑ = ${freeElectrons.length}   |   nₕ = ${holes.length}   |   nₑ = nₕ = nᵢ = ${Math.min(freeElectrons.length, holes.length)}`, W / 2, panelY + 114);
+
+  ctx.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle crystal lattice boundary box
+  ctx.save();
+  ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.roundRect(250, 56, 520, 396, 16);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 13px "Noto Sans Gujarati", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    material === 'Si' ? 'શુદ્ધ સિલિકોન (Si) સ્ફટિક જાળી' : 'શુદ્ધ જર્મિનિયમ (Ge) સ્ફટિક જાળી',
+    W / 2,
+    38
+  );
+
+  // 1. Draw covalent bonds & bound electrons
+  bonds.forEach(drawCurvedBond);
+
+  // 2. Draw atoms (+4)
+  atoms.forEach(drawAtom);
+
+  // 3. Draw active valence-electron hops (slow curved arc into hole)
+  activeHops.forEach(hop => {
+    const t = hop.progress;
+    const sx = hop.fromBond.cx;
+    const sy = hop.fromBond.cy;
+    const ex = hop.toBond.cx;
+    const ey = hop.toBond.cy;
+    const cx = sx + (ex - sx) * t;
+    const cy = sy + (ey - sy) * t - Math.sin(t * Math.PI) * 34;
+    drawGlossyElectron(cx, cy, 8.5, 'e⁻', true);
+  });
+
+  // 4. Draw free electrons, trails, and recombination attraction guides
+  freeElectrons.forEach(e => {
+    if (e.trail.length > 1) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(e.trail[0].x, e.trail[0].y);
+      for (let k = 1; k < e.trail.length; k++) {
+        ctx.lineTo(e.trail[k].x, e.trail[k].y);
+      }
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (e.recombiningWith) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y);
+      ctx.lineTo(e.recombiningWith.x, e.recombiningWith.y);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawGlossyElectron(e.x, e.y, 10.5, 'e⁻', true);
+  });
+
+  // 5. Draw energy release flashes
+  flashes.forEach(f => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+    ctx.strokeStyle = f.color;
+    ctx.globalAlpha = f.alpha;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // 6. Draw outside callouts with long pointer arrows
+  callouts.forEach(drawOutsideCallout);
+
+  // 7. Draw bottom current panel
+  drawCurrentPanel();
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  if (isPlaying) {
+    updateSimulation(dt);
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+
+initLattice();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
