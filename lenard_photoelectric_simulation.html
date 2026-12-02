@@ -1173,7 +1173,7 @@
 
     const activeInt = state.lightOn ? state.intensity : 0;
     const opX = toPxX(activeInt);
-    const opY = toPxY(phys.current);
+    const opY = toPxY(phys.steadyCurrent);
 
     ctx.save();
     ctx.strokeStyle = "rgba(74, 222, 128, 0.5)";
@@ -1203,7 +1203,7 @@
     ctx.textAlign = "left";
     const lblX = Math.min(opX + 10, plotX + plotW - 105);
     const lblY = Math.max(opY - 10, plotY + 14);
-    ctx.fillText(`(${activeInt}%, ${phys.current.toFixed(1)} μA)`, lblX, lblY);
+    ctx.fillText(`(${activeInt}%, ${phys.steadyCurrent.toFixed(1)} μA)`, lblX, lblY);
 
     if (cAt100 <= 0.05) {
       ctx.fillStyle = "#fca5a5";
@@ -1230,7 +1230,7 @@
     const plotW = gw - padL - padR;
     const plotH = gh - padT - padB;
 
-    const vMin = -4.5, vMax = 4.0;
+    const vMin = -4.2, vMax = 4.2;
     const iMax = 70.0;
     const toPxX = (v) => plotX + ((v - vMin) / (vMax - vMin)) * plotW;
     const toPxY = (curr) => plotY + plotH - (Math.min(iMax, curr) / iMax) * plotH;
@@ -1284,8 +1284,8 @@
         ctx.setLineDash([4, 3]);
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        for (let s = 0; s <= 80; s++) {
-          const v = vMin + (s / 80) * (vMax - vMin);
+        for (let s = 0; s <= 100; s++) {
+          const v = vMin + (s / 100) * (vMax - vMin);
           const c = currentAt(v, sat, v0Display);
           const px = toPxX(v), py = toPxY(c);
           s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
@@ -1306,8 +1306,8 @@
         ctx.shadowBlur = 8;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        for (let s = 0; s <= 90; s++) {
-          const v = vMin + (s / 90) * (vMax - vMin);
+        for (let s = 0; s <= 120; s++) {
+          const v = vMin + (s / 120) * (vMax - vMin);
           const c = currentAt(v, phys.iSat, v0Display);
           const px = toPxX(v), py = toPxY(c);
           s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
@@ -1316,7 +1316,7 @@
         ctx.restore();
       }
 
-      if (v0Display <= 4.5) {
+      if (v0Display <= 4.2) {
         const stopX = toPxX(-v0Display);
         ctx.fillStyle = "#fbbf24";
         ctx.beginPath();
@@ -1326,12 +1326,12 @@
         ctx.fillStyle = "#fde047";
         ctx.font = "bold 9.5px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`-V₀ = -${v0Display.toFixed(2)}V`, stopX, zeroY - 10);
+        ctx.fillText(`-V₀ = -${v0Display.toFixed(2)}V`, stopX, zeroY - 12);
       }
     }
 
     const opX = toPxX(state.voltage);
-    const opY = toPxY(phys.current);
+    const opY = toPxY(phys.steadyCurrent);
     ctx.save();
     ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
     ctx.setLineDash([4, 4]);
@@ -1370,7 +1370,7 @@
     const plotW = gw - padL - padR;
     const plotH = gh - padT - padB;
 
-    const vMin = -4.5, vMax = 4.0;
+    const vMin = -4.2, vMax = 4.2;
     const iMax = 70.0;
     const toPxX = (v) => plotX + ((v - vMin) / (vMax - vMin)) * plotW;
     const toPxY = (curr) => plotY + plotH - (Math.min(iMax, curr) / iMax) * plotH;
@@ -1425,8 +1425,8 @@
         ctx.setLineDash([4, 3]);
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        for (let s = 0; s <= 85; s++) {
-          const v = vMin + (s / 85) * (vMax - vMin);
+        for (let s = 0; s <= 100; s++) {
+          const v = vMin + (s / 100) * (vMax - vMin);
           const c = currentAt(v, sat, v0Ref);
           const px = toPxX(v), py = toPxY(c);
           s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
@@ -1434,7 +1434,7 @@
         ctx.stroke();
         ctx.restore();
 
-        if (v0Ref <= 4.4) {
+        if (v0Ref <= 4.2) {
           const sx = toPxX(-v0Ref);
           ctx.fillStyle = rf.col;
           ctx.beginPath();
@@ -1454,8 +1454,8 @@
       ctx.shadowBlur = 8;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      for (let s = 0; s <= 90; s++) {
-        const v = vMin + (s / 90) * (vMax - vMin);
+      for (let s = 0; s <= 120; s++) {
+        const v = vMin + (s / 120) * (vMax - vMin);
         const c = currentAt(v, phys.iSat, phys.v0);
         const px = toPxX(v), py = toPxY(c);
         s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
@@ -1463,7 +1463,7 @@
       ctx.stroke();
       ctx.restore();
 
-      if (phys.v0 <= 4.5) {
+      if (phys.v0 <= 4.2) {
         const stopX = toPxX(-phys.v0);
         ctx.fillStyle = "#fbbf24";
         ctx.beginPath();
@@ -1473,7 +1473,7 @@
     }
 
     const opX = toPxX(state.voltage);
-    const opY = toPxY(phys.current);
+    const opY = toPxY(phys.steadyCurrent);
     ctx.save();
     ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
     ctx.setLineDash([4, 4]);
