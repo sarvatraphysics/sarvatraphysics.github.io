@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P-N જંક્શન ડાયોડ V-I લાક્ષણિકતા સિમ્યુલેશન</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent-green: #059669;
+      --accent-green-light: #ecfdf5;
+      --accent-amber: #d97706;
+      --accent-amber-light: #fffbeb;
+      --accent-red: #dc2626;
+      --accent-red-light: #fef2f2;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --canvas-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Gujarati", "Shruti", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 12px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header Bar */
+    .header-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .diode-badge {
+      width: 42px;
+      height: 42px;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1.5px solid #60a5fa;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .mode-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-group {
+      background: rgba(15, 23, 42, 0.65);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toggle-btn.active-bias {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+    }
+
+    .toggle-btn.active-rev {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4);
+    }
+
+    .toggle-btn.active-mat {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+    }
+
+    /* Main Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .pill-info {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Simulation Grid */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-box {
+      background: var(--canvas-bg);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .canvas-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    .switch-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .switch-pill.off {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-color: #ef4444;
+      animation: pulseBorder 1.6s infinite;
+    }
+
+    .switch-pill.on {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border-color: #10b981;
+    }
+
+    @keyframes pulseBorder {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    #circuitCanvas {
+      cursor: pointer;
+    }
+
+    .status-strip {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .status-msg {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .depletion-badge {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Meters Row */
+    .meters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .meters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meter-card {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .meter-card.light-meter {
+      background: #f8fafc;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .light-meter .meter-top {
+      color: var(--text-muted);
+    }
+
+    .meter-tag {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .meter-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meter-value {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .volt-color { color: #38bdf8; }
+    .curr-color { color: #34d399; }
+    .rev-curr-color { color: #fb7185; }
+    .th-color { color: #1e293b; }
+
+    .meter-unit {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .light-meter .meter-unit {
+      color: #334155;
+    }
+
+    .state-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Slider & Buttons */
+    .slider-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .range-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .step-btn:hover {
+      background: #e2e8f0;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 8px;
+      border-radius: 5px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+      accent-color: #2563eb;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-amber {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-slow {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-slow.active {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .btn-green {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .btn-green:hover { background: #059669; }
+
+    .btn-red-outline {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .btn-red-outline:hover { background: #fee2e2; }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 6px 10px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+    }
+
+    /* Bottom Grid: Graph + Table */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-wrapper {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    thead {
+      background: #f1f5f9;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      font-weight: 700;
+      color: #334155;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .empty-row {
+      color: #64748b;
+      padding: 24px 12px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-card">
+      <div class="header-title">
+        <div class="diode-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="12" x2="8" y2="12"></line>
+            <polygon points="8,6 16,12 8,18" fill="rgba(147,197,253,0.25)"></polygon>
+            <line x1="16" y1="6" x2="16" y2="18"></line>
+            <line x1="16" y1="12" x2="22" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>P-N જંક્શન ડાયોડ V-I લાક્ષણિકતા સિમ્યુલેશન</h1>
+          <p>ફોરવર્ડ બાયસ અને રિવર્સ બાયસ લાક્ષણિકતાઓનો પ્રાયોગિક અભ્યાસ (NCERT ભૌતિકવિજ્ઞાન)</p>
+        </div>
+      </div>
+
+      <div class="mode-controls">
+        <div class="toggle-group">
+          <button id="btnForward" class="toggle-btn active-bias" onclick="setBias('forward')">ફોરવર્ડ બાયસ (Forward Bias)</button>
+          <button id="btnReverse" class="toggle-btn" onclick="setBias('reverse')">રિવર્સ બાયસ (Reverse Bias)</button>
+        </div>
+        <div class="toggle-group">
+          <button id="btnSi" class="toggle-btn active-mat" onclick="setMaterial('Si')">સિલિકોન (Si)</button>
+          <button id="btnGe" class="toggle-btn" onclick="setMaterial('Ge')">જર્મેનિયમ (Ge)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circuit & Internal Junction View -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="dot"></span> પ્રાયોગિક પરિપથ અને P-N જંક્શન આંતરિક રચના</div>
+        <div id="topSummaryPill" class="pill-info">ફોરવર્ડ બાયસ • સિલિકોન (Si) (થ્રેશોલ્ડ વોલ્ટેજ ~0.7 V)</div>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Circuit Canvas -->
+        <div class="canvas-box">
+          <div class="canvas-box-header">
+            <span>વિદ્યુત પરિપથ (ક્લિક કરીને સ્વીચ K ચાલુ/બંધ કરો)</span>
+            <span id="switchBadge" class="switch-pill off" onclick="toggleSwitch()">સ્વીચ (K): બંધ (OFF)</span>
+          </div>
+          <canvas id="circuitCanvas" width="480" height="270" onclick="toggleSwitch()"></canvas>
+        </div>
+
+        <!-- Internal P-N Junction Canvas -->
+        <div class="canvas-box">
+          <div class="canvas-box-header">
+            <span>P-N જંક્શન આંતરિક દ્રશ્ય (વાહકોનું વહન)</span>
+            <span style="color:#94a3b8; font-size:0.76rem;">● હોલ (+) &nbsp; ● ઇલેક્ટ્રોન (-)</span>
+          </div>
+          <canvas id="junctionCanvas" width="480" height="270"></canvas>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div id="statusMessage" class="status-msg">પરિપથની સ્વીચ (K) બંધ (OFF) છે. પ્રયોગ શરૂ કરવા સ્વીચ પર ક્લિક કરીને પરિપથ ચાલુ (ON) કરો.</div>
+        <div id="depletionBadge" class="depletion-badge">ડેપ્લેશન સ્તર: સામાન્ય</div>
+      </div>
+    </div>
+
+    <!-- Digital Meters & Controls -->
+    <div class="card">
+      <div class="meters-grid">
+        <div class="meter-card">
+          <div class="meter-top">
+            <span>વોલ્ટમીટર (V) — ડાયોડ વોલ્ટેજ</span>
+            <span class="meter-tag">DC</span>
+          </div>
+          <div class="meter-val-row">
+            <span id="voltDisplay" class="meter-value volt-color">0.00</span>
+            <span class="meter-unit">V</span>
+          </div>
+        </div>
+
+        <div class="meter-card">
+          <div class="meter-top">
+            <span id="currLabel">મિલિએમીટર (mA)</span>
+            <span id="currTag" class="meter-tag">mA</span>
+          </div>
+          <div class="meter-val-row">
+            <span id="currDisplay" class="meter-value curr-color">0.00</span>
+            <span id="currUnit" class="meter-unit">mA</span>
+          </div>
+        </div>
+
+        <div class="meter-card light-meter">
+          <div class="meter-top">
+            <span id="refTitle">થ્રેશોલ્ડ વોલ્ટેજ (કટ-ઇન વોલ્ટેજ)</span>
+          </div>
+          <div class="meter-val-row">
+            <span id="refValue" class="meter-value th-color">~0.7 V</span>
+            <span id="conductionBadge" class="state-pill" style="background:#fee2e2; color:#b91c1c;">સ્વીચ બંધ (OFF)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-panel">
+        <div class="slider-header">
+          <span>લાગુ પાડેલ DC બેટરી વોલ્ટેજ નિયંત્રણ (V):</span>
+          <span id="rangeLabel" class="range-text">મર્યાદા: 0.00 V થી 0.85 V</span>
+        </div>
+        <div class="slider-row">
+          <button class="step-btn" onclick="stepVoltage(-1)" title="વોલ્ટેજ ઘટાડો">−</button>
+          <input type="range" id="voltageSlider" min="0" max="0.85" step="0.01" value="0" oninput="onSliderChange()" />
+          <button class="step-btn" onclick="stepVoltage(1)" title="વોલ્ટેજ વધારો">+</button>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button id="btnSweep" class="btn btn-primary" onclick="toggleAutoSweep()">▶ ઓટો-સ્વીપ (ધીરે ધીરે વધારો)</button>
+        <button id="btnSlow" class="btn btn-slow" onclick="toggleSlowMotion()">🐢 સ્લો મોશન (0.25x)</button>
+        <button class="btn btn-green" onclick="recordManualPoint()">+ રીડિંગ નોંધો</button>
+        <label class="checkbox-label">
+          <input type="checkbox" id="autoRecordCheck" checked />
+          ઓટો-નોંધ
+        </label>
+        <button class="btn btn-red-outline" onclick="resetSimulation()">↺ રીસેટ</button>
+      </div>
+    </div>
+
+    <!-- Graph and Observation Table -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot"></span> લાઇવ V-I લાક્ષણિકતા આલેખ (ગ્રાફ)</div>
+          <div id="quadrantPill" class="pill-info">પ્રથમ ચરણ (+V, +mA)</div>
+        </div>
+        <canvas id="graphCanvas" width="560" height="310"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot"></span> અવલોકન કોષ્ટક</div>
+          <span id="countPill" class="pill-info">0 રીડિંગ</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ક્રમ</th>
+                <th>વોલ્ટેજ (V)</th>
+                <th id="tableCurrHeader">પ્રવાહ (mA)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="3" class="empty-row">સ્વીચ (K) ચાલુ કરીને વોલ્ટેજ બદલો અથવા 'રીડિંગ નોંધો' દબાવો.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State Variables
+    let bias = 'forward';       // 'forward' | 'reverse'
+    let material = 'Si';        // 'Si' | 'Ge'
+    let switchOn = false;       // Starts OFF as requested
+    let batteryV = 0;           // Applied battery voltage magnitude
+    let slowMotion = false;
+    let autoSweep = false;
+    let sweepTimer = null;
+    let readings = [];
+    let flowPhase = 0;
+
+    // Carrier particles for P-N junction animation
+    const holes = [];
+    const electrons = [];
+
+    function initParticles() {
+      holes.length = 0;
+      electrons.length = 0;
+      for (let i = 0; i < 20; i++) {
+        holes.push({
+          x: 25 + Math.random() * 175,
+          y: 45 + Math.random() * 175,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.8
+        });
+        electrons.push({
+          x: 280 + Math.random() * 175,
+          y: 45 + Math.random() * 175,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.8
+        });
+      }
+    }
+
+    // Physics Parameters (Shockley Exponential Model without flat clamping)
+    function getConfig() {
+      if (bias === 'forward') {
+        if (material === 'Si') {
+          return {
+            vMax: 0.85,
+            step: 0.01,
+            vTh: 0.70,
+            vThText: '~0.7 V',
+            iMaxGraph: 60,
+            unit: 'mA',
+            // Shockley exponential scaled smoothly: ~0.00mA below 0.50V, ~8mA at 0.70V, ~55mA at 0.85V
+            calcCurrent: (v) => {
+              if (v <= 0) return 0;
+              const Is = 1.6e-7;
+              const nVt = 0.043;
+              const val = Is * (Math.exp(v / nVt) - 1);
+              return val < 0.01 ? 0 : val;
+            }
+          };
+        } else {
+          return {
+            vMax: 0.35,
+            step: 0.01,
+            vTh: 0.20,
+            vThText: '~0.2 V',
+            iMaxGraph: 60,
+            unit: 'mA',
+            // Shockley exponential for Ge: ~0.00mA below 0.10V, ~8mA at 0.20V, ~55mA at 0.35V
+            calcCurrent: (v) => {
+              if (v <= 0) return 0;
+              const Is = 2.5e-2;
+              const nVt = 0.0455;
+              const val = Is * (Math.exp(v / nVt) - 1);
+              return val < 0.01 ? 0 : val;
+            }
+          };
+        }
+      } else {
+        // Reverse Bias (Third Quadrant: -V, -uA)
+        if (material === 'Si') {
+          return {
+            vMax: 28.0,
+            step: 0.5,
+            vBr: 25.0,
+            vThText: '~25 V (બ્રેકડાઉન)',
+            iMaxGraph: 100, // in uA
+            unit: 'µA',
+            calcCurrent: (v) => {
+              if (v <= 0) return 0;
+              // Small reverse saturation current (~1.5 uA) + exponential avalanche breakdown near 25V
+              const sat = 1.5 * (1 - Math.exp(-v / 1.5));
+              const br = v > 21 ? 0.35 * Math.exp((v - 21) * 0.78) : 0;
+              return sat + br;
+            }
+          };
+        } else {
+          return {
+            vMax: 18.0,
+            step: 0.5,
+            vBr: 15.0,
+            vThText: '~15 V (બ્રેકડાઉન)',
+            iMaxGraph: 100, // in uA
+            unit: 'µA',
+            calcCurrent: (v) => {
+              if (v <= 0) return 0;
+              // Higher reverse saturation current for Ge (~4.5 uA) + exponential breakdown near 15V
+              const sat = 4.5 * (1 - Math.exp(-v / 1.2));
+              const br = v > 11.5 ? 0.4 * Math.exp((v - 11.5) * 0.82) : 0;
+              return sat + br;
+            }
+          };
+        }
+      }
+    }
+
+    function getEffectiveValues() {
+      const cfg = getConfig();
+      if (!switchOn) {
+        return { vDiode: 0, current: 0 };
+      }
+      const vDiode = batteryV;
+      const current = cfg.calcCurrent(vDiode);
+      return { vDiode, current };
+    }
+
+    // Mode & Switch Controls
+    function setBias(newBias) {
+      stopAutoSweep();
+      bias = newBias;
+      switchOn = false;
+      batteryV = 0;
+      readings = [];
+
+      document.getElementById('btnForward').className = 'toggle-btn' + (bias === 'forward' ? ' active-bias' : '');
+      document.getElementById('btnReverse').className = 'toggle-btn' + (bias === 'reverse' ? ' active-rev' : '');
+
+      setupControlsForMode();
+      updateUI();
+    }
+
+    function setMaterial(newMat) {
+      stopAutoSweep();
+      material = newMat;
+      switchOn = false;
+      batteryV = 0;
+      readings = [];
+
+      document.getElementById('btnSi').className = 'toggle-btn' + (material === 'Si' ? ' active-mat' : '');
+      document.getElementById('btnGe').className = 'toggle-btn' + (material === 'Ge' ? ' active-mat' : '');
+
+      setupControlsForMode();
+      updateUI();
+    }
+
+    function setupControlsForMode() {
+      const cfg = getConfig();
+      const slider = document.getElementById('voltageSlider');
+      slider.min = 0;
+      slider.max = cfg.vMax;
+      slider.step = cfg.step;
+      slider.value = 0;
+
+      const matName = material === 'Si' ? 'સિલિકોન (Si)' : 'જર્મેનિયમ (Ge)';
+      const biasName = bias === 'forward' ? 'ફોરવર્ડ બાયસ' : 'રિવર્સ બાયસ';
+      const thLabel = bias === 'forward'
+        ? `થ્રેશોલ્ડ વોલ્ટેજ ${cfg.vThText}`
+        : `બ્રેકડાઉન વોલ્ટેજ ${cfg.vThText}`;
+
+      document.getElementById('topSummaryPill').textContent = `${biasName} • ${matName} (${thLabel})`;
+      document.getElementById('rangeLabel').textContent = `મર્યાદા: 0.00 V થી ${cfg.vMax.toFixed(2)} V`;
+
+      if (bias === 'forward') {
+        document.getElementById('currLabel').textContent = 'મિલિએમીટર (mA)';
+        document.getElementById('currTag').textContent = 'mA';
+        document.getElementById('currUnit').textContent = 'mA';
+        document.getElementById('currDisplay').className = 'meter-value curr-color';
+        document.getElementById('refTitle').textContent = 'થ્રેશોલ્ડ વોલ્ટેજ (કટ-ઇન વોલ્ટેજ)';
+        document.getElementById('refValue').textContent = cfg.vThText;
+        document.getElementById('quadrantPill').textContent = 'પ્રથમ ચરણ (+V, +mA)';
+        document.getElementById('tableCurrHeader').textContent = 'પ્રવાહ (mA)';
+      } else {
+        document.getElementById('currLabel').textContent = 'માઇક્રોએમીટર (µA)';
+        document.getElementById('currTag').textContent = 'µA';
+        document.getElementById('currUnit').textContent = 'µA';
+        document.getElementById('currDisplay').className = 'meter-value rev-curr-color';
+        document.getElementById('refTitle').textContent = 'બ્રેકડાઉન વોલ્ટેજ (V_BR)';
+        document.getElementById('refValue').textContent = cfg.vThText;
+        document.getElementById('quadrantPill').textContent = 'તૃતીય ચરણ (-V, -µA)';
+        document.getElementById('tableCurrHeader').textContent = 'પ્રવાહ (µA)';
+      }
+
+      renderTable();
+    }
+
+    function toggleSwitch() {
+      switchOn = !switchOn;
+      if (!switchOn) {
+        stopAutoSweep();
+      } else {
+        // Record initial 0V point if auto-record is on and table is empty
+        if (document.getElementById('autoRecordCheck').checked && readings.length === 0) {
+          recordPoint(0, 0);
+        }
+      }
+      updateUI();
+    }
+
+    function onSliderChange() {
+      const slider = document.getElementById('voltageSlider');
+      batteryV = parseFloat(slider.value);
+      if (switchOn && document.getElementById('autoRecordCheck').checked) {
+        const { vDiode, current } = getEffectiveValues();
+        recordPoint(vDiode, current);
+      }
+      updateUI();
+    }
+
+    function stepVoltage(dir) {
+      const cfg = getConfig();
+      let nextV = Math.round((batteryV + dir * cfg.step) * 100) / 100;
+      nextV = Math.max(0, Math.min(cfg.vMax, nextV));
+      batteryV = nextV;
+      document.getElementById('voltageSlider').value = batteryV;
+      if (switchOn && document.getElementById('autoRecordCheck').checked) {
+        const { vDiode, current } = getEffectiveValues();
+        recordPoint(vDiode, current);
+      }
+      updateUI();
+    }
+
+    function toggleSlowMotion() {
+      slowMotion = !slowMotion;
+      const btn = document.getElementById('btnSlow');
+      btn.className = 'btn btn-slow' + (slowMotion ? ' active' : '');
+      if (autoSweep) {
+        stopAutoSweep();
+        startAutoSweep();
+      }
+    }
+
+    function toggleAutoSweep() {
+      if (autoSweep) {
+        stopAutoSweep();
+      } else {
+        if (!switchOn) {
+          switchOn = true;
+        }
+        startAutoSweep();
+      }
+      updateUI();
+    }
+
+    function startAutoSweep() {
+      autoSweep = true;
+      const btn = document.getElementById('btnSweep');
+      btn.className = 'btn btn-amber';
+      btn.textContent = '⏸ ઓટો-સ્વીપ થોભાવો';
+
+      const intervalMs = slowMotion ? 260 : 75;
+      sweepTimer = setInterval(() => {
+        const cfg = getConfig();
+        if (batteryV >= cfg.vMax) {
+          stopAutoSweep();
+          updateUI();
+          return;
+        }
+        batteryV = Math.min(cfg.vMax, Math.round((batteryV + cfg.step) * 100) / 100);
+        document.getElementById('voltageSlider').value = batteryV;
+        if (switchOn && document.getElementById('autoRecordCheck').checked) {
+          const { vDiode, current } = getEffectiveValues();
+          recordPoint(vDiode, current);
+        }
+        updateUI();
+      }, intervalMs);
+    }
+
+    function stopAutoSweep() {
+      autoSweep = false;
+      if (sweepTimer) {
+        clearInterval(sweepTimer);
+        sweepTimer = null;
+      }
+      const btn = document.getElementById('btnSweep');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '▶ ઓટો-સ્વીપ (ધીરે ધીરે વધારો)';
+    }
+
+    function recordManualPoint() {
+      if (!switchOn) {
+        alert('મહેરબાની કરીને પહેલા પરિપથની સ્વીચ (K) પર ક્લિક કરીને પરિપથ ચાલુ (ON) કરો.');
+        return;
+      }
+      const { vDiode, current } = getEffectiveValues();
+      recordPoint(vDiode, current, true);
+      updateUI();
+    }
+
+    function recordPoint(v, i, force = false) {
+      const signedV = bias === 'forward' ? v : -v;
+      const signedI = bias === 'forward' ? i : -i;
+
+      const existingIdx = readings.findIndex(r => Math.abs(r.v - signedV) < 0.004);
+      if (existingIdx !== -1) {
+        readings[existingIdx] = { v: signedV, i: signedI };
+      } else {
+        readings.push({ v: signedV, i: signedI });
+        readings.sort((a, b) => Math.abs(a.v) - Math.abs(b.v));
+      }
+      renderTable();
+    }
+
+    function resetSimulation() {
+      stopAutoSweep();
+      switchOn = false;
+      batteryV = 0;
+      readings = [];
+      document.getElementById('voltageSlider').value = 0;
+      renderTable();
+      updateUI();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      document.getElementById('countPill').textContent = `${readings.length} રીડિંગ`;
+
+      if (readings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="empty-row">સ્વીચ (K) ચાલુ કરીને વોલ્ટેજ બદલો અથવા 'રીડિંગ નોંધો' દબાવો.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = readings.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td style="font-weight:700; color:#1e3a8a;">${r.v.toFixed(2)} V</td>
+          <td style="font-weight:700; color:${bias === 'forward' ? '#059669' : '#dc2626'};">${r.i.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function updateUI() {
+      const cfg = getConfig();
+      const { vDiode, current } = getEffectiveValues();
+
+      // Switch badge
+      const swBadge = document.getElementById('switchBadge');
+      if (switchOn) {
+        swBadge.className = 'switch-pill on';
+        swBadge.textContent = 'સ્વીચ (K): ચાલુ (ON)';
+      } else {
+        swBadge.className = 'switch-pill off';
+        swBadge.textContent = 'સ્વીચ (K): બંધ (OFF) — ક્લિક કરો';
+      }
+
+      // Meters
+      const dispV = switchOn ? (bias === 'forward' ? vDiode : -vDiode) : 0;
+      const dispI = switchOn ? (bias === 'forward' ? current : -current) : 0;
+
+      document.getElementById('voltDisplay').textContent = dispV.toFixed(2);
+      document.getElementById('currDisplay').textContent = dispI.toFixed(2);
+
+      // Status Strip & Conduction Pill
+      const statusMsg = document.getElementById('statusMessage');
+      const depBadge = document.getElementById('depletionBadge');
+      const condBadge = document.getElementById('conductionBadge');
+
+      if (!switchOn) {
+        statusMsg.textContent = 'પરિપથની સ્વીચ (K) બંધ (OFF) છે. પ્રયોગ શરૂ કરવા સ્વીચ પર ક્લિક કરીને પરિપથ ચાલુ (ON) કરો.';
+        depBadge.textContent = 'ડેપ્લેશન સ્તર: સામાન્ય (ખુલ્લો પરિપથ)';
+        depBadge.style.background = '#f1f5f9';
+        depBadge.style.color = '#334155';
+        depBadge.style.borderColor = '#cbd5e1';
+
+        condBadge.textContent = 'સ્વીચ બંધ (OFF)';
+        condBadge.style.background = '#fee2e2';
+        condBadge.style.color = '#b91c1c';
+      } else if (bias === 'forward') {
+        if (vDiode === 0) {
+          statusMsg.textContent = 'સ્વીચ (K) ચાલુ છે, પરંતુ બેટરી વોલ્ટેજ 0.00 V છે. વોલ્ટેજ ધીરે ધીરે વધારો.';
+          depBadge.textContent = 'ડેપ્લેશન સ્તર: સામાન્ય';
+          condBadge.textContent = 'શૂન્ય પ્રવાહ';
+          condBadge.style.background = '#f1f5f9';
+          condBadge.style.color = '#475569';
+        } else if (vDiode < cfg.vTh) {
+          statusMsg.textContent = `વોલ્ટેજ (${vDiode.toFixed(2)} V) થ્રેશોલ્ડ વોલ્ટેજ (${cfg.vThText}) કરતાં ઓછો હોવાથી ડેપ્લેશન સ્તર સાંકડું થાય છે, પ્રવાહ નહિવત્ છે.`;
+          depBadge.textContent = 'ડેપ્લેશન સ્તર: ઘટે છે';
+          depBadge.style.background = '#fef3c7';
+          depBadge.style.color = '#92400e';
+          condBadge.textContent = 'અવરોધક સ્થિતિ';
+          condBadge.style.background = '#fef3c7';
+          condBadge.style.color = '#92400e';
+        } else {
+          statusMsg.textContent = `થ્રેશોલ્ડ વોલ્ટેજ (${cfg.vThText}) વટાવી દીધો! ડેપ્લેશન સ્તર નાબૂદ થતાં મેજોરિટી વાહકો જંક્શન પાર કરે છે અને પ્રવાહ ઘાતાંકીય રીતે ઝડપથી વધે છે.`;
+          depBadge.textContent = 'ડેપ્લેશન સ્તર: ખૂબ પાતળું';
+          depBadge.style.background = '#d1fae5';
+          depBadge.style.color = '#065f46';
+          condBadge.textContent = 'ઝડપી વહન (Conduction)';
+          condBadge.style.background = '#d1fae5';
+          condBadge.style.color = '#065f46';
+        }
+      } else {
+        // Reverse Bias
+        if (vDiode === 0) {
+          statusMsg.textContent = 'રિવર્સ બાયસમાં સ્વીચ (K) ચાલુ છે. રિવર્સ વોલ્ટેજ ધીરે ધીરે વધારો.';
+          depBadge.textContent = 'ડેપ્લેશન સ્તર: સામાન્ય';
+          condBadge.textContent = 'શૂન્ય પ્રવાહ';
+          condBadge.style.background = '#f1f5f9';
+          condBadge.style.color = '#475569';
+        } else if (vDiode < cfg.vBr) {
+          statusMsg.textContent = `રિવર્સ વોલ્ટેજ (-${vDiode.toFixed(2)} V) વધારતા ડેપ્લેશન સ્તર પહોળું થાય છે; માત્ર અલ્પસંખ્યક વાહકોને કારણે સૂક્ષ્મ સંતૃપ્ત પ્રવાહ (µA) વહે છે.`;
+          depBadge.textContent = 'ડેપ્લેશન સ્તર: પહોળું થાય છે';
+          depBadge.style.background = '#fee2e2';
+          depBadge.style.color = '#991b1b';
+          condBadge.textContent = 'રિવર્સ સંતૃપ્ત પ્રવાહ';
+          condBadge.style.background = '#fef3c7';
+          condBadge.style.color = '#92400e';
+        } else {
+          statusMsg.textContent = `બ્રેકડાઉન વોલ્ટેજ (${cfg.vThText}) પર પહોંચતા સહસંયોજક બંધો તૂટે છે અને રિવર્સ પ્રવાહ તીવ્રતાથી વધે છે!`;
+          depBadge.textContent = 'જંક્શન બ્રેકડાઉન!';
+          depBadge.style.background = '#fecaca';
+          depBadge.style.color = '#7f1d1d';
+          condBadge.textContent = 'બ્રેકડાઉન વહન';
+          condBadge.style.background = '#fee2e2';
+          condBadge.style.color = '#b91c1c';
+        }
+      }
+
+      drawGraph();
+    }
+
+    // ==========================================
+    // 1. CIRCUIT DIAGRAM DRAWING (Zero-Gap + Switch K)
+    // ==========================================
+    function drawCircuit() {
+      const canvas = document.getElementById('circuitCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle Grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 20; x < W; x += 20) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 20; y < H; y += 20) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      const leftX = 75;
+      const rightX = 405;
+      const topY = 48;
+      const botY = 212;
+      const midY = (topY + botY) / 2;
+
+      const { current } = getEffectiveValues();
+      const wireColor = switchOn && current > 0.02 ? '#38bdf8' : '#64748b';
+
+      ctx.strokeStyle = wireColor;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // TOP WIRE: Left corner -> Ammeter (175, 48) -> Diode (305, 48) -> Right corner
+      // Ammeter center: (175, 48), radius: 18 => edges at 157 and 193
+      // Diode Anode at x=287, Cathode at x=323
+      ctx.beginPath();
+      ctx.moveTo(leftX, topY);
+      ctx.lineTo(157, topY);
+      ctx.moveTo(193, topY);
+      ctx.lineTo(287, topY);
+      ctx.moveTo(323, topY);
+      ctx.lineTo(rightX, topY);
+      ctx.stroke();
+
+      // RIGHT WIRE: Top-right -> Bottom-right
+      ctx.beginPath();
+      ctx.moveTo(rightX, topY);
+      ctx.lineTo(rightX, botY);
+      ctx.stroke();
+
+      // LEFT WIRE: Top-left -> Battery top (midY - 14), Battery bottom (midY + 14) -> Bottom-left
+      ctx.beginPath();
+      ctx.moveTo(leftX, topY);
+      ctx.lineTo(leftX, midY - 14);
+      ctx.moveTo(leftX, midY + 14);
+      ctx.lineTo(leftX, botY);
+      ctx.stroke();
+
+      // BOTTOM WIRE WITH SWITCH K:
+      // Left corner -> Switch pivot (210, 212) | Switch contact (270, 212) -> Right corner
+      const swX1 = 210;
+      const swX2 = 270;
+      ctx.beginPath();
+      ctx.moveTo(leftX, botY);
+      ctx.lineTo(swX1, botY);
+      ctx.moveTo(swX2, botY);
+      ctx.lineTo(rightX, botY);
+      ctx.stroke();
+
+      // Parallel Voltmeter Branch across Diode (from x=255 to x=355, down to y=118)
+      const vLeft = 255;
+      const vRight = 355;
+      const vY = 118;
+      const vCenterX = (vLeft + vRight) / 2;
+
+      ctx.strokeStyle = switchOn ? '#38bdf8' : '#64748b';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(vLeft, topY);
+      ctx.lineTo(vLeft, vY);
+      ctx.lineTo(vCenterX - 17, vY);
+      ctx.moveTo(vCenterX + 17, vY);
+      ctx.lineTo(vRight, vY);
+      ctx.lineTo(vRight, topY);
+      ctx.stroke();
+
+      // Junction Nodes
+      ctx.fillStyle = '#38bdf8';
+      [[vLeft, topY], [vRight, topY]].forEach(([nx, ny]) => {
+        ctx.beginPath(); ctx.arc(nx, ny, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // --- VARIABLE DC BATTERY (Left Wire) ---
+      const isFwd = bias === 'forward';
+      // Top plate
+      ctx.strokeStyle = isFwd ? '#f87171' : '#60a5fa';
+      ctx.lineWidth = isFwd ? 4 : 3;
+      ctx.beginPath();
+      ctx.moveTo(leftX - (isFwd ? 18 : 10), midY - 14);
+      ctx.lineTo(leftX + (isFwd ? 18 : 10), midY - 14);
+      ctx.stroke();
+
+      // Middle small divider
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(leftX - 8, midY - 4);
+      ctx.lineTo(leftX + 8, midY - 4);
+      ctx.moveTo(leftX - 14, midY + 5);
+      ctx.lineTo(leftX + 14, midY + 5);
+      ctx.stroke();
+
+      // Bottom plate
+      ctx.strokeStyle = isFwd ? '#60a5fa' : '#f87171';
+      ctx.lineWidth = isFwd ? 3 : 4;
+      ctx.beginPath();
+      ctx.moveTo(leftX - (isFwd ? 10 : 18), midY + 14);
+      ctx.lineTo(leftX + (isFwd ? 10 : 18), midY + 14);
+      ctx.stroke();
+
+      // Variable arrow across battery
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(leftX - 20, midY + 20);
+      ctx.lineTo(leftX + 20, midY - 20);
+      ctx.lineTo(leftX + 13, midY - 20);
+      ctx.moveTo(leftX + 20, midY - 20);
+      ctx.lineTo(leftX + 20, midY - 13);
+      ctx.stroke();
+
+      // Polarity signs (+ / -)
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('+', leftX - 28, isFwd ? midY - 10 : midY + 20);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillText('−', leftX - 28, isFwd ? midY + 20 : midY - 10);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('વેરીએબલ DC', leftX, midY + 36);
+
+      // --- AMMETER (Top Wire) ---
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(175, topY, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bias === 'forward' ? 'mA' : 'µA', 175, topY);
+
+      // --- P-N JUNCTION DIODE (Top Wire) ---
+      // Triangle (Anode at 287, Tip at 323)
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(287, topY - 14);
+      ctx.lineTo(323, topY);
+      ctx.lineTo(287, topY + 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Cathode Vertical Bar at x = 323
+      ctx.beginPath();
+      ctx.moveTo(323, topY - 14);
+      ctx.lineTo(323, topY + 14);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('ડાયોડ (D)', 305, topY - 20);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.fillText('P', 284, topY - 17);
+      ctx.fillText('N', 326, topY - 17);
+
+      // --- VOLTMETER (Parallel) ---
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(vCenterX, vY, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('V', vCenterX, vY);
+
+      // --- CLICKABLE SWITCH K (Bottom Wire) ---
+      // Interactive Hitbox Highlight
+      ctx.fillStyle = switchOn ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.14)';
+      ctx.strokeStyle = switchOn ? 'rgba(16, 185, 129, 0.45)' : 'rgba(239, 68, 68, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(swX1 - 16, botY - 34, (swX2 - swX1) + 32, 68, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Switch Terminals
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(swX1, botY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(swX2, botY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Switch Lever Blade
+      ctx.strokeStyle = switchOn ? '#10b981' : '#f87171';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(swX1, botY);
+      if (switchOn) {
+        ctx.lineTo(swX2, botY);
+      } else {
+        ctx.lineTo(swX2 - 8, botY - 24);
+      }
+      ctx.stroke();
+
+      // Switch Status Text right next to Switch
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = switchOn ? '#34d399' : '#fca5a5';
+      ctx.fillText(
+        switchOn ? 'સ્વીચ (K): ચાલુ (ON)' : 'સ્વીચ (K): બંધ (OFF)',
+        (swX1 + swX2) / 2,
+        botY + 25
+      );
+
+      // --- ANIMATED CURRENT DOTS AROUND ENTIRE CLOSED LOOP ---
+      if (switchOn && current > 0.01) {
+        const speedFactor = slowMotion ? 0.25 : 1.0;
+        const baseSpeed = bias === 'forward'
+          ? Math.min(3.2, 0.35 + (current / 60) * 2.8)
+          : Math.min(2.2, 0.25 + (current / 100) * 1.9);
+
+        flowPhase = (flowPhase + baseSpeed * speedFactor) % 1000;
+
+        // Perimeter points clockwise: (75,48) -> (405,48) -> (405,212) -> (75,212) -> (75,48)
+        const topLen = rightX - leftX;     // 330
+        const rightLen = botY - topY;      // 164
+        const botLen = rightX - leftX;     // 330
+        const leftLen = botY - topY;       // 164
+        const totalPerim = topLen + rightLen + botLen + leftLen; // 988
+
+        const numDots = 18;
+        const spacing = totalPerim / numDots;
+        const dir = bias === 'forward' ? 1 : -1;
+
+        ctx.fillStyle = bias === 'forward' ? '#fbbf24' : '#fb7185';
+        for (let i = 0; i < numDots; i++) {
+          let d = ((i * spacing) + dir * flowPhase * 2.5) % totalPerim;
+          if (d < 0) d += totalPerim;
+
+          let px = 0, py = 0;
+          if (d < topLen) {
+            px = leftX + d;
+            py = topY;
+          } else if (d < topLen + rightLen) {
+            px = rightX;
+            py = topY + (d - topLen);
+          } else if (d < topLen + rightLen + botLen) {
+            px = rightX - (d - topLen - rightLen);
+            py = botY;
+          } else {
+            px = leftX;
+            py = botY - (d - topLen - rightLen - botLen);
+          }
+
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // ==========================================
+    // 2. P-N JUNCTION INTERNAL VIEW DRAWING
+    // ==========================================
+    function drawJunction() {
+      const canvas = document.getElementById('junctionCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const { vDiode, current } = getEffectiveValues();
+      const cfg = getConfig();
+
+      // Calculate Depletion Layer Width
+      let depHalfW = 36; // default neutral width
+      if (switchOn) {
+        if (bias === 'forward') {
+          const ratio = Math.min(1, vDiode / cfg.vTh);
+          depHalfW = Math.max(5, 36 * (1 - 0.86 * ratio));
+        } else {
+          const ratio = Math.min(1, vDiode / cfg.vMax);
+          depHalfW = 36 + 44 * ratio;
+        }
+      }
+
+      const midX = W / 2;
+
+      // P-Region Background
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+      ctx.fillRect(10, 32, midX - 10, H - 42);
+
+      // N-Region Background
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+      ctx.fillRect(midX, 32, W - midX - 10, H - 42);
+
+      // Depletion Region Shading
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+      ctx.fillRect(midX - depHalfW, 32, depHalfW * 2, H - 42);
+
+      // Depletion Boundaries
+      ctx.strokeStyle = '#fbbf24';
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(midX - depHalfW, 32);
+      ctx.lineTo(midX - depHalfW, H - 10);
+      ctx.moveTo(midX + depHalfW, 32);
+      ctx.lineTo(midX + depHalfW, H - 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Metallurgical Junction Line
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(midX, 32);
+      ctx.lineTo(midX, H - 10);
+      ctx.stroke();
+
+      // Top Header Labels
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('P-પ્રકાર (હોલ્સ +)', midX / 2 + 5, 21);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillText('N-પ્રકાર (ઇલેક્ટ્રોન -)', midX + (midX / 2) - 5, 21);
+
+      // Immobile Ions inside Depletion Zone
+      ctx.font = 'bold 12px monospace';
+      for (let y = 55; y <= H - 25; y += 38) {
+        if (depHalfW > 12) {
+          ctx.fillStyle = 'rgba(248, 113, 113, 0.65)';
+          ctx.fillText('⊖', midX - depHalfW / 2, y);
+          ctx.fillStyle = 'rgba(96, 165, 250, 0.65)';
+          ctx.fillText('⊕', midX + depHalfW / 2, y);
+        }
+      }
+
+      // Animate & Draw Carriers
+      const speedMult = slowMotion ? 0.25 : 1.0;
+
+      // Holes (Red hollow circles)
+      holes.forEach(h => {
+        if (switchOn && bias === 'forward' && vDiode >= cfg.vTh * 0.85) {
+          const drift = (0.8 + (current / 60) * 2.5) * speedMult;
+          h.x += drift;
+          if (h.x > W - 20) h.x = 18;
+        } else if (switchOn && bias === 'reverse') {
+          h.x += (h.vx * 0.5) * speedMult;
+          if (h.x > midX - depHalfW - 8) h.x = midX - depHalfW - 8;
+          if (h.x < 18) h.x = 18;
+        } else {
+          h.x += h.vx * speedMult;
+          if (h.x > midX - depHalfW - 6) h.vx = -Math.abs(h.vx);
+          if (h.x < 18) h.vx = Math.abs(h.vx);
+        }
+
+        h.y += h.vy * speedMult;
+        if (h.y < 42) h.vy = Math.abs(h.vy);
+        if (h.y > H - 18) h.vy = -Math.abs(h.vy);
+
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 5.5, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Electrons (Blue solid dots)
+      electrons.forEach(e => {
+        if (switchOn && bias === 'forward' && vDiode >= cfg.vTh * 0.85) {
+          const drift = (0.8 + (current / 60) * 2.5) * speedMult;
+          e.x -= drift;
+          if (e.x < 20) e.x = W - 18;
+        } else if (switchOn && bias === 'reverse') {
+          e.x += (e.vx * 0.5) * speedMult;
+          if (e.x < midX + depHalfW + 8) e.x = midX + depHalfW + 8;
+          if (e.x > W - 18) e.x = W - 18;
+        } else {
+          e.x += e.vx * speedMult;
+          if (e.x < midX + depHalfW + 6) e.vx = Math.abs(e.vx);
+          if (e.x > W - 18) e.vx = -Math.abs(e.vx);
+        }
+
+        e.y += e.vy * speedMult;
+        if (e.y < 42) e.vy = Math.abs(e.vy);
+        if (e.y > H - 18) e.vy = -Math.abs(e.vy);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // ==========================================
+    // 3. LIVE V-I GRAPH DRAWING (No flat high-V clamping)
+    // ==========================================
+    function drawGraph() {
+      const canvas = document.getElementById('graphCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const cfg = getConfig();
+      const { vDiode, current } = getEffectiveValues();
+
+      const padL = 56;
+      const padR = 26;
+      const padT = 26;
+      const padB = 44;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      const steps = 5;
+      for (let i = 0; i <= steps; i++) {
+        const gx = padL + (plotW * i) / steps;
+        const gy = padT + (plotH * i) / steps;
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      }
+
+      if (bias === 'forward') {
+        // FIRST QUADRANT (+V right, +I up)
+        const originX = padL;
+        const originY = padT + plotH;
+
+        // Axes
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(originX, padT);
+        ctx.lineTo(originX, originY);
+        ctx.lineTo(padL + plotW, originY);
+        ctx.stroke();
+
+        // Axis Ticks & Labels
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        for (let i = 0; i <= steps; i++) {
+          const valV = (cfg.vMax * i) / steps;
+          const x = originX + (plotW * i) / steps;
+          ctx.fillText(valV.toFixed(2), x, originY + 18);
+
+          const valI = (cfg.iMaxGraph * i) / steps;
+          const y = originY - (plotH * i) / steps;
+          ctx.textAlign = 'right';
+          ctx.fillText(Math.round(valI), originX - 8, y + 4);
+          ctx.textAlign = 'center';
+        }
+
+        // Axis Titles
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('ફોરવર્ડ વોલ્ટેજ V (Volts) →', originX + plotW / 2, H - 8);
+
+        ctx.save();
+        ctx.translate(16, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('ફોરવર્ડ પ્રવાહ I (mA) →', 0, 0);
+        ctx.restore();
+
+        // Threshold Voltage Dashed Marker
+        const thX = originX + (cfg.vTh / cfg.vMax) * plotW;
+        ctx.strokeStyle = '#d97706';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(thX, padT);
+        ctx.lineTo(thX, originY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`થ્રેશોલ્ડ વોલ્ટેજ ${cfg.vThText}`, Math.min(thX + 6, padL + plotW - 140), padT + 14);
+
+        // Plot Curve up to current applied voltage (if switch is ON)
+        if (switchOn && vDiode > 0) {
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const samples = 120;
+          for (let s = 0; s <= samples; s++) {
+            const vSample = (vDiode * s) / samples;
+            const iSample = cfg.calcCurrent(vSample);
+            const px = originX + (vSample / cfg.vMax) * plotW;
+            const py = originY - Math.min(1, iSample / cfg.iMaxGraph) * plotH;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Live Operating Point Dot
+          const curX = originX + (vDiode / cfg.vMax) * plotW;
+          const curY = originY - Math.min(1, current / cfg.iMaxGraph) * plotH;
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // Recorded Points
+        readings.forEach(r => {
+          if (r.v >= 0) {
+            const rx = originX + (r.v / cfg.vMax) * plotW;
+            const ry = originY - Math.min(1, r.i / cfg.iMaxGraph) * plotH;
+            ctx.fillStyle = '#059669';
+            ctx.beginPath();
+            ctx.arc(rx, ry, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+      } else {
+        // THIRD QUADRANT (-V left, -I down)
+        const originX = padL + plotW;
+        const originY = padT;
+
+        // Axes (Top = 0 I, Right = 0 V)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, originY);
+        ctx.lineTo(originX, originY);
+        ctx.lineTo(originX, padT + plotH);
+        ctx.stroke();
+
+        // Ticks & Labels
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        for (let i = 0; i <= steps; i++) {
+          const valV = (cfg.vMax * i) / steps;
+          const x = originX - (plotW * i) / steps;
+          ctx.fillText(valV === 0 ? '0' : `-${valV.toFixed(1)}`, x, originY - 8);
+
+          const valI = (cfg.iMaxGraph * i) / steps;
+          const y = originY + (plotH * i) / steps;
+          ctx.textAlign = 'left';
+          ctx.fillText(valI === 0 ? '0' : `-${Math.round(valI)}`, originX + 6, y + 4);
+          ctx.textAlign = 'center';
+        }
+
+        // Axis Titles
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('← રિવર્સ વોલ્ટેજ -V (Volts)', padL + plotW / 2, H - 8);
+
+        ctx.save();
+        ctx.translate(16, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('← રિવર્સ પ્રવાહ -I (µA)', 0, 0);
+        ctx.restore();
+
+        // Breakdown Marker
+        const brX = originX - (cfg.vBr / cfg.vMax) * plotW;
+        ctx.strokeStyle = '#dc2626';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(brX, originY);
+        ctx.lineTo(brX, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`બ્રેકડાઉન -${cfg.vBr}V`, brX + 6, padT + plotH - 12);
+
+        // Plot Reverse Curve
+        if (switchOn && vDiode > 0) {
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const samples = 120;
+          for (let s = 0; s <= samples; s++) {
+            const vSample = (vDiode * s) / samples;
+            const iSample = cfg.calcCurrent(vSample);
+            const px = originX - (vSample / cfg.vMax) * plotW;
+            const py = originY + Math.min(1, iSample / cfg.iMaxGraph) * plotH;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Live Operating Point
+          const curX = originX - (vDiode / cfg.vMax) * plotW;
+          const curY = originY + Math.min(1, current / cfg.iMaxGraph) * plotH;
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // Recorded Points
+        readings.forEach(r => {
+          if (r.v <= 0) {
+            const rx = originX - (Math.abs(r.v) / cfg.vMax) * plotW;
+            const ry = originY + Math.min(1, Math.abs(r.i) / cfg.iMaxGraph) * plotH;
+            ctx.fillStyle = '#059669';
+            ctx.beginPath();
+            ctx.arc(rx, ry, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+    }
+
+    // Main Animation Loop
+    function animate() {
+      drawCircuit();
+      drawJunction();
+      requestAnimationFrame(animate);
+    }
+
+    // Initialize
+    initParticles();
+    setupControlsForMode();
+    updateUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
