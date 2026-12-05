@@ -729,6 +729,20 @@
   </div>
 
   <script>
+    // HiDPI / Retina Canvas Setup for Razor-Sharp Rendering on Mobile & Tablet
+    function setupCrispCanvas(canvas, logicalW, logicalH) {
+      const dpr = Math.max(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(logicalW * dpr);
+      const targetH = Math.round(logicalH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W: logicalW, H: logicalH };
+    }
+
     // State Variables
     let bias = 'forward';       // 'forward' | 'reverse'
     let material = 'Si';        // 'Si' | 'Ge'
@@ -1158,9 +1172,7 @@
     // ==========================================
     function drawCircuit() {
       const canvas = document.getElementById('circuitCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
+      const { ctx, W, H } = setupCrispCanvas(canvas, 480, 270);
       ctx.clearRect(0, 0, W, H);
 
       // Subtle Grid
@@ -1333,13 +1345,15 @@
       ctx.stroke();
 
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('ડાયોડ (D)', 305, topY - 20);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('P', 284, topY - 17);
-      ctx.fillText('N', 326, topY - 17);
+      ctx.fillText('ડાયોડ (D)', 305, topY - 24);
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('P', 276, topY - 9);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillText('N', 334, topY - 9);
 
       // --- VOLTMETER (Parallel) ---
       ctx.fillStyle = '#0f172a';
@@ -1454,9 +1468,7 @@
     // ==========================================
     function drawJunction() {
       const canvas = document.getElementById('junctionCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
+      const { ctx, W, H } = setupCrispCanvas(canvas, 480, 270);
       ctx.clearRect(0, 0, W, H);
 
       const { vDiode, current } = getEffectiveValues();
@@ -1589,9 +1601,7 @@
     // ==========================================
     function drawGraph() {
       const canvas = document.getElementById('graphCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
+      const { ctx, W, H } = setupCrispCanvas(canvas, 560, 310);
       ctx.clearRect(0, 0, W, H);
 
       const cfg = getConfig();
@@ -1823,6 +1833,7 @@
     }
 
     // Initialize
+    window.addEventListener('resize', drawGraph);
     initParticles();
     setupControlsForMode();
     updateUI();
