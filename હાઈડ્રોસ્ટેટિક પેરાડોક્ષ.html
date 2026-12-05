@@ -158,6 +158,8 @@
       width: 100%;
       height: 100%;
       touch-action: none;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
     /* Bottom Control Dock */
@@ -301,7 +303,7 @@
   <script>
     (function () {
       const canvas = document.getElementById('simCanvas');
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
       const container = document.getElementById('canvasContainer');
 
       const hudHeight = document.getElementById('hudHeight');
@@ -374,8 +376,16 @@
           radius: 15
         },
         layout: null,
-        tapHitBox: { x: 0, y: 0, w: 90, h: 70 }
+        tapHitBox: { x: 0, y: 0, w: 90, h: 70 },
+        lastHudHeight: '',
+        lastHudDensity: '',
+        lastHudPressure: '',
+        dirty: true
       };
+
+      // Offscreen static background cache (grid + left ruler) for zero per-frame overhead
+      const bgCacheCanvas = document.createElement('canvas');
+      const bgCacheCtx = bgCacheCanvas.getContext('2d');
 
       // Initialize flow particles inside bottom manifold
       for (let i = 0; i < 28; i++) {
@@ -385,87 +395,6 @@
           size: 1.8 + Math.random() * 1.6
         });
       }
-
-      function computeLayout() {
-        const w = container.clientWidth;
-        const h = container.clientHeight;
-        const isNarrow = w < 520;
-
-        const leftMargin = isNarrow ? 44 : 68;
-        const rightMargin = isNarrow ? 16 : 32;
-        const usableW = Math.max(220, w - leftMargin - rightMargin);
-
-        const topTapSpace = Math.max(58, Math.min(82, h * 0.14));
-        const labelSpace = 28;
-        const bottomGaugeSpace = isNarrow ? 64 : 74;
-        const manifoldH = Math.max(14, Math.min(20, h * 0.032));
-
-        const vesselTopY = topTapSpace + labelSpace;
-        const vesselBottomY = Math.max(vesselTopY + 110, h - bottomGaugeSpace - manifoldH);
-        const vesselH = vesselBottomY - vesselTopY;
-
-        const manifoldTopY = vesselBottomY;
-        const manifoldBotY = manifoldTopY + manifoldH;
-
-        const colW = usableW / 5;
-        const baseNeckW = Math.max(12, Math.min(22, colW * 0.26));
-
-        const vessels = VESSEL_DEFS.map((def, idx) => {
-          const cx = leftMargin + colW * (idx + 0.5);
-          return {
-            ...def,
-            cx,
-            colW,
-            neckW: baseNeckW,
-            topY: vesselTopY,
-            botY: vesselBottomY,
-            h: vesselH
-          };
-        });
-
-        // Tap positioned directly above Vessel A's center
-        const tapNozzleX = vessels[0].cx;
-        const tapNozzleY = Math.max(36, topTapSpace * 0.68);
-
-        state.layout = {
-          w,
-          h,
-          isNarrow,
-          leftMargin,
-          rightMargin,
-          vesselTopY,
-          vesselBottomY,
-          vesselH,
-          manifoldTopY,
-          manifoldBotY,
-          manifoldH,
-          manifoldLeftX: vessels[0].cx - baseNeckW * 0.85,
-          manifoldRightX: vessels[4].cx + baseNeckW * 0.85,
-          vessels,
-          tapNozzleX,
-          tapNozzleY
-        };
-
-        state.tapHitBox = {
-          x: tapNozzleX - 58,
-          y: tapNozzleY - 36,
-          w: 96,
-          h: 64
-        };
-      }
-
-      function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = container.clientWidth;
-        const h = container.clientHeight;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        computeLayout();
-      }
-
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
 
       // Returns left and right X boundaries of a vessel at normalized height u in [0, 1] (0 = bottom, 1 = top)
       function getVesselHalfWidths(idx, u, colW, neckW) {
@@ -504,42 +433,183 @@
         }
       }
 
-      function traceVesselPath(v, idx) {
+      // Precompute Path2D objects per vessel on resize so clipping and stroking are GPU-fast
+      function buildVesselPath2D(v, idx) {
+        const path = new Path2D();
         const steps = 40;
         const neckHalf = v.neckW * 0.5;
-        ctx.beginPath();
-        // Start from bottom-left neck opening
-        ctx.moveTo(v.cx - neckHalf, v.botY);
 
-        // Left wall going up (u: 0 -> 1)
+        path.moveTo(v.cx - neckHalf, v.botY);
+
         for (let i = 0; i <= steps; i++) {
           const u = i / steps;
           const y = v.botY - u * v.h;
           const { left } = getVesselHalfWidths(idx, u, v.colW, v.neckW);
-          ctx.lineTo(v.cx + left, y);
+          path.lineTo(v.cx + left, y);
         }
 
-        // Top opening left to right
         const topBounds = getVesselHalfWidths(idx, 1, v.colW, v.neckW);
-        ctx.lineTo(v.cx + topBounds.right, v.topY);
+        path.lineTo(v.cx + topBounds.right, v.topY);
 
-        // Right wall going down (u: 1 -> 0)
         for (let i = steps; i >= 0; i--) {
           const u = i / steps;
           const y = v.botY - u * v.h;
           const { right } = getVesselHalfWidths(idx, u, v.colW, v.neckW);
-          ctx.lineTo(v.cx + right, y);
+          path.lineTo(v.cx + right, y);
         }
 
-        // Bottom-right neck opening
-        ctx.lineTo(v.cx + neckHalf, v.botY);
+        path.lineTo(v.cx + neckHalf, v.botY);
+
+        const closedPath = new Path2D(path);
+        closedPath.closePath();
+
+        return { openPath: path, closedPath, topBounds };
       }
+
+      function rebuildStaticBackgroundCache(dpr) {
+        const L = state.layout;
+        if (!L) return;
+        bgCacheCanvas.width = Math.round(L.w * dpr);
+        bgCacheCanvas.height = Math.round(L.h * dpr);
+        bgCacheCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgCacheCtx.clearRect(0, 0, L.w, L.h);
+
+        // Subtle engineering grid
+        bgCacheCtx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        bgCacheCtx.lineWidth = 1;
+        const step = 28;
+        bgCacheCtx.beginPath();
+        for (let x = L.leftMargin; x < L.w; x += step) {
+          bgCacheCtx.moveTo(x, 0);
+          bgCacheCtx.lineTo(x, L.h);
+        }
+        for (let y = L.vesselBottomY; y > 0; y -= step) {
+          bgCacheCtx.moveTo(0, y);
+          bgCacheCtx.lineTo(L.w, y);
+        }
+        bgCacheCtx.stroke();
+
+        // Left vertical height scale (0 cm to 20 cm)
+        const rulerX = L.leftMargin - (L.isNarrow ? 10 : 16);
+        bgCacheCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        bgCacheCtx.fillStyle = '#94a3b8';
+        bgCacheCtx.font = `${L.isNarrow ? 10 : 11}px system-ui, sans-serif`;
+        bgCacheCtx.textAlign = 'right';
+        bgCacheCtx.textBaseline = 'middle';
+
+        bgCacheCtx.beginPath();
+        bgCacheCtx.moveTo(rulerX, L.vesselTopY);
+        bgCacheCtx.lineTo(rulerX, L.vesselBottomY);
+        for (let cm = 0; cm <= MAX_HEIGHT_CM; cm += 2) {
+          const u = cm / MAX_HEIGHT_CM;
+          const y = L.vesselBottomY - u * L.vesselH;
+          const isMajor = cm % 5 === 0;
+          const tickLen = isMajor ? 8 : 4;
+          bgCacheCtx.moveTo(rulerX - tickLen, y);
+          bgCacheCtx.lineTo(rulerX, y);
+          if (isMajor) {
+            bgCacheCtx.fillText(`${cm}cm`, rulerX - tickLen - 3, y);
+          }
+        }
+        bgCacheCtx.stroke();
+      }
+
+      function computeLayout() {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        const isNarrow = w < 520;
+
+        const leftMargin = isNarrow ? 44 : 68;
+        const rightMargin = isNarrow ? 16 : 32;
+        const usableW = Math.max(220, w - leftMargin - rightMargin);
+
+        const topTapSpace = Math.max(58, Math.min(82, h * 0.14));
+        const labelSpace = 28;
+        const bottomGaugeSpace = isNarrow ? 64 : 74;
+        const manifoldH = Math.max(14, Math.min(20, h * 0.032));
+
+        const vesselTopY = topTapSpace + labelSpace;
+        const vesselBottomY = Math.max(vesselTopY + 110, h - bottomGaugeSpace - manifoldH);
+        const vesselH = vesselBottomY - vesselTopY;
+
+        const manifoldTopY = vesselBottomY;
+        const manifoldBotY = manifoldTopY + manifoldH;
+
+        const colW = usableW / 5;
+        const baseNeckW = Math.max(12, Math.min(22, colW * 0.26));
+
+        const vessels = VESSEL_DEFS.map((def, idx) => {
+          const cx = leftMargin + colW * (idx + 0.5);
+          const v = {
+            ...def,
+            cx,
+            colW,
+            neckW: baseNeckW,
+            topY: vesselTopY,
+            botY: vesselBottomY,
+            h: vesselH
+          };
+          const cached = buildVesselPath2D(v, idx);
+          v.openPath = cached.openPath;
+          v.closedPath = cached.closedPath;
+          v.topBounds = cached.topBounds;
+          return v;
+        });
+
+        // Tap positioned directly above Vessel A's center
+        const tapNozzleX = vessels[0].cx;
+        const tapNozzleY = Math.max(36, topTapSpace * 0.68);
+
+        state.layout = {
+          w,
+          h,
+          isNarrow,
+          leftMargin,
+          rightMargin,
+          vesselTopY,
+          vesselBottomY,
+          vesselH,
+          manifoldTopY,
+          manifoldBotY,
+          manifoldH,
+          manifoldLeftX: vessels[0].cx - baseNeckW * 0.85,
+          manifoldRightX: vessels[4].cx + baseNeckW * 0.85,
+          vessels,
+          tapNozzleX,
+          tapNozzleY
+        };
+
+        state.tapHitBox = {
+          x: tapNozzleX - 58,
+          y: tapNozzleY - 36,
+          w: 96,
+          h: 64
+        };
+        state.dirty = true;
+      }
+
+      function resizeCanvas() {
+        // Cap DPR at 1.5 on mobile/high-DPI screens to eliminate mobile GPU fill-rate lag while keeping crisp text
+        const rawDpr = window.devicePixelRatio || 1;
+        const dpr = Math.min(rawDpr, 1.5);
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        computeLayout();
+        rebuildStaticBackgroundCache(dpr);
+      }
+
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      resizeCanvas();
 
       function toggleTap() {
         if (!state.tapOpen && state.levelCm >= MAX_HEIGHT_CM) {
           state.levelCm = 0;
         }
         state.tapOpen = !state.tapOpen;
+        state.dirty = true;
         updateUIControls();
       }
 
@@ -549,10 +619,11 @@
         state.levelCm = 0.0;
         state.streamProgress = 0;
         state.waveAmp = 0;
-        state.drops = [];
-        state.ripples = [];
+        state.drops.length = 0;
+        state.ripples.length = 0;
         state.probe.xRatio = 0.88;
         state.probe.yRatio = 0.25;
+        state.dirty = true;
         updateUIControls();
       }
 
@@ -582,6 +653,7 @@
           btnSlow.textContent = '🐢 ધીમી ગતિ: બંધ';
           btnSlow.classList.remove('active');
         }
+        state.dirty = true;
       }
 
       btnTap.addEventListener('click', toggleTap);
@@ -596,6 +668,7 @@
           fluidBtns.forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           state.fluidKey = btn.dataset.fluid;
+          state.dirty = true;
         });
       });
 
@@ -621,6 +694,7 @@
         const dist = Math.hypot(pos.x - px, pos.y - py);
         if (dist <= 30) {
           state.probe.dragging = true;
+          state.dirty = true;
           return;
         }
 
@@ -643,10 +717,14 @@
 
         state.probe.xRatio = clampedX / w;
         state.probe.yRatio = clampedY / h;
+        state.dirty = true;
       }
 
       function onPointerUp() {
-        state.probe.dragging = false;
+        if (state.probe.dragging) {
+          state.probe.dragging = false;
+          state.dirty = true;
+        }
       }
 
       canvas.addEventListener('mousedown', onPointerDown);
@@ -666,13 +744,22 @@
 
         // Smooth tap valve rotation
         const targetAngle = state.tapOpen ? 1 : 0;
-        state.tapAngle += (targetAngle - state.tapAngle) * Math.min(1, dt * 14);
+        if (Math.abs(targetAngle - state.tapAngle) > 0.002) {
+          state.tapAngle += (targetAngle - state.tapAngle) * Math.min(1, dt * 14);
+          state.dirty = true;
+        } else {
+          state.tapAngle = targetAngle;
+        }
 
         // Stream animation
         if (state.tapOpen && state.levelCm < MAX_HEIGHT_CM) {
-          state.streamProgress = Math.min(1, state.streamProgress + effDt * 4.5);
-        } else {
+          if (state.streamProgress < 1) {
+            state.streamProgress = Math.min(1, state.streamProgress + effDt * 4.5);
+          }
+          state.dirty = true;
+        } else if (state.streamProgress > 0) {
           state.streamProgress = Math.max(0, state.streamProgress - effDt * 5.5);
+          state.dirty = true;
         }
 
         // Fill vessels equally
@@ -681,9 +768,10 @@
             const fillRateCmPerSec = 2.4;
             state.levelCm = Math.min(MAX_HEIGHT_CM, state.levelCm + fillRateCmPerSec * effDt);
             state.waveAmp = Math.min(2.6, state.waveAmp + effDt * 6);
+            state.dirty = true;
 
-            // Spawn splashes in Vessel A
-            if (state.layout && state.streamProgress > 0.85 && Math.random() < 0.55 * timeScale) {
+            // Spawn splashes in Vessel A (capped at 24 active particles for zero GC stutter)
+            if (state.layout && state.streamProgress > 0.85 && state.drops.length < 24 && Math.random() < 0.55 * timeScale) {
               const vA = state.layout.vessels[0];
               const fillRatio = state.levelCm / MAX_HEIGHT_CM;
               const surfY = vA.botY - fillRatio * vA.h;
@@ -700,93 +788,64 @@
             state.tapOpen = false;
             updateUIControls();
           }
-        } else {
+        } else if (state.waveAmp > 0) {
           state.waveAmp = Math.max(0, state.waveAmp - dt * 2.5);
+          state.dirty = true;
         }
 
-        state.wavePhase += effDt * 7.5;
+        if (state.waveAmp > 0.01) {
+          state.wavePhase += effDt * 7.5;
+        }
 
         // Update splash drops
-        for (let i = state.drops.length - 1; i >= 0; i--) {
-          const d = state.drops[i];
-          d.x += d.vx * effDt;
-          d.y += d.vy * effDt;
-          d.vy += 160 * effDt;
-          d.life -= effDt * 2.4;
-          if (d.life <= 0) state.drops.splice(i, 1);
+        if (state.drops.length > 0) {
+          for (let i = state.drops.length - 1; i >= 0; i--) {
+            const d = state.drops[i];
+            d.x += d.vx * effDt;
+            d.y += d.vy * effDt;
+            d.vy += 160 * effDt;
+            d.life -= effDt * 2.4;
+            if (d.life <= 0) state.drops.splice(i, 1);
+          }
+          state.dirty = true;
         }
 
         // Update manifold flow particles when filling
         if (state.tapOpen && state.levelCm < MAX_HEIGHT_CM) {
-          for (const p of state.manifoldParticles) {
+          for (let i = 0; i < state.manifoldParticles.length; i++) {
+            const p = state.manifoldParticles[i];
             p.t += effDt * 0.45;
             if (p.t > 1) p.t -= 1;
           }
         }
 
-        // Update HUD telemetry
+        // Update HUD telemetry only when string values actually change (avoids layout thrashing)
         const fluid = FLUIDS[state.fluidKey];
         const heightMeters = state.levelCm / 100;
         const pressureKpa = (fluid.density * GRAVITY * heightMeters) / 1000;
 
-        hudHeight.textContent = `${state.levelCm.toFixed(1)} cm`;
-        hudDensity.textContent = `${fluid.density} kg/m³`;
-        hudPressure.textContent = `${pressureKpa.toFixed(2)} kPa`;
+        const hStr = `${state.levelCm.toFixed(1)} cm`;
+        const dStr = `${fluid.density} kg/m³`;
+        const pStr = `${pressureKpa.toFixed(2)} kPa`;
+
+        if (hStr !== state.lastHudHeight) {
+          hudHeight.textContent = hStr;
+          state.lastHudHeight = hStr;
+        }
+        if (dStr !== state.lastHudDensity) {
+          hudDensity.textContent = dStr;
+          state.lastHudDensity = dStr;
+        }
+        if (pStr !== state.lastHudPressure) {
+          hudPressure.textContent = pStr;
+          state.lastHudPressure = pStr;
+        }
       }
 
       // Drawing Helpers
       function drawGridAndRuler() {
-        const { w, h, leftMargin, vesselTopY, vesselBottomY, vesselH, isNarrow } = state.layout;
-
-        // Subtle engineering grid
-        ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-        ctx.lineWidth = 1;
-        const step = 28;
-        for (let x = leftMargin; x < w; x += step) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, h);
-          ctx.stroke();
-        }
-        for (let y = vesselBottomY; y > 0; y -= step) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // Left vertical height scale (0 cm to 20 cm)
-        const rulerX = leftMargin - (isNarrow ? 10 : 16);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = `${isNarrow ? 10 : 11}px system-ui, sans-serif`;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-
-        ctx.beginPath();
-        ctx.moveTo(rulerX, vesselTopY);
-        ctx.lineTo(rulerX, vesselBottomY);
-        ctx.stroke();
-
-        for (let cm = 0; cm <= MAX_HEIGHT_CM; cm += 2) {
-          const u = cm / MAX_HEIGHT_CM;
-          const y = vesselBottomY - u * vesselH;
-          const isMajor = cm % 5 === 0;
-          const tickLen = isMajor ? 8 : 4;
-
-          ctx.beginPath();
-          ctx.moveTo(rulerX - tickLen, y);
-          ctx.lineTo(rulerX, y);
-          ctx.stroke();
-
-          if (isMajor) {
-            ctx.fillText(`${cm}cm`, rulerX - tickLen - 3, y);
-          }
-        }
-        ctx.restore();
+        const L = state.layout;
+        ctx.drawImage(bgCacheCanvas, 0, 0, L.w, L.h);
       }
 
       function drawManifoldAndVessels() {
@@ -814,53 +873,58 @@
           );
           ctx.fill();
 
-          // Flow particles inside bottom manifold
+          // Flow particles inside bottom manifold (batched in single path)
           ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
           const span = L.manifoldRightX - L.manifoldLeftX - 16;
-          for (const p of state.manifoldParticles) {
+          ctx.beginPath();
+          for (let i = 0; i < state.manifoldParticles.length; i++) {
+            const p = state.manifoldParticles[i];
             const px = L.manifoldLeftX + 8 + p.t * span;
             const py = L.manifoldTopY + L.manifoldH * 0.5 + p.offsetY * (L.manifoldH * 0.55);
-            ctx.beginPath();
+            ctx.moveTo(px + p.size, py);
             ctx.arc(px, py, p.size, 0, Math.PI * 2);
-            ctx.fill();
           }
+          ctx.fill();
           ctx.restore();
         }
 
-        // 2. Draw Each Vessel (Interior Glass Tint, Fluid Fill, Crisp High-Contrast Glass Walls)
-        L.vessels.forEach((v, idx) => {
-          // A. Subtle interior glass fill so empty vessels look clearly defined
-          ctx.save();
-          traceVesselPath(v, idx);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(148, 197, 255, 0.07)';
-          ctx.fill();
-          ctx.restore();
+        // Shared vertical fluid gradient across all vessels
+        let fGrad = null;
+        if (state.levelCm > 0.01) {
+          fGrad = ctx.createLinearGradient(0, fluidSurfaceY, 0, L.vesselBottomY);
+          fGrad.addColorStop(0, fluid.topColor);
+          fGrad.addColorStop(0.55, fluid.midColor);
+          fGrad.addColorStop(1, fluid.botColor);
+        }
 
-          // B. Fluid inside this vessel clipped to vessel interior
+        // 2. Draw Each Vessel (Interior Glass Tint, Fluid Fill, Crisp High-Contrast Glass Walls)
+        for (let idx = 0; idx < L.vessels.length; idx++) {
+          const v = L.vessels[idx];
+
+          // A. Subtle interior glass fill so empty vessels look clearly defined
+          ctx.fillStyle = 'rgba(148, 197, 255, 0.07)';
+          ctx.fill(v.closedPath);
+
+          // B. Fluid inside this vessel clipped to cached Path2D
           if (state.levelCm > 0.01) {
             ctx.save();
-            traceVesselPath(v, idx);
-            ctx.closePath();
-            ctx.clip();
+            ctx.clip(v.closedPath);
 
-            const fGrad = ctx.createLinearGradient(0, fluidSurfaceY, 0, v.botY);
-            fGrad.addColorStop(0, fluid.topColor);
-            fGrad.addColorStop(0.55, fluid.midColor);
-            fGrad.addColorStop(1, fluid.botColor);
             ctx.fillStyle = fGrad;
-
             ctx.beginPath();
             ctx.moveTo(v.cx - v.colW, v.botY + 4);
             ctx.lineTo(v.cx - v.colW, fluidSurfaceY);
 
-            // Subtle wave on top surface
-            const waveSteps = 16;
-            for (let s = 0; s <= waveSteps; s++) {
-              const frac = s / waveSteps;
-              const wx = v.cx - v.colW * 0.5 + frac * v.colW;
-              const wy = fluidSurfaceY + Math.sin(state.wavePhase + frac * 5 + idx) * state.waveAmp;
-              ctx.lineTo(wx, wy);
+            if (state.waveAmp > 0.02) {
+              const waveSteps = 12;
+              for (let s = 0; s <= waveSteps; s++) {
+                const frac = s / waveSteps;
+                const wx = v.cx - v.colW * 0.5 + frac * v.colW;
+                const wy = fluidSurfaceY + Math.sin(state.wavePhase + frac * 5 + idx) * state.waveAmp;
+                ctx.lineTo(wx, wy);
+              }
+            } else {
+              ctx.lineTo(v.cx + v.colW, fluidSurfaceY);
             }
 
             ctx.lineTo(v.cx + v.colW, v.botY + 4);
@@ -880,18 +944,15 @@
 
           // C. High-Contrast Crisp Outer Glass Walls (Open at bottom neck to connect to manifold)
           ctx.save();
-          traceVesselPath(v, idx);
           ctx.strokeStyle = 'rgba(186, 230, 253, 0.92)';
           ctx.lineWidth = 2.6;
           ctx.lineJoin = 'round';
           ctx.lineCap = 'round';
-          ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
-          ctx.shadowBlur = 6;
-          ctx.stroke();
+          ctx.stroke(v.openPath);
           ctx.restore();
 
           // D. 3D Top Rim Ellipse for Realistic Glass Opening
-          const topBounds = getVesselHalfWidths(idx, 1, v.colW, v.neckW);
+          const topBounds = v.topBounds;
           const rimCx = v.cx + (topBounds.left + topBounds.right) * 0.5;
           const rimRx = (topBounds.right - topBounds.left) * 0.5;
           const rimRy = Math.max(3, Math.min(5.5, rimRx * 0.22));
@@ -928,51 +989,44 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(v.label, v.cx, badgeY + 0.5);
           ctx.restore();
-        });
+        }
 
         // 3. Draw Continuous Open Glass Manifold Walls (leaving T-junction openings under each vessel)
         ctx.save();
         ctx.strokeStyle = 'rgba(186, 230, 253, 0.92)';
         ctx.lineWidth = 2.6;
         ctx.lineCap = 'round';
-        ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
-        ctx.shadowBlur = 6;
 
-        // Bottom continuous wall of manifold
         ctx.beginPath();
+        // Bottom continuous wall of manifold
         ctx.moveTo(L.manifoldLeftX + 6, L.manifoldBotY);
         ctx.lineTo(L.manifoldRightX - 6, L.manifoldBotY);
-        ctx.stroke();
 
         // Left rounded end cap
-        ctx.beginPath();
+        ctx.moveTo(L.manifoldLeftX + 6, L.manifoldBotY);
         ctx.arc(L.manifoldLeftX + 6, (L.manifoldTopY + L.manifoldBotY) * 0.5, L.manifoldH * 0.5, Math.PI * 0.5, Math.PI * 1.5);
-        ctx.stroke();
 
         // Right rounded end cap
-        ctx.beginPath();
+        ctx.moveTo(L.manifoldRightX - 6, L.manifoldTopY);
         ctx.arc(L.manifoldRightX - 6, (L.manifoldTopY + L.manifoldBotY) * 0.5, L.manifoldH * 0.5, -Math.PI * 0.5, Math.PI * 0.5);
-        ctx.stroke();
 
         // Top segments between vessel necks (strictly open at each vessel's neck!)
         let curX = L.manifoldLeftX + 6;
-        L.vessels.forEach((v) => {
+        for (let i = 0; i < L.vessels.length; i++) {
+          const v = L.vessels[i];
           const neckLeft = v.cx - v.neckW * 0.5;
           const neckRight = v.cx + v.neckW * 0.5;
           if (neckLeft > curX) {
-            ctx.beginPath();
             ctx.moveTo(curX, L.manifoldTopY);
             ctx.lineTo(neckLeft, L.manifoldTopY);
-            ctx.stroke();
           }
           curX = neckRight;
-        });
+        }
         if (L.manifoldRightX - 6 > curX) {
-          ctx.beginPath();
           ctx.moveTo(curX, L.manifoldTopY);
           ctx.lineTo(L.manifoldRightX - 6, L.manifoldTopY);
-          ctx.stroke();
         }
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -1045,12 +1099,12 @@
         }
 
         // 3. Bottom Digital Pressure Gauges (Sensor capillary connected directly to h = 0.0 cm datum)
-        L.vessels.forEach((v) => {
+        for (let i = 0; i < L.vessels.length; i++) {
+          const v = L.vessels[i];
           const gaugeY = L.manifoldBotY + (L.isNarrow ? 18 : 22);
           const gW = Math.min(v.colW - 6, L.isNarrow ? 54 : 68);
           const gH = L.isNarrow ? 22 : 25;
 
-          // Capillary tube from exact vessel bottom (h = 0.0 cm) to gauge
           ctx.save();
           ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
           ctx.lineWidth = 1.5;
@@ -1059,13 +1113,11 @@
           ctx.lineTo(v.cx, gaugeY - gH * 0.5);
           ctx.stroke();
 
-          // Sensor dot right at h = 0.0 cm
           ctx.fillStyle = '#34d399';
           ctx.beginPath();
           ctx.arc(v.cx, L.vesselBottomY, 2.8, 0, Math.PI * 2);
           ctx.fill();
 
-          // Digital gauge card
           ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
           ctx.strokeStyle = state.levelCm > 0 ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.35)';
           ctx.lineWidth = 1.2;
@@ -1080,7 +1132,7 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(`${pressureKpa.toFixed(2)} kPa`, v.cx, gaugeY + 0.5);
           ctx.restore();
-        });
+        }
 
         // Bottom caption
         ctx.save();
@@ -1124,7 +1176,8 @@
 
           // Splashes
           ctx.fillStyle = fluid.highlight;
-          for (const d of state.drops) {
+          for (let i = 0; i < state.drops.length; i++) {
+            const d = state.drops[i];
             ctx.globalAlpha = Math.max(0, d.life);
             ctx.beginPath();
             ctx.arc(d.x, d.y, 2.1, 0, Math.PI * 2);
@@ -1265,13 +1318,14 @@
 
         update(dt);
 
-        if (state.layout) {
+        if (state.layout && state.dirty) {
           ctx.clearRect(0, 0, state.layout.w, state.layout.h);
           drawGridAndRuler();
           drawManifoldAndVessels();
           drawReferenceLinesAndGauges();
           drawTapAndStream();
           drawWirelessProbe();
+          state.dirty = false;
         }
 
         requestAnimationFrame(render);
