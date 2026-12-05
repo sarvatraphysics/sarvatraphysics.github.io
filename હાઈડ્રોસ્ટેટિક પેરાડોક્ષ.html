@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>હાઈડ્રોસ્ટેટિક પેરાડોક્સ (Hydrostatic Paradox)</title>
+  <style>
+    :root {
+      --bg-deep: #060b19;
+      --bg-panel: rgba(15, 23, 42, 0.82);
+      --border-glass: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Gujarati", sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Section */
+    header {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(10, 17, 34, 0.92) 100%);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 8px 12px 6px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(14px, 2.6vw, 18px);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #f1f5f9;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: clamp(11px, 2vw, 12.5px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .pill strong {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill.formula strong {
+      color: #fbbf24;
+    }
+
+    .pill.pressure strong {
+      color: #34d399;
+    }
+
+    /* Dedicated Status Banner inside Header so it NEVER overlaps Canvas */
+    .status-banner {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: clamp(11.5px, 2.1vw, 13px);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .status-banner.active {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(6, 78, 59, 0.35);
+      color: #a7f3d0;
+    }
+
+    /* Main Simulation Canvas Area */
+    main {
+      flex: 1 1 auto;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #0f1b38 0%, #060b19 85%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Bottom Control Dock */
+    footer {
+      flex: 0 0 auto;
+      background: rgba(11, 18, 36, 0.96);
+      border-top: 1px solid var(--border-glass);
+      padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 20;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    button {
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: clamp(12px, 2.2vw, 13.5px);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-tap {
+      flex: 1 1 auto;
+      min-width: 125px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.4));
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #ecfdf5;
+    }
+
+    .btn-tap.open {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.42));
+      border-color: rgba(245, 158, 11, 0.75);
+      color: #fffbeb;
+    }
+
+    .btn-slow {
+      flex: 1 1 auto;
+      min-width: 130px;
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-slow.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(180, 83, 9, 0.45));
+      border-color: #fbbf24;
+      color: #fef3c7;
+    }
+
+    .btn-reset {
+      flex: 0 1 auto;
+      min-width: 96px;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(225, 29, 72, 0.35));
+      border-color: rgba(244, 63, 94, 0.65);
+      color: #ffe4e6;
+    }
+
+    .fluid-btn {
+      flex: 1 1 0;
+      min-width: 90px;
+      padding: 6px 8px;
+      font-size: clamp(11.5px, 2vw, 13px);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+    }
+
+    .fluid-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    @media (max-height: 600px) {
+      header { padding: 5px 10px; gap: 4px; }
+      footer { padding: 5px 8px; gap: 5px; }
+      button { padding: 6px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-row">
+      <div class="title-group">
+        <div class="logo-badge">🧪</div>
+        <h1>હાઈડ્રોસ્ટેટિક પેરાડોક્સ (Hydrostatic Paradox)</h1>
+      </div>
+    </div>
+    <div class="telemetry-strip">
+      <div class="pill formula">સૂત્ર: <strong>P = ρ · g · h</strong></div>
+      <div class="pill">ઊંચાઈ (h): <strong id="hudHeight">0.0 cm</strong></div>
+      <div class="pill">ઘનતા (ρ): <strong id="hudDensity">1000 kg/m³</strong></div>
+      <div class="pill pressure">તળિયે દબાણ (P): <strong id="hudPressure">0.00 kPa</strong></div>
+    </div>
+    <div class="status-banner" id="statusBanner">
+      🚰 નળ બંધ છે — નળ પર ટચ કરો અથવા નીચેનું બટન દબાવો.
+    </div>
+  </header>
+
+  <main id="canvasContainer">
+    <canvas id="simCanvas"></canvas>
+  </main>
+
+  <footer>
+    <div class="control-row">
+      <button id="btnTap" class="btn-tap" type="button">🚰 નળ ચાલુ કરો</button>
+      <button id="btnSlow" class="btn-slow" type="button">🐢 ધીમી ગતિ: બંધ</button>
+      <button id="btnReset" class="btn-reset" type="button">🔄 રીસેટ</button>
+    </div>
+    <div class="control-row">
+      <button class="fluid-btn active" data-fluid="water" type="button">💧 પાણી (1000)</button>
+      <button class="fluid-btn" data-fluid="oil" type="button">🛢️ તેલ (800)</button>
+      <button class="fluid-btn" data-fluid="glycerin" type="button">🧪 ગ્લિસરીન (1260)</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvasContainer');
+
+      const hudHeight = document.getElementById('hudHeight');
+      const hudDensity = document.getElementById('hudDensity');
+      const hudPressure = document.getElementById('hudPressure');
+      const statusBanner = document.getElementById('statusBanner');
+
+      const btnTap = document.getElementById('btnTap');
+      const btnSlow = document.getElementById('btnSlow');
+      const btnReset = document.getElementById('btnReset');
+      const fluidBtns = document.querySelectorAll('.fluid-btn');
+
+      const FLUIDS = {
+        water: {
+          name: 'પાણી',
+          density: 1000,
+          topColor: 'rgba(56, 189, 248, 0.88)',
+          midColor: 'rgba(14, 165, 233, 0.82)',
+          botColor: 'rgba(3, 105, 161, 0.92)',
+          streamColor: 'rgba(125, 211, 252, 0.9)',
+          highlight: 'rgba(224, 242, 254, 0.95)'
+        },
+        oil: {
+          name: 'તેલ',
+          density: 800,
+          topColor: 'rgba(250, 204, 21, 0.88)',
+          midColor: 'rgba(234, 179, 8, 0.82)',
+          botColor: 'rgba(161, 98, 7, 0.92)',
+          streamColor: 'rgba(253, 224, 71, 0.9)',
+          highlight: 'rgba(254, 249, 195, 0.95)'
+        },
+        glycerin: {
+          name: 'ગ્લિસરીન',
+          density: 1260,
+          topColor: 'rgba(192, 132, 252, 0.88)',
+          midColor: 'rgba(168, 85, 247, 0.82)',
+          botColor: 'rgba(107, 33, 168, 0.92)',
+          streamColor: 'rgba(216, 180, 254, 0.9)',
+          highlight: 'rgba(243, 232, 255, 0.95)'
+        }
+      };
+
+      const VESSEL_DEFS = [
+        { id: 'A', label: 'A: નળાકાર' },
+        { id: 'B', label: 'B: પહોળો શંકુ' },
+        { id: 'C', label: 'C: સાંકડો શંકુ' },
+        { id: 'D', label: 'D: વાંકો નળાકાર' },
+        { id: 'E', label: 'E: બલ્બ પાત્ર' }
+      ];
+
+      const MAX_HEIGHT_CM = 20.0;
+      const GRAVITY = 9.81;
+
+      const state = {
+        tapOpen: false,
+        tapAngle: 0,
+        slowMotion: false,
+        fluidKey: 'water',
+        levelCm: 0.0, // Starts completely empty
+        wavePhase: 0,
+        waveAmp: 0,
+        streamProgress: 0,
+        drops: [],
+        ripples: [],
+        manifoldParticles: [],
+        probe: {
+          xRatio: 0.88,
+          yRatio: 0.25,
+          dragging: false,
+          radius: 15
+        },
+        layout: null,
+        tapHitBox: { x: 0, y: 0, w: 90, h: 70 }
+      };
+
+      // Initialize flow particles inside bottom manifold
+      for (let i = 0; i < 28; i++) {
+        state.manifoldParticles.push({
+          t: Math.random(),
+          offsetY: (Math.random() - 0.5) * 0.55,
+          size: 1.8 + Math.random() * 1.6
+        });
+      }
+
+      function computeLayout() {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        const isNarrow = w < 520;
+
+        const leftMargin = isNarrow ? 44 : 68;
+        const rightMargin = isNarrow ? 16 : 32;
+        const usableW = Math.max(220, w - leftMargin - rightMargin);
+
+        const topTapSpace = Math.max(58, Math.min(82, h * 0.14));
+        const labelSpace = 28;
+        const bottomGaugeSpace = isNarrow ? 64 : 74;
+        const manifoldH = Math.max(14, Math.min(20, h * 0.032));
+
+        const vesselTopY = topTapSpace + labelSpace;
+        const vesselBottomY = Math.max(vesselTopY + 110, h - bottomGaugeSpace - manifoldH);
+        const vesselH = vesselBottomY - vesselTopY;
+
+        const manifoldTopY = vesselBottomY;
+        const manifoldBotY = manifoldTopY + manifoldH;
+
+        const colW = usableW / 5;
+        const baseNeckW = Math.max(12, Math.min(22, colW * 0.26));
+
+        const vessels = VESSEL_DEFS.map((def, idx) => {
+          const cx = leftMargin + colW * (idx + 0.5);
+          return {
+            ...def,
+            cx,
+            colW,
+            neckW: baseNeckW,
+            topY: vesselTopY,
+            botY: vesselBottomY,
+            h: vesselH
+          };
+        });
+
+        // Tap positioned directly above Vessel A's center
+        const tapNozzleX = vessels[0].cx;
+        const tapNozzleY = Math.max(36, topTapSpace * 0.68);
+
+        state.layout = {
+          w,
+          h,
+          isNarrow,
+          leftMargin,
+          rightMargin,
+          vesselTopY,
+          vesselBottomY,
+          vesselH,
+          manifoldTopY,
+          manifoldBotY,
+          manifoldH,
+          manifoldLeftX: vessels[0].cx - baseNeckW * 0.85,
+          manifoldRightX: vessels[4].cx + baseNeckW * 0.85,
+          vessels,
+          tapNozzleX,
+          tapNozzleY
+        };
+
+        state.tapHitBox = {
+          x: tapNozzleX - 58,
+          y: tapNozzleY - 36,
+          w: 96,
+          h: 64
+        };
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        computeLayout();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Returns left and right X boundaries of a vessel at normalized height u in [0, 1] (0 = bottom, 1 = top)
+      function getVesselHalfWidths(idx, u, colW, neckW) {
+        const maxHalf = colW * 0.42;
+        const minHalf = neckW * 0.5;
+
+        if (idx === 0) {
+          // A: Straight Cylinder
+          const hw = Math.max(minHalf + 3, colW * 0.22);
+          return { left: -hw, right: hw };
+        } else if (idx === 1) {
+          // B: Wide Funnel (narrow at bottom, wide at top)
+          const hw = minHalf + (maxHalf - minHalf) * u;
+          return { left: -hw, right: hw };
+        } else if (idx === 2) {
+          // C: Narrow Cone (wide at bottom, narrow at top)
+          const topHalf = Math.max(7, neckW * 0.42);
+          const botHalf = maxHalf * 0.92;
+          const hw = botHalf + (topHalf - botHalf) * u;
+          return { left: -hw, right: hw };
+        } else if (idx === 3) {
+          // D: Tilted / Zig-zag Tube
+          const tubeHalf = Math.max(9, neckW * 0.54);
+          let shift = 0;
+          if (u < 0.5) {
+            shift = (u / 0.5) * (colW * 0.18);
+          } else {
+            shift = ((1 - u) / 0.5) * (colW * 0.18);
+          }
+          return { left: shift - tubeHalf, right: shift + tubeHalf };
+        } else {
+          // E: Bulb Vessel (bulges in middle)
+          const bulge = Math.sin(u * Math.PI);
+          const hw = minHalf + (maxHalf * 0.96 - minHalf) * Math.pow(bulge, 0.75);
+          return { left: -hw, right: hw };
+        }
+      }
+
+      function traceVesselPath(v, idx) {
+        const steps = 40;
+        const neckHalf = v.neckW * 0.5;
+        ctx.beginPath();
+        // Start from bottom-left neck opening
+        ctx.moveTo(v.cx - neckHalf, v.botY);
+
+        // Left wall going up (u: 0 -> 1)
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const y = v.botY - u * v.h;
+          const { left } = getVesselHalfWidths(idx, u, v.colW, v.neckW);
+          ctx.lineTo(v.cx + left, y);
+        }
+
+        // Top opening left to right
+        const topBounds = getVesselHalfWidths(idx, 1, v.colW, v.neckW);
+        ctx.lineTo(v.cx + topBounds.right, v.topY);
+
+        // Right wall going down (u: 1 -> 0)
+        for (let i = steps; i >= 0; i--) {
+          const u = i / steps;
+          const y = v.botY - u * v.h;
+          const { right } = getVesselHalfWidths(idx, u, v.colW, v.neckW);
+          ctx.lineTo(v.cx + right, y);
+        }
+
+        // Bottom-right neck opening
+        ctx.lineTo(v.cx + neckHalf, v.botY);
+      }
+
+      function toggleTap() {
+        if (!state.tapOpen && state.levelCm >= MAX_HEIGHT_CM) {
+          state.levelCm = 0;
+        }
+        state.tapOpen = !state.tapOpen;
+        updateUIControls();
+      }
+
+      function resetSimulation() {
+        state.tapOpen = false;
+        state.slowMotion = false;
+        state.levelCm = 0.0;
+        state.streamProgress = 0;
+        state.waveAmp = 0;
+        state.drops = [];
+        state.ripples = [];
+        state.probe.xRatio = 0.88;
+        state.probe.yRatio = 0.25;
+        updateUIControls();
+      }
+
+      function updateUIControls() {
+        if (state.tapOpen) {
+          btnTap.textContent = '🚰 નળ બંધ કરો';
+          btnTap.classList.add('open');
+          statusBanner.textContent = '💧 નળ ચાલુ છે — બધા પાત્રોમાં એકસાથે સમાન ઊંચાઈ સુધી પ્રવાહી ભરાઈ રહ્યું છે.';
+          statusBanner.classList.add('active');
+        } else {
+          btnTap.textContent = '🚰 નળ ચાલુ કરો';
+          btnTap.classList.remove('open');
+          statusBanner.classList.remove('active');
+          if (state.levelCm <= 0.01) {
+            statusBanner.textContent = '🚰 નળ બંધ છે — નળ પર ટચ કરો અથવા "નળ ચાલુ કરો" દબાવો.';
+          } else if (state.levelCm >= MAX_HEIGHT_CM - 0.05) {
+            statusBanner.textContent = '✅ પાત્રો સંપૂર્ણ ભરાઈ ગયા છે — દરેક પાત્રના તળિયે દબાણ એકસમાન છે.';
+          } else {
+            statusBanner.textContent = '⏸️ નળ બંધ — બધા પાત્રોમાં પ્રવાહીની સપાટી સમાન ઊંચાઈએ સ્થિર.';
+          }
+        }
+
+        if (state.slowMotion) {
+          btnSlow.textContent = '🐢 ધીમી ગતિ: ચાલુ (0.3x)';
+          btnSlow.classList.add('active');
+        } else {
+          btnSlow.textContent = '🐢 ધીમી ગતિ: બંધ';
+          btnSlow.classList.remove('active');
+        }
+      }
+
+      btnTap.addEventListener('click', toggleTap);
+      btnSlow.addEventListener('click', () => {
+        state.slowMotion = !state.slowMotion;
+        updateUIControls();
+      });
+      btnReset.addEventListener('click', resetSimulation);
+
+      fluidBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fluidBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.fluidKey = btn.dataset.fluid;
+        });
+      });
+
+      // Pointer interactions for Tap & Draggable Probe
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function onPointerDown(e) {
+        if (!state.layout) return;
+        const pos = getPointerPos(e);
+        const { w, h } = state.layout;
+
+        // Check probe hit first
+        const px = state.probe.xRatio * w;
+        const py = state.probe.yRatio * h;
+        const dist = Math.hypot(pos.x - px, pos.y - py);
+        if (dist <= 30) {
+          state.probe.dragging = true;
+          return;
+        }
+
+        // Check tap hit
+        const hb = state.tapHitBox;
+        if (pos.x >= hb.x && pos.x <= hb.x + hb.w && pos.y >= hb.y && pos.y <= hb.y + hb.h) {
+          toggleTap();
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!state.probe.dragging || !state.layout) return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        const { w, h, vesselTopY, vesselBottomY } = state.layout;
+
+        const clampedX = Math.max(24, Math.min(w - 24, pos.x));
+        // Clamp probe vertically between top of canvas and exact reference datum (h = 0.0 cm)
+        const clampedY = Math.max(vesselTopY - 12, Math.min(vesselBottomY, pos.y));
+
+        state.probe.xRatio = clampedX / w;
+        state.probe.yRatio = clampedY / h;
+      }
+
+      function onPointerUp() {
+        state.probe.dragging = false;
+      }
+
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+
+      // Physics & Animation Update
+      let lastTime = performance.now();
+
+      function update(dt) {
+        const timeScale = state.slowMotion ? 0.3 : 1.0;
+        const effDt = dt * timeScale;
+
+        // Smooth tap valve rotation
+        const targetAngle = state.tapOpen ? 1 : 0;
+        state.tapAngle += (targetAngle - state.tapAngle) * Math.min(1, dt * 14);
+
+        // Stream animation
+        if (state.tapOpen && state.levelCm < MAX_HEIGHT_CM) {
+          state.streamProgress = Math.min(1, state.streamProgress + effDt * 4.5);
+        } else {
+          state.streamProgress = Math.max(0, state.streamProgress - effDt * 5.5);
+        }
+
+        // Fill vessels equally
+        if (state.tapOpen) {
+          if (state.levelCm < MAX_HEIGHT_CM) {
+            const fillRateCmPerSec = 2.4;
+            state.levelCm = Math.min(MAX_HEIGHT_CM, state.levelCm + fillRateCmPerSec * effDt);
+            state.waveAmp = Math.min(2.6, state.waveAmp + effDt * 6);
+
+            // Spawn splashes in Vessel A
+            if (state.layout && state.streamProgress > 0.85 && Math.random() < 0.55 * timeScale) {
+              const vA = state.layout.vessels[0];
+              const fillRatio = state.levelCm / MAX_HEIGHT_CM;
+              const surfY = vA.botY - fillRatio * vA.h;
+              state.drops.push({
+                x: vA.cx + (Math.random() - 0.5) * 6,
+                y: surfY,
+                vx: (Math.random() - 0.5) * 34,
+                vy: -28 - Math.random() * 32,
+                life: 1
+              });
+            }
+          } else {
+            // Auto close when full
+            state.tapOpen = false;
+            updateUIControls();
+          }
+        } else {
+          state.waveAmp = Math.max(0, state.waveAmp - dt * 2.5);
+        }
+
+        state.wavePhase += effDt * 7.5;
+
+        // Update splash drops
+        for (let i = state.drops.length - 1; i >= 0; i--) {
+          const d = state.drops[i];
+          d.x += d.vx * effDt;
+          d.y += d.vy * effDt;
+          d.vy += 160 * effDt;
+          d.life -= effDt * 2.4;
+          if (d.life <= 0) state.drops.splice(i, 1);
+        }
+
+        // Update manifold flow particles when filling
+        if (state.tapOpen && state.levelCm < MAX_HEIGHT_CM) {
+          for (const p of state.manifoldParticles) {
+            p.t += effDt * 0.45;
+            if (p.t > 1) p.t -= 1;
+          }
+        }
+
+        // Update HUD telemetry
+        const fluid = FLUIDS[state.fluidKey];
+        const heightMeters = state.levelCm / 100;
+        const pressureKpa = (fluid.density * GRAVITY * heightMeters) / 1000;
+
+        hudHeight.textContent = `${state.levelCm.toFixed(1)} cm`;
+        hudDensity.textContent = `${fluid.density} kg/m³`;
+        hudPressure.textContent = `${pressureKpa.toFixed(2)} kPa`;
+      }
+
+      // Drawing Helpers
+      function drawGridAndRuler() {
+        const { w, h, leftMargin, vesselTopY, vesselBottomY, vesselH, isNarrow } = state.layout;
+
+        // Subtle engineering grid
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.lineWidth = 1;
+        const step = 28;
+        for (let x = leftMargin; x < w; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = vesselBottomY; y > 0; y -= step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Left vertical height scale (0 cm to 20 cm)
+        const rulerX = leftMargin - (isNarrow ? 10 : 16);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `${isNarrow ? 10 : 11}px system-ui, sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        ctx.beginPath();
+        ctx.moveTo(rulerX, vesselTopY);
+        ctx.lineTo(rulerX, vesselBottomY);
+        ctx.stroke();
+
+        for (let cm = 0; cm <= MAX_HEIGHT_CM; cm += 2) {
+          const u = cm / MAX_HEIGHT_CM;
+          const y = vesselBottomY - u * vesselH;
+          const isMajor = cm % 5 === 0;
+          const tickLen = isMajor ? 8 : 4;
+
+          ctx.beginPath();
+          ctx.moveTo(rulerX - tickLen, y);
+          ctx.lineTo(rulerX, y);
+          ctx.stroke();
+
+          if (isMajor) {
+            ctx.fillText(`${cm}cm`, rulerX - tickLen - 3, y);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawManifoldAndVessels() {
+        const L = state.layout;
+        const fluid = FLUIDS[state.fluidKey];
+        const fillRatio = state.levelCm / MAX_HEIGHT_CM;
+        const fluidSurfaceY = L.vesselBottomY - fillRatio * L.vesselH;
+
+        // 1. Draw Bottom Manifold Fluid & Open T-Junctions
+        if (state.levelCm > 0.01) {
+          ctx.save();
+          const mGrad = ctx.createLinearGradient(0, L.manifoldTopY, 0, L.manifoldBotY);
+          mGrad.addColorStop(0, fluid.midColor);
+          mGrad.addColorStop(1, fluid.botColor);
+          ctx.fillStyle = mGrad;
+
+          // Horizontal manifold fluid
+          ctx.beginPath();
+          ctx.roundRect(
+            L.manifoldLeftX + 2,
+            L.manifoldTopY + 1,
+            L.manifoldRightX - L.manifoldLeftX - 4,
+            L.manifoldH - 3,
+            6
+          );
+          ctx.fill();
+
+          // Flow particles inside bottom manifold
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          const span = L.manifoldRightX - L.manifoldLeftX - 16;
+          for (const p of state.manifoldParticles) {
+            const px = L.manifoldLeftX + 8 + p.t * span;
+            const py = L.manifoldTopY + L.manifoldH * 0.5 + p.offsetY * (L.manifoldH * 0.55);
+            ctx.beginPath();
+            ctx.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 2. Draw Each Vessel (Interior Glass Tint, Fluid Fill, Crisp High-Contrast Glass Walls)
+        L.vessels.forEach((v, idx) => {
+          // A. Subtle interior glass fill so empty vessels look clearly defined
+          ctx.save();
+          traceVesselPath(v, idx);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(148, 197, 255, 0.07)';
+          ctx.fill();
+          ctx.restore();
+
+          // B. Fluid inside this vessel clipped to vessel interior
+          if (state.levelCm > 0.01) {
+            ctx.save();
+            traceVesselPath(v, idx);
+            ctx.closePath();
+            ctx.clip();
+
+            const fGrad = ctx.createLinearGradient(0, fluidSurfaceY, 0, v.botY);
+            fGrad.addColorStop(0, fluid.topColor);
+            fGrad.addColorStop(0.55, fluid.midColor);
+            fGrad.addColorStop(1, fluid.botColor);
+            ctx.fillStyle = fGrad;
+
+            ctx.beginPath();
+            ctx.moveTo(v.cx - v.colW, v.botY + 4);
+            ctx.lineTo(v.cx - v.colW, fluidSurfaceY);
+
+            // Subtle wave on top surface
+            const waveSteps = 16;
+            for (let s = 0; s <= waveSteps; s++) {
+              const frac = s / waveSteps;
+              const wx = v.cx - v.colW * 0.5 + frac * v.colW;
+              const wy = fluidSurfaceY + Math.sin(state.wavePhase + frac * 5 + idx) * state.waveAmp;
+              ctx.lineTo(wx, wy);
+            }
+
+            ctx.lineTo(v.cx + v.colW, v.botY + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Meniscus highlight line at fluid surface
+            ctx.strokeStyle = fluid.highlight;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(v.cx - v.colW * 0.5, fluidSurfaceY);
+            ctx.lineTo(v.cx + v.colW * 0.5, fluidSurfaceY);
+            ctx.stroke();
+
+            ctx.restore();
+          }
+
+          // C. High-Contrast Crisp Outer Glass Walls (Open at bottom neck to connect to manifold)
+          ctx.save();
+          traceVesselPath(v, idx);
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.92)';
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
+          ctx.shadowBlur = 6;
+          ctx.stroke();
+          ctx.restore();
+
+          // D. 3D Top Rim Ellipse for Realistic Glass Opening
+          const topBounds = getVesselHalfWidths(idx, 1, v.colW, v.neckW);
+          const rimCx = v.cx + (topBounds.left + topBounds.right) * 0.5;
+          const rimRx = (topBounds.right - topBounds.left) * 0.5;
+          const rimRy = Math.max(3, Math.min(5.5, rimRx * 0.22));
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(rimCx, v.topY, rimRx, rimRy, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.95)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          // E. Vessel Name Badge cleanly above Top Rim
+          const badgeY = v.topY - 17;
+          ctx.save();
+          ctx.font = `600 ${L.isNarrow ? 9.5 : 11.5}px system-ui, "Noto Sans Gujarati", sans-serif`;
+          const textW = ctx.measureText(v.label).width;
+          const padX = L.isNarrow ? 5 : 8;
+          const boxW = textW + padX * 2;
+          const boxH = L.isNarrow ? 17 : 20;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(v.cx - boxW * 0.5, badgeY - boxH * 0.5, boxW, boxH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f1f5f9';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(v.label, v.cx, badgeY + 0.5);
+          ctx.restore();
+        });
+
+        // 3. Draw Continuous Open Glass Manifold Walls (leaving T-junction openings under each vessel)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.92)';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
+        ctx.shadowBlur = 6;
+
+        // Bottom continuous wall of manifold
+        ctx.beginPath();
+        ctx.moveTo(L.manifoldLeftX + 6, L.manifoldBotY);
+        ctx.lineTo(L.manifoldRightX - 6, L.manifoldBotY);
+        ctx.stroke();
+
+        // Left rounded end cap
+        ctx.beginPath();
+        ctx.arc(L.manifoldLeftX + 6, (L.manifoldTopY + L.manifoldBotY) * 0.5, L.manifoldH * 0.5, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.stroke();
+
+        // Right rounded end cap
+        ctx.beginPath();
+        ctx.arc(L.manifoldRightX - 6, (L.manifoldTopY + L.manifoldBotY) * 0.5, L.manifoldH * 0.5, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+
+        // Top segments between vessel necks (strictly open at each vessel's neck!)
+        let curX = L.manifoldLeftX + 6;
+        L.vessels.forEach((v) => {
+          const neckLeft = v.cx - v.neckW * 0.5;
+          const neckRight = v.cx + v.neckW * 0.5;
+          if (neckLeft > curX) {
+            ctx.beginPath();
+            ctx.moveTo(curX, L.manifoldTopY);
+            ctx.lineTo(neckLeft, L.manifoldTopY);
+            ctx.stroke();
+          }
+          curX = neckRight;
+        });
+        if (L.manifoldRightX - 6 > curX) {
+          ctx.beginPath();
+          ctx.moveTo(curX, L.manifoldTopY);
+          ctx.lineTo(L.manifoldRightX - 6, L.manifoldTopY);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawReferenceLinesAndGauges() {
+        const L = state.layout;
+        const fluid = FLUIDS[state.fluidKey];
+        const fillRatio = state.levelCm / MAX_HEIGHT_CM;
+        const fluidSurfaceY = L.vesselBottomY - fillRatio * L.vesselH;
+        const pressureKpa = (fluid.density * GRAVITY * (state.levelCm / 100)) / 1000;
+
+        // 1. Reference Datum Line (h = 0.0 cm) at exact vessel bottom
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(L.leftMargin - 8, L.vesselBottomY);
+        ctx.lineTo(L.w - L.rightMargin + 4, L.vesselBottomY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Datum pill label on right
+        const datumText = `સંદર્ભ તળિયું (h = 0.0 cm)`;
+        ctx.font = `600 ${L.isNarrow ? 9.5 : 10.5}px system-ui, "Noto Sans Gujarati", sans-serif`;
+        const dW = ctx.measureText(datumText).width + 12;
+        const dX = L.w - L.rightMargin - dW;
+        const dY = L.vesselBottomY - 19;
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.88)';
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(dX, dY, dW, 16, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a7f3d0';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(datumText, dX + dW * 0.5, dY + 8.5);
+        ctx.restore();
+
+        // 2. Equal Fluid Level Dashed Line (when fluid > 0)
+        if (state.levelCm > 0.2) {
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(L.leftMargin - 8, fluidSurfaceY);
+          ctx.lineTo(L.w - L.rightMargin + 4, fluidSurfaceY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const lvlText = `સમાન સ્તર h = ${state.levelCm.toFixed(1)} cm`;
+          ctx.font = `600 ${L.isNarrow ? 9.5 : 11}px system-ui, "Noto Sans Gujarati", sans-serif`;
+          const lW = ctx.measureText(lvlText).width + 12;
+          const lX = L.w - L.rightMargin - lW;
+          const lY = Math.max(L.vesselTopY + 4, fluidSurfaceY - 20);
+          ctx.fillStyle = 'rgba(120, 53, 15, 0.9)';
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(lX, lY, lW, 17, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fef3c7';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lvlText, lX + lW * 0.5, lY + 9);
+          ctx.restore();
+        }
+
+        // 3. Bottom Digital Pressure Gauges (Sensor capillary connected directly to h = 0.0 cm datum)
+        L.vessels.forEach((v) => {
+          const gaugeY = L.manifoldBotY + (L.isNarrow ? 18 : 22);
+          const gW = Math.min(v.colW - 6, L.isNarrow ? 54 : 68);
+          const gH = L.isNarrow ? 22 : 25;
+
+          // Capillary tube from exact vessel bottom (h = 0.0 cm) to gauge
+          ctx.save();
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(v.cx, L.vesselBottomY);
+          ctx.lineTo(v.cx, gaugeY - gH * 0.5);
+          ctx.stroke();
+
+          // Sensor dot right at h = 0.0 cm
+          ctx.fillStyle = '#34d399';
+          ctx.beginPath();
+          ctx.arc(v.cx, L.vesselBottomY, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Digital gauge card
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx.strokeStyle = state.levelCm > 0 ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(v.cx - gW * 0.5, gaugeY - gH * 0.5, gW, gH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = state.levelCm > 0 ? '#38bdf8' : '#94a3b8';
+          ctx.font = `700 ${L.isNarrow ? 9.5 : 11}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${pressureKpa.toFixed(2)} kPa`, v.cx, gaugeY + 0.5);
+          ctx.restore();
+        });
+
+        // Bottom caption
+        ctx.save();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `${L.isNarrow ? 9.5 : 11}px system-ui, "Noto Sans Gujarati", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          'તળિયેથી ખુલ્લી જોડાણ નળી (Open Connected Manifold)',
+          (L.manifoldLeftX + L.manifoldRightX) * 0.5,
+          L.manifoldBotY + (L.isNarrow ? 42 : 48)
+        );
+        ctx.restore();
+      }
+
+      function drawTapAndStream() {
+        const L = state.layout;
+        const fluid = FLUIDS[state.fluidKey];
+        const nx = L.tapNozzleX;
+        const ny = L.tapNozzleY;
+
+        // 1. Water Stream falling straight into Vessel A
+        if (state.streamProgress > 0.02) {
+          const fillRatio = state.levelCm / MAX_HEIGHT_CM;
+          const targetY = L.vesselBottomY - fillRatio * L.vesselH;
+          const currentEndY = ny + (targetY - ny) * state.streamProgress;
+
+          ctx.save();
+          const sGrad = ctx.createLinearGradient(nx - 4, ny, nx + 4, currentEndY);
+          sGrad.addColorStop(0, fluid.highlight);
+          sGrad.addColorStop(0.5, fluid.streamColor);
+          sGrad.addColorStop(1, fluid.midColor);
+
+          ctx.fillStyle = sGrad;
+          ctx.beginPath();
+          ctx.moveTo(nx - 4.2, ny);
+          ctx.lineTo(nx + 4.2, ny);
+          ctx.lineTo(nx + 2.4, currentEndY);
+          ctx.lineTo(nx - 2.4, currentEndY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Splashes
+          ctx.fillStyle = fluid.highlight;
+          for (const d of state.drops) {
+            ctx.globalAlpha = Math.max(0, d.life);
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 2. 3D Metallic Tap Assembly (Completely unobstructed, no floating text over it!)
+        ctx.save();
+        const pipeLeftX = 0;
+        const pipeY = ny - 16;
+
+        // Horizontal supply pipe from left wall
+        const pipeGrad = ctx.createLinearGradient(0, pipeY - 7, 0, pipeY + 7);
+        pipeGrad.addColorStop(0, '#64748b');
+        pipeGrad.addColorStop(0.4, '#cbd5e1');
+        pipeGrad.addColorStop(1, '#334155');
+        ctx.fillStyle = pipeGrad;
+        ctx.fillRect(pipeLeftX, pipeY - 6, nx - 12, 12);
+
+        // Curved elbow & downward nozzle centered at nx
+        ctx.beginPath();
+        ctx.moveTo(nx - 14, pipeY - 6);
+        ctx.quadraticCurveTo(nx + 7, pipeY - 6, nx + 7, ny);
+        ctx.lineTo(nx - 7, ny);
+        ctx.quadraticCurveTo(nx - 7, pipeY + 6, nx - 14, pipeY + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Nozzle tip ring
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.roundRect(nx - 8, ny - 3, 16, 5, 2);
+        ctx.fill();
+
+        // Valve stem & rotatable T-handle
+        const valveX = nx - 22;
+        const valveY = pipeY - 12;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(valveX - 3, pipeY - 12, 6, 8);
+
+        ctx.translate(valveX, valveY);
+        const handleScaleX = Math.cos(state.tapAngle * Math.PI * 0.42);
+        ctx.scale(Math.max(0.28, handleScaleX), 1);
+
+        ctx.fillStyle = state.tapOpen ? '#10b981' : '#f43f5e';
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(-16, -4, 32, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawWirelessProbe() {
+        const L = state.layout;
+        const fluid = FLUIDS[state.fluidKey];
+        const px = state.probe.xRatio * L.w;
+        const py = state.probe.yRatio * L.h;
+
+        const fillRatio = state.levelCm / MAX_HEIGHT_CM;
+        const fluidSurfaceY = L.vesselBottomY - fillRatio * L.vesselH;
+
+        // Calculate exact depth below fluid surface (0 if above surface, clamped at datum h = 0.0 cm)
+        let depthCm = 0;
+        let isSubmerged = false;
+        let isAtBottom = false;
+
+        if (state.levelCm > 0.01 && py >= fluidSurfaceY && py <= L.vesselBottomY + 2) {
+          isSubmerged = true;
+          const submergedPx = Math.min(L.vesselBottomY, py) - fluidSurfaceY;
+          depthCm = Math.max(0, Math.min(state.levelCm, (submergedPx / L.vesselH) * MAX_HEIGHT_CM));
+          if (Math.abs(py - L.vesselBottomY) <= 4) {
+            depthCm = state.levelCm;
+            isAtBottom = true;
+          }
+        }
+
+        const probePressureKpa = (fluid.density * GRAVITY * (depthCm / 100)) / 1000;
+
+        ctx.save();
+
+        // Outer glow if submerged or synced at bottom
+        if (isAtBottom) {
+          ctx.beginPath();
+          ctx.arc(px, py, 21, 0, Math.PI * 2);
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // Wireless Capsule Body (No dangling red wire!)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.strokeStyle = isSubmerged ? '#38bdf8' : '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(px, py, state.probe.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Center sensor diaphragm dot
+        ctx.fillStyle = isSubmerged ? '#34d399' : '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Compact floating readout pill next to probe
+        const label = `P: ${probePressureKpa.toFixed(2)} kPa | d: ${depthCm.toFixed(1)} cm`;
+        ctx.font = `600 ${L.isNarrow ? 9.5 : 10.5}px system-ui, sans-serif`;
+        const boxW = ctx.measureText(label).width + 12;
+        const boxH = 19;
+
+        // Place readout to the left if probe is near right edge
+        const boxX = px > L.w * 0.55 ? px - boxW - 18 : px + 18;
+        const boxY = Math.max(6, Math.min(L.h - boxH - 6, py - boxH * 0.5));
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = isAtBottom ? 'rgba(16, 185, 129, 0.7)' : 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, boxX + boxW * 0.5, boxY + boxH * 0.5 + 0.5);
+
+        ctx.restore();
+      }
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        update(dt);
+
+        if (state.layout) {
+          ctx.clearRect(0, 0, state.layout.w, state.layout.h);
+          drawGridAndRuler();
+          drawManifoldAndVessels();
+          drawReferenceLinesAndGauges();
+          drawTapAndStream();
+          drawWirelessProbe();
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      updateUIControls();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
