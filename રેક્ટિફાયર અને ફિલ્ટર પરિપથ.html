@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>રેક્ટિફાયર સિમ્યુલેશન — આકૃતિ 14.18 અને 14.19 (NCERT ધોરણ 12)</title>
+  <title>રેક્ટિફાયર અને ફિલ્ટર પરિપથ સિમ્યુલેશન</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -18,6 +18,8 @@
       --accent-green-light: #dcfce7;
       --accent-red: #dc2626;
       --accent-red-light: #fee2e2;
+      --accent-amber: #d97706;
+      --accent-amber-light: #fef3c7;
       --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     }
 
@@ -34,6 +36,8 @@
       --accent-green-light: rgba(74, 222, 128, 0.16);
       --accent-red: #f87171;
       --accent-red-light: rgba(248, 113, 113, 0.16);
+      --accent-amber: #fbbf24;
+      --accent-amber-light: rgba(251, 191, 36, 0.18);
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
@@ -203,6 +207,7 @@
 
     .btn-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -217,13 +222,19 @@
       background: var(--bg-sub);
       color: var(--text-main);
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
+      transition: transform 0.1s, opacity 0.2s, background-color 0.2s, border-color 0.2s;
     }
 
     .ctrl-btn.primary {
       background: var(--accent-blue);
       color: #fff;
       border-color: var(--accent-blue);
+    }
+
+    .ctrl-btn.slow-active {
+      background: var(--accent-amber-light);
+      color: var(--accent-amber);
+      border-color: var(--accent-amber);
     }
 
     .ctrl-btn:active {
@@ -335,8 +346,8 @@
         <div class="brand-wrap">
           <div class="brand-icon">⚡</div>
           <div class="title-group">
-            <h1>રેક્ટિફાયર સિમ્યુલેશન (NCERT ધોરણ 12)</h1>
-            <p>Sarvatra Physics • અર્ધતરંગ અને પૂર્ણતરંગ રેક્ટિફાયર</p>
+            <h1>રેક્ટિફાયર અને ફિલ્ટર પરિપથ સિમ્યુલેશન</h1>
+            <p>Sarvatra Physics</p>
           </div>
         </div>
         <button id="themeBtn" class="theme-btn" title="થીમ બદલો">🌙</button>
@@ -358,6 +369,7 @@
         <div class="btn-group">
           <button id="playPauseBtn" class="ctrl-btn primary">થોભાવો (Pause)</button>
           <button id="resetBtn" class="ctrl-btn">રીસેટ (Reset)</button>
+          <button id="slowMoBtn" class="ctrl-btn">🐢 સ્લો મોશન (0.25x)</button>
         </div>
 
         <label class="cap-toggle">
@@ -401,6 +413,7 @@
       // State
       let mode = 'half'; // 'half' | 'full'
       let isPlaying = true;
+      let isSlowMo = false;
       let useCapacitor = false;
       let speed = 1.0;
       let phase = 0; // radians
@@ -411,6 +424,7 @@
       const tabFull = document.getElementById('tabFull');
       const playPauseBtn = document.getElementById('playPauseBtn');
       const resetBtn = document.getElementById('resetBtn');
+      const slowMoBtn = document.getElementById('slowMoBtn');
       const capCheckbox = document.getElementById('capCheckbox');
       const speedRange = document.getElementById('speedRange');
       const speedVal = document.getElementById('speedVal');
@@ -469,7 +483,6 @@
       function getFilteredOutput(theta, isFull) {
         const period = isFull ? Math.PI : 2 * Math.PI;
         const tau = 3.2; // RC discharge time constant
-        // Sample backwards over one period to find active envelope
         const steps = 120;
         const dTheta = period / steps;
         let vCap = 0;
@@ -509,13 +522,11 @@
         const diodeColor = isOn ? colors.green : colors.red;
         const glowColor = isOn ? colors.greenGlow : colors.redGlow;
 
-        // Soft status halo
         ctx.fillStyle = glowColor;
         ctx.beginPath();
         ctx.arc(cx, cy, 20, 0, Math.PI * 2);
         ctx.fill();
 
-        // Triangle (Anode -> Cathode)
         ctx.fillStyle = diodeColor;
         ctx.strokeStyle = diodeColor;
         ctx.lineWidth = 2;
@@ -527,14 +538,12 @@
         ctx.fill();
         ctx.stroke();
 
-        // Cathode Bar
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(cx + 10, cy - 11);
         ctx.lineTo(cx + 10, cy + 11);
         ctx.stroke();
 
-        // Label
         if (label) {
           ctx.fillStyle = colors.text;
           ctx.font = 'bold 14px sans-serif';
@@ -568,7 +577,6 @@
         ctx.lineTo(x, yBot);
         ctx.stroke();
 
-        // R_L label
         ctx.fillStyle = colors.text;
         ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'left';
@@ -585,7 +593,6 @@
 
         ctx.strokeStyle = capColor;
         ctx.lineWidth = 2.2;
-        // Top & bottom leads
         ctx.beginPath();
         ctx.moveTo(xCap, yTop);
         ctx.lineTo(xCap, midY - gap / 2);
@@ -593,7 +600,6 @@
         ctx.lineTo(xCap, yBot);
         ctx.stroke();
 
-        // Plates
         ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.moveTo(xCap - plateW, midY - gap / 2);
@@ -602,20 +608,17 @@
         ctx.lineTo(xCap + plateW, midY + gap / 2);
         ctx.stroke();
 
-        // + and - polarity
         ctx.fillStyle = capColor;
         ctx.font = 'bold 13px sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText('+', xCap - 16, midY - 4);
         ctx.fillText('−', xCap - 16, midY + 14);
 
-        // Label C above
         ctx.fillStyle = colors.text;
         ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('C', xCap, yTop - 10);
 
-        // Charging / Discharging badge below Y
         const badgeText = isCharging ? 'ચાર્જિંગ' : 'ડિસ્ચાર્જિંગ';
         const badgeColor = isCharging ? colors.green : colors.blue;
         ctx.fillStyle = badgeColor;
@@ -638,9 +641,7 @@
         ctx.restore();
       }
 
-      // Draw animated particles along a polyline path (supports arc segments)
       function drawCurrentParticles(ctx, segments, progress, color) {
-        // Compute total path length
         let totalLen = 0;
         const segLens = segments.map(seg => {
           if (seg.type === 'arc') {
@@ -691,7 +692,6 @@
         const isPos = sinVal >= 0;
         const diodeOn = isPos && Math.abs(sinVal) > 0.03;
 
-        // Primary Circuit
         const acX = 65;
         const acY = 185;
         const priX = 205;
@@ -703,7 +703,6 @@
         ctxLine(cCtx, acX, acY + 16, acX, priBot, colors.wire);
         ctxLine(cCtx, acX, priBot, priX, priBot, colors.wire);
 
-        // AC Source symbol
         cCtx.strokeStyle = colors.wire;
         cCtx.lineWidth = 2;
         cCtx.beginPath();
@@ -715,20 +714,16 @@
         cCtx.bezierCurveTo(acX, acY + 8, acX + 4, acY + 8, acX + 8, acY);
         cCtx.stroke();
 
-        // Primary label
         cCtx.fillStyle = colors.text;
         cCtx.font = 'bold 14px sans-serif';
         cCtx.textAlign = 'center';
         cCtx.fillText('પ્રાથમિક', 135, 160);
 
-        // Primary Coil (facing right toward core)
         drawCoil(cCtx, priX, priTop, priBot, 6, 12, true, colors.wire);
 
-        // Iron Core lines
         ctxLine(cCtx, 226, 74, 226, 236, colors.wire, 2.2);
         ctxLine(cCtx, 234, 74, 234, 236, colors.wire, 2.2);
 
-        // Transformer Dashed Enclosure
         cCtx.save();
         cCtx.setLineDash([4, 4]);
         cCtx.strokeStyle = colors.boxDash;
@@ -741,7 +736,6 @@
         cCtx.textAlign = 'center';
         cCtx.fillText('ટ્રાન્સફોર્મર', 256, 44);
 
-        // Secondary Coil (Step-Down: smaller height, facing left toward core)
         const secX = 256;
         const secTop = 108;
         const secBot = 202;
@@ -752,7 +746,6 @@
         cCtx.textAlign = 'left';
         cCtx.fillText('ગૌણ', 274, 160);
 
-        // Secondary Leads to A and B
         const ax = 365, ay = 78;
         const bx = 365, by = 232;
         ctxLine(cCtx, secX, secTop, 365, secTop, colors.wire);
@@ -761,12 +754,10 @@
         ctxLine(cCtx, secX, secBot, 365, secBot, colors.wire);
         ctxLine(cCtx, 365, secBot, bx, by, colors.wire);
 
-        // Secondary Arrows
         const arrowColor = diodeOn ? colors.green : colors.muted;
         drawArrowHead(cCtx, 315, secTop, diodeOn ? 0 : Math.PI, arrowColor);
         drawArrowHead(cCtx, 315, secBot, diodeOn ? Math.PI : 0, arrowColor);
 
-        // Terminals A and B with dynamic polarity
         drawTerminalDot(cCtx, ax, ay, isPos ? colors.green : colors.red);
         drawTerminalDot(cCtx, bx, by, isPos ? colors.red : colors.green);
 
@@ -776,26 +767,21 @@
         cCtx.fillText(isPos ? 'A (+)' : 'A (−)', ax, ay - 14);
         cCtx.fillText(isPos ? 'B (−)' : 'B (+)', bx, by + 22);
 
-        // Diode & Load Coordinates
         const diodeX = 435;
         const xx = 515, xy = 78;
         const yx = 515, yy = 232;
         const capX = 605;
 
-        // Top wire A -> Diode -> X
         const topWireColor = diodeOn ? colors.green : colors.wire;
         ctxLine(cCtx, ax, ay, diodeX - 11, ay, topWireColor);
         ctxLine(cCtx, diodeX + 10, ay, xx, xy, topWireColor);
 
-        // Bottom return wire Y -> B
         const botWireColor = diodeOn ? colors.green : colors.wire;
         ctxLine(cCtx, yx, yy, bx, by, botWireColor);
 
-        // Load Resistor R_L between X and Y
         const loadActive = diodeOn || (useCapacitor && filterState.vOut > 0.05);
         drawResistor(cCtx, xx, xy, yy, loadActive ? colors.green : colors.wire, colors);
 
-        // X and Y nodes
         drawTerminalDot(cCtx, xx, xy, colors.text);
         drawTerminalDot(cCtx, yx, yy, colors.text);
         cCtx.fillStyle = colors.text;
@@ -804,10 +790,8 @@
         cCtx.fillText('X', xx, xy - 12);
         cCtx.fillText('Y', yx, yy + 22);
 
-        // Diode D
         drawDiode(cCtx, diodeX, ay, diodeOn, '', false, colors);
 
-        // Optional Filter Capacitor Branch
         if (useCapacitor) {
           const capRailColor = loadActive ? colors.green : colors.blue;
           ctxLine(cCtx, xx, xy, capX, xy, capRailColor);
@@ -815,9 +799,7 @@
           drawCapacitorBranch(cCtx, capX, xy, yy, filterState.isCharging, colors);
         }
 
-        // Animated Current Flow Particles
         if (diodeOn) {
-          // Main loop: secTop -> A -> Diode -> X -> Y -> B -> secBot
           const mainLoop = [
             { x1: secX, y1: secTop, x2: 365, y2: secTop },
             { x1: 365, y1: secTop, x2: ax, y2: ay },
@@ -829,7 +811,6 @@
           ];
           drawCurrentParticles(cCtx, mainLoop, particleOffset, colors.green);
 
-          // Charging branch into capacitor
           if (useCapacitor && filterState.isCharging) {
             const chargeBranch = [
               { x1: xx, y1: xy, x2: capX, y2: xy },
@@ -838,7 +819,6 @@
             drawCurrentParticles(cCtx, chargeBranch, particleOffset, colors.green);
           }
         } else if (useCapacitor && filterState.vOut > 0.05) {
-          // Capacitor Discharging Loop: C(+) -> up -> X -> down through R_L -> Y -> right -> C(-)
           const dischargeLoop = [
             { x1: capX, y1: 148, x2: capX, y2: xy },
             { x1: capX, y1: xy, x2: xx, y2: xy },
@@ -857,7 +837,6 @@
         const d1On = isPos && active;
         const d2On = !isPos && active;
 
-        // Primary Circuit
         const acX = 52;
         const acY = 160;
         const priX = 175;
@@ -869,7 +848,6 @@
         ctxLine(cCtx, acX, acY + 16, acX, priBot, colors.wire);
         ctxLine(cCtx, acX, priBot, priX, priBot, colors.wire);
 
-        // AC Source
         cCtx.strokeStyle = colors.wire;
         cCtx.lineWidth = 2;
         cCtx.beginPath();
@@ -886,14 +864,11 @@
         cCtx.textAlign = 'center';
         cCtx.fillText('પ્રાથમિક', 114, 165);
 
-        // Primary Coil
         drawCoil(cCtx, priX, priTop, priBot, 7, 11, true, colors.wire);
 
-        // Iron Core
         ctxLine(cCtx, 194, 60, 194, 260, colors.wire, 2.2);
         ctxLine(cCtx, 202, 60, 202, 260, colors.wire, 2.2);
 
-        // Transformer Dashed Box
         cCtx.save();
         cCtx.setLineDash([4, 4]);
         cCtx.strokeStyle = colors.boxDash;
@@ -906,7 +881,6 @@
         cCtx.textAlign = 'center';
         cCtx.fillText('ટ્રાન્સફોર્મર', 221, 32);
 
-        // Split Secondary Coil with clean center gap for Center-Tap
         const secX = 222;
         const secTop = 78;
         const secMidTop = 144;
@@ -923,7 +897,6 @@
         cCtx.textAlign = 'left';
         cCtx.fillText('ગૌણ', 238, 122);
 
-        // Terminals A and B
         const ax = 315, ay = 64;
         const bx = 315, by = 256;
 
@@ -938,7 +911,6 @@
         ctxLine(cCtx, 285, secBot, 285, by, botSecColor);
         ctxLine(cCtx, 285, by, bx, by, botSecColor);
 
-        // Arrows on top & bottom secondary
         drawArrowHead(cCtx, 265, secTop, d1On ? 0 : Math.PI, d1On ? colors.green : colors.muted);
         drawArrowHead(cCtx, 265, secBot, d2On ? 0 : Math.PI, d2On ? colors.green : colors.muted);
 
@@ -951,19 +923,16 @@
         cCtx.fillText(isPos ? 'A (+)' : 'A (−)', ax, ay - 14);
         cCtx.fillText(isPos ? 'B (−)' : 'B (+)', bx, by + 22);
 
-        // Diodes D1 and D2
         const dX = 375;
         const busX = 435;
         const xx = 515, xy = 104;
         const yx = 515, yy = 216;
         const capX = 610;
 
-        // D1 branch (top)
         ctxLine(cCtx, ax, ay, dX - 11, ay, topSecColor);
         ctxLine(cCtx, dX + 10, ay, busX, ay, topSecColor);
         ctxLine(cCtx, busX, ay, busX, xy, topSecColor);
 
-        // D2 branch (bottom)
         ctxLine(cCtx, bx, by, dX - 11, by, botSecColor);
         ctxLine(cCtx, dX + 10, by, busX, by, botSecColor);
         ctxLine(cCtx, busX, by, busX, xy, botSecColor);
@@ -971,13 +940,11 @@
         drawDiode(cCtx, dX, ay, d1On, 'D₁', false, colors);
         drawDiode(cCtx, dX, by, d2On, 'D₂', true, colors);
 
-        // Common cathode junction -> X
         const loadActive = d1On || d2On || (useCapacitor && filterState.vOut > 0.05);
         const railColor = loadActive ? colors.green : colors.wire;
         drawTerminalDot(cCtx, busX, xy, railColor);
         ctxLine(cCtx, busX, xy, xx, xy, railColor);
 
-        // Center-Tap Return Wire (secMidY -> jumps over busX with semicircular arc -> Y)
         const ctColor = (d1On || d2On) ? colors.green : colors.wire;
         const jumpR = 11;
         drawTerminalDot(cCtx, secX, secMidY, ctColor);
@@ -987,17 +954,14 @@
         cCtx.beginPath();
         cCtx.moveTo(secX, secMidY);
         cCtx.lineTo(busX - jumpR, secMidY);
-        // Upward semicircular bridge jump over busX
         cCtx.arc(busX, secMidY, jumpR, Math.PI, 0, false);
         cCtx.lineTo(472, secMidY);
         cCtx.lineTo(472, yy);
         cCtx.lineTo(yx, yy);
         cCtx.stroke();
 
-        // Center-tap return arrow
         drawArrowHead(cCtx, 345, secMidY, Math.PI, (d1On || d2On) ? colors.green : colors.muted);
 
-        // Load Resistor R_L between X and Y
         drawResistor(cCtx, xx, xy, yy, railColor, colors);
 
         drawTerminalDot(cCtx, xx, xy, colors.text);
@@ -1008,14 +972,12 @@
         cCtx.fillText('X', xx, xy - 12);
         cCtx.fillText('Y', yx, yy + 22);
 
-        // Optional Capacitor Branch
         if (useCapacitor) {
           ctxLine(cCtx, xx, xy, capX, xy, railColor);
           ctxLine(cCtx, yx, yy, capX, yy, railColor);
           drawCapacitorBranch(cCtx, capX, xy, yy, filterState.isCharging, colors);
         }
 
-        // Animated Current Particles
         if (d1On) {
           const loop1 = [
             { x1: secX, y1: secTop, x2: 285, y2: secTop },
@@ -1093,12 +1055,11 @@
         const xStart = 95;
         const xEnd = 635;
         const plotW = xEnd - xStart;
-        const totalCycles = 2.25; // 4.5 half-cycles
+        const totalCycles = 2.25;
         const maxTheta = totalCycles * 2 * Math.PI;
         const currentTheta = phase % maxTheta;
         const currentX = xStart + (currentTheta / maxTheta) * plotW;
 
-        // Vertical dashed half-cycle alignment guides
         wCtx.save();
         wCtx.setLineDash([4, 4]);
         wCtx.strokeStyle = colors.gridDash;
@@ -1114,7 +1075,6 @@
         wCtx.restore();
 
         if (!isFull) {
-          // Half-Wave: 2 Plots
           drawSingleAxisPlot(wCtx, {
             xStart, xEnd, axisY: 88, amp: 44, maxTheta, currentTheta,
             yLabel: 'A પરના વોલ્ટેજ',
@@ -1136,7 +1096,6 @@
             colors
           });
         } else {
-          // Full-Wave: 3 Plots (Input A, Input B, Output across R_L)
           drawSingleAxisPlot(wCtx, {
             xStart, xEnd, axisY: 76, amp: 36, maxTheta, currentTheta,
             yLabel: 'A પરના વોલ્ટેજ',
@@ -1169,7 +1128,6 @@
           });
         }
 
-        // Live vertical cursor line
         wCtx.save();
         wCtx.setLineDash([3, 3]);
         wCtx.strokeStyle = colors.green;
@@ -1188,7 +1146,6 @@
         } = opts;
         const plotW = xEnd - xStart;
 
-        // Y-axis
         const yTop = axisY - amp - 18;
         const yBot = bipolar ? axisY + amp + 12 : axisY + 6;
         ctx.strokeStyle = colors.wire;
@@ -1196,12 +1153,10 @@
         ctx.beginPath();
         ctx.moveTo(xStart, yBot);
         ctx.lineTo(xStart, yTop);
-        // Arrow up
         ctx.moveTo(xStart - 4, yTop + 6);
         ctx.lineTo(xStart, yTop);
         ctx.lineTo(xStart + 4, yTop + 6);
 
-        // X-axis (t)
         ctx.moveTo(xStart, axisY);
         ctx.lineTo(xEnd + 14, axisY);
         ctx.moveTo(xEnd + 8, axisY - 4);
@@ -1209,13 +1164,11 @@
         ctx.lineTo(xEnd + 8, axisY + 4);
         ctx.stroke();
 
-        // 't' label
         ctx.fillStyle = colors.text;
         ctx.font = 'italic bold 13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('t', xEnd + 8, axisY + 17);
 
-        // Rotated Y-axis label
         ctx.save();
         ctx.translate(34, bipolar ? axisY : axisY - amp / 2);
         ctx.rotate(-Math.PI / 2);
@@ -1225,7 +1178,6 @@
         ctx.fillText(yLabel, 0, 0);
         ctx.restore();
 
-        // Legend box on top-right of plot
         const boxW = 132;
         const boxH = 26;
         const boxX = xEnd - boxW;
@@ -1241,7 +1193,6 @@
         ctx.textAlign = 'center';
         ctx.fillText(boxLabel, boxX + boxW / 2, boxY + 18);
 
-        // Ghost un-filtered curve when capacitor is ON
         if (ghostFn) {
           ctx.save();
           ctx.setLineDash([3, 3]);
@@ -1260,7 +1211,6 @@
           ctx.restore();
         }
 
-        // Active Waveform Curve up to currentTheta
         ctx.strokeStyle = strokeColor;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
@@ -1278,7 +1228,6 @@
         }
         ctx.stroke();
 
-        // Tracer Dot
         ctx.fillStyle = strokeColor;
         ctx.beginPath();
         ctx.arc(lastPx, lastPy, 4.2, 0, Math.PI * 2);
@@ -1321,7 +1270,8 @@
         lastTime = timestamp;
 
         if (isPlaying) {
-          phase += dt * 2.1 * speed;
+          const effectiveSpeed = speed * (isSlowMo ? 0.25 : 1.0);
+          phase += dt * 2.1 * effectiveSpeed;
         }
 
         const sinVal = Math.sin(phase);
@@ -1364,6 +1314,12 @@
 
       resetBtn.addEventListener('click', () => {
         phase = 0;
+      });
+
+      slowMoBtn.addEventListener('click', () => {
+        isSlowMo = !isSlowMo;
+        slowMoBtn.classList.toggle('slow-active', isSlowMo);
+        slowMoBtn.textContent = isSlowMo ? '🐢 સ્લો મોશન: ચાલુ (0.25x)' : '🐢 સ્લો મોશન (0.25x)';
       });
 
       capCheckbox.addEventListener('change', (e) => {
