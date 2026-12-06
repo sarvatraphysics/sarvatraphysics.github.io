@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>રેક્ટિફાયર સિમ્યુલેશન — આકૃતિ 14.18 અને 14.19 (NCERT ધોરણ 12)</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sub: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent-blue: #0284c7;
+      --accent-blue-light: #e0f2fe;
+      --accent-green: #16a34a;
+      --accent-green-light: #dcfce7;
+      --accent-red: #dc2626;
+      --accent-red-light: #fee2e2;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-sub: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-color: #475569;
+      --accent-blue: #38bdf8;
+      --accent-blue-light: rgba(56, 189, 248, 0.16);
+      --accent-green: #4ade80;
+      --accent-green-light: rgba(74, 222, 128, 0.16);
+      --accent-red: #f87171;
+      --accent-red-light: rgba(248, 113, 113, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Gujarati', 'Shruti', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 12px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header Card */
+    .header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    .title-group p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .theme-btn {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-sub);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Main Card */
+    .sim-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-banner {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .status-forward {
+      background: var(--accent-green-light);
+      color: var(--accent-green);
+      border-color: rgba(22, 163, 74, 0.3);
+    }
+
+    .status-reverse {
+      background: var(--accent-red-light);
+      color: var(--accent-red);
+      border-color: rgba(220, 38, 38, 0.3);
+    }
+
+    /* Controls Bar */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-sub);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Capacitor Toggle */
+    .cap-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-sub);
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cap-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* Canvas Wrappers */
+    .canvas-box {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .fig-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text-main);
+    }
+
+    .caption-box {
+      background: var(--accent-blue-light);
+      border-left: 4px solid var(--accent-blue);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Speed Slider */
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .speed-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-blue);
+    }
+
+    /* Legend */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-card">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <div class="brand-icon">⚡</div>
+          <div class="title-group">
+            <h1>રેક્ટિફાયર સિમ્યુલેશન (NCERT ધોરણ 12)</h1>
+            <p>Sarvatra Physics • અર્ધતરંગ અને પૂર્ણતરંગ રેક્ટિફાયર</p>
+          </div>
+        </div>
+        <button id="themeBtn" class="theme-btn" title="થીમ બદલો">🌙</button>
+      </div>
+
+      <div class="tabs">
+        <button id="tabHalf" class="tab-btn active">અર્ધતરંગ રેક્ટિફાયર (Half-Wave)</button>
+        <button id="tabFull" class="tab-btn">પૂર્ણતરંગ રેક્ટિફાયર (Full-Wave)</button>
+      </div>
+    </div>
+
+    <!-- Main Simulation Card -->
+    <div class="sim-card">
+      <div id="statusBanner" class="status-banner status-forward">
+        ધન અર્ધચક્ર: ડાયોડ ફોરવર્ડ બાયસ (ON) • પ્રવાહ X → Y
+      </div>
+
+      <div class="controls-row">
+        <div class="btn-group">
+          <button id="playPauseBtn" class="ctrl-btn primary">થોભાવો (Pause)</button>
+          <button id="resetBtn" class="ctrl-btn">રીસેટ (Reset)</button>
+        </div>
+
+        <label class="cap-toggle">
+          <input type="checkbox" id="capCheckbox" />
+          <span>ફિલ્ટર કેપેસિટર (C)</span>
+        </label>
+      </div>
+
+      <!-- Circuit Canvas (a) -->
+      <div class="canvas-box">
+        <canvas id="circuitCanvas"></canvas>
+        <div class="fig-label">(a)</div>
+      </div>
+
+      <!-- Waveform Canvas (b) -->
+      <div class="canvas-box">
+        <canvas id="waveCanvas"></canvas>
+        <div class="fig-label">(b)</div>
+      </div>
+
+      <div id="figCaption" class="caption-box">
+        આકૃતિ 14.18 (a) અર્ધતરંગ રેક્ટિફાયર પરિપથ (b) રેક્ટિફાયર પરિપથ માટે આપેલ (Input) એસી વોલ્ટેજ અને આઉટપુટ વોલ્ટેજ તરંગ સ્વરૂપો.
+      </div>
+
+      <div class="speed-row">
+        <span>તરંગ ઝડપ:</span>
+        <input type="range" id="speedRange" min="0.3" max="2.2" step="0.1" value="1.0" />
+        <span id="speedVal">1.0x</span>
+      </div>
+
+      <div class="legend-row">
+        <div class="legend-item"><span class="dot" style="background:#16a34a;"></span> ડાયોડ ON / પ્રવાહ વહન</div>
+        <div class="legend-item"><span class="dot" style="background:#dc2626;"></span> ડાયોડ OFF (રિવર્સ બાયસ)</div>
+        <div class="legend-item"><span class="dot" style="background:#0284c7;"></span> ઇનપુટ AC વોલ્ટેજ</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // State
+      let mode = 'half'; // 'half' | 'full'
+      let isPlaying = true;
+      let useCapacitor = false;
+      let speed = 1.0;
+      let phase = 0; // radians
+      let lastTime = null;
+
+      // DOM Elements
+      const tabHalf = document.getElementById('tabHalf');
+      const tabFull = document.getElementById('tabFull');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const capCheckbox = document.getElementById('capCheckbox');
+      const speedRange = document.getElementById('speedRange');
+      const speedVal = document.getElementById('speedVal');
+      const statusBanner = document.getElementById('statusBanner');
+      const figCaption = document.getElementById('figCaption');
+      const themeBtn = document.getElementById('themeBtn');
+
+      const circuitCanvas = document.getElementById('circuitCanvas');
+      const waveCanvas = document.getElementById('waveCanvas');
+      const cCtx = circuitCanvas.getContext('2d');
+      const wCtx = waveCanvas.getContext('2d');
+
+      // Logical dimensions (responsive scaling prevents horizontal clipping on mobile)
+      const C_LOGICAL_W = 680;
+      const C_LOGICAL_H = 310;
+      const W_LOGICAL_W = 680;
+      const W_LOGICAL_H_HALF = 330;
+      const W_LOGICAL_H_FULL = 440;
+
+      function setupCanvas(canvas, ctx, logicalW, logicalH) {
+        const containerW = canvas.parentElement.clientWidth - 12;
+        const cssW = Math.max(260, containerW);
+        const cssH = Math.round(cssW * (logicalH / logicalW));
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+        if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+          canvas.style.width = cssW + 'px';
+          canvas.style.height = cssH + 'px';
+        }
+        const scaleX = (cssW * dpr) / logicalW;
+        const scaleY = (cssH * dpr) / logicalH;
+        ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      }
+
+      function getColors() {
+        const dark = document.body.classList.contains('dark');
+        return {
+          wire: dark ? '#cbd5e1' : '#1e293b',
+          muted: dark ? '#94a3b8' : '#64748b',
+          text: dark ? '#f8fafc' : '#0f172a',
+          boxDash: dark ? '#475569' : '#94a3b8',
+          green: dark ? '#4ade80' : '#16a34a',
+          greenGlow: dark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(22, 163, 74, 0.16)',
+          red: dark ? '#f87171' : '#dc2626',
+          redGlow: dark ? 'rgba(248, 113, 113, 0.22)' : 'rgba(220, 38, 38, 0.16)',
+          blue: dark ? '#38bdf8' : '#0284c7',
+          cardBg: dark ? '#1e293b' : '#ffffff',
+          gridDash: dark ? '#334155' : '#cbd5e1',
+          ghost: dark ? '#475569' : '#cbd5e1'
+        };
+      }
+
+      // Compute capacitor filter output envelope
+      function getFilteredOutput(theta, isFull) {
+        const period = isFull ? Math.PI : 2 * Math.PI;
+        const tau = 3.2; // RC discharge time constant
+        // Sample backwards over one period to find active envelope
+        const steps = 120;
+        const dTheta = period / steps;
+        let vCap = 0;
+        for (let i = steps; i >= 0; i--) {
+          const t = theta - i * dTheta;
+          const s = Math.sin(t);
+          const vRect = isFull ? Math.abs(s) : Math.max(0, s);
+          vCap = vCap * Math.exp(-dTheta / tau);
+          if (vRect >= vCap) {
+            vCap = vRect;
+          }
+        }
+        const sNow = Math.sin(theta);
+        const vRectNow = isFull ? Math.abs(sNow) : Math.max(0, sNow);
+        const isCharging = vRectNow >= vCap - 0.002 && vRectNow > 0.05;
+        return { vOut: vCap, vRect: vRectNow, isCharging };
+      }
+
+      // Helper Drawing Primitives
+      function drawCoil(ctx, x, yTop, yBot, turns, radius, faceRight, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        const step = (yBot - yTop) / turns;
+        ctx.beginPath();
+        for (let i = 0; i < turns; i++) {
+          const cy = yTop + step * (i + 0.5);
+          if (faceRight) {
+            ctx.arc(x, cy, step / 2, -Math.PI / 2, Math.PI / 2, false);
+          } else {
+            ctx.arc(x, cy, step / 2, -Math.PI / 2, Math.PI / 2, true);
+          }
+        }
+        ctx.stroke();
+      }
+
+      function drawDiode(ctx, cx, cy, isOn, label, labelBelow, colors) {
+        const diodeColor = isOn ? colors.green : colors.red;
+        const glowColor = isOn ? colors.greenGlow : colors.redGlow;
+
+        // Soft status halo
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Triangle (Anode -> Cathode)
+        ctx.fillStyle = diodeColor;
+        ctx.strokeStyle = diodeColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 11, cy - 10);
+        ctx.lineTo(cx - 11, cy + 10);
+        ctx.lineTo(cx + 9, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cathode Bar
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + 10, cy - 11);
+        ctx.lineTo(cx + 10, cy + 11);
+        ctx.stroke();
+
+        // Label
+        if (label) {
+          ctx.fillStyle = colors.text;
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, cx, labelBelow ? cy + 28 : cy - 18);
+        }
+      }
+
+      function drawResistor(ctx, x, yTop, yBot, color, colors) {
+        const midY = (yTop + yBot) / 2;
+        const zigH = 54;
+        const zStart = midY - zigH / 2;
+        const zEnd = midY + zigH / 2;
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(x, zStart);
+
+        const segs = 6;
+        const segH = zigH / segs;
+        for (let i = 0; i < segs; i++) {
+          const y1 = zStart + i * segH + segH * 0.25;
+          const y2 = zStart + i * segH + segH * 0.75;
+          const dir = i % 2 === 0 ? 1 : -1;
+          ctx.lineTo(x + dir * 7, y1);
+          ctx.lineTo(x - dir * 7, y2);
+        }
+        ctx.lineTo(x, zEnd);
+        ctx.lineTo(x, yBot);
+        ctx.stroke();
+
+        // R_L label
+        ctx.fillStyle = colors.text;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('R', x + 12, midY + 4);
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('L', x + 22, midY + 8);
+      }
+
+      function drawCapacitorBranch(ctx, xCap, yTop, yBot, isCharging, colors) {
+        const midY = (yTop + yBot) / 2;
+        const gap = 8;
+        const plateW = 14;
+        const capColor = colors.blue;
+
+        ctx.strokeStyle = capColor;
+        ctx.lineWidth = 2.2;
+        // Top & bottom leads
+        ctx.beginPath();
+        ctx.moveTo(xCap, yTop);
+        ctx.lineTo(xCap, midY - gap / 2);
+        ctx.moveTo(xCap, midY + gap / 2);
+        ctx.lineTo(xCap, yBot);
+        ctx.stroke();
+
+        // Plates
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(xCap - plateW, midY - gap / 2);
+        ctx.lineTo(xCap + plateW, midY - gap / 2);
+        ctx.moveTo(xCap - plateW, midY + gap / 2);
+        ctx.lineTo(xCap + plateW, midY + gap / 2);
+        ctx.stroke();
+
+        // + and - polarity
+        ctx.fillStyle = capColor;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('+', xCap - 16, midY - 4);
+        ctx.fillText('−', xCap - 16, midY + 14);
+
+        // Label C above
+        ctx.fillStyle = colors.text;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('C', xCap, yTop - 10);
+
+        // Charging / Discharging badge below Y
+        const badgeText = isCharging ? 'ચાર્જિંગ' : 'ડિસ્ચાર્જિંગ';
+        const badgeColor = isCharging ? colors.green : colors.blue;
+        ctx.fillStyle = badgeColor;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeText, xCap, yBot + 22);
+      }
+
+      function drawArrowHead(ctx, x, y, angle, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(5, 0);
+        ctx.lineTo(-4, -4);
+        ctx.lineTo(-4, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw animated particles along a polyline path (supports arc segments)
+      function drawCurrentParticles(ctx, segments, progress, color) {
+        // Compute total path length
+        let totalLen = 0;
+        const segLens = segments.map(seg => {
+          if (seg.type === 'arc') {
+            const len = Math.abs(seg.endAngle - seg.startAngle) * seg.r;
+            totalLen += len;
+            return len;
+          } else {
+            const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+            totalLen += len;
+            return len;
+          }
+        });
+
+        if (totalLen < 1) return;
+        const spacing = 26;
+        const count = Math.max(2, Math.floor(totalLen / spacing));
+        const offset = (progress * spacing) % spacing;
+
+        ctx.fillStyle = color;
+        for (let i = 0; i < count; i++) {
+          let dist = (i * spacing + offset) % totalLen;
+          for (let s = 0; s < segments.length; s++) {
+            const l = segLens[s];
+            if (dist <= l) {
+              const t = l > 0 ? dist / l : 0;
+              const seg = segments[s];
+              let px, py;
+              if (seg.type === 'arc') {
+                const ang = seg.startAngle + (seg.endAngle - seg.startAngle) * t;
+                px = seg.cx + seg.r * Math.cos(ang);
+                py = seg.cy + seg.r * Math.sin(ang);
+              } else {
+                px = seg.x1 + (seg.x2 - seg.x1) * t;
+                py = seg.y1 + (seg.y2 - seg.y1) * t;
+              }
+              ctx.beginPath();
+              ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            }
+            dist -= l;
+          }
+        }
+      }
+
+      // Render Half-Wave Circuit (Figure 14.18 a)
+      function renderHalfWaveCircuit(colors, sinVal, filterState, particleOffset) {
+        const isPos = sinVal >= 0;
+        const diodeOn = isPos && Math.abs(sinVal) > 0.03;
+
+        // Primary Circuit
+        const acX = 65;
+        const acY = 185;
+        const priX = 205;
+        const priTop = 78;
+        const priBot = 232;
+
+        ctxLine(cCtx, acX, priTop, priX, priTop, colors.wire);
+        ctxLine(cCtx, acX, priTop, acX, acY - 16, colors.wire);
+        ctxLine(cCtx, acX, acY + 16, acX, priBot, colors.wire);
+        ctxLine(cCtx, acX, priBot, priX, priBot, colors.wire);
+
+        // AC Source symbol
+        cCtx.strokeStyle = colors.wire;
+        cCtx.lineWidth = 2;
+        cCtx.beginPath();
+        cCtx.arc(acX, acY, 16, 0, Math.PI * 2);
+        cCtx.stroke();
+        cCtx.beginPath();
+        cCtx.moveTo(acX - 8, acY);
+        cCtx.bezierCurveTo(acX - 4, acY - 8, acX, acY - 8, acX, acY);
+        cCtx.bezierCurveTo(acX, acY + 8, acX + 4, acY + 8, acX + 8, acY);
+        cCtx.stroke();
+
+        // Primary label
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('પ્રાથમિક', 135, 160);
+
+        // Primary Coil (facing right toward core)
+        drawCoil(cCtx, priX, priTop, priBot, 6, 12, true, colors.wire);
+
+        // Iron Core lines
+        ctxLine(cCtx, 226, 74, 226, 236, colors.wire, 2.2);
+        ctxLine(cCtx, 234, 74, 234, 236, colors.wire, 2.2);
+
+        // Transformer Dashed Enclosure
+        cCtx.save();
+        cCtx.setLineDash([4, 4]);
+        cCtx.strokeStyle = colors.boxDash;
+        cCtx.lineWidth = 1.4;
+        cCtx.strokeRect(182, 56, 148, 198);
+        cCtx.restore();
+
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('ટ્રાન્સફોર્મર', 256, 44);
+
+        // Secondary Coil (Step-Down: smaller height, facing left toward core)
+        const secX = 256;
+        const secTop = 108;
+        const secBot = 202;
+        drawCoil(cCtx, secX, secTop, secBot, 4, 11, false, colors.wire);
+
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'left';
+        cCtx.fillText('ગૌણ', 274, 160);
+
+        // Secondary Leads to A and B
+        const ax = 365, ay = 78;
+        const bx = 365, by = 232;
+        ctxLine(cCtx, secX, secTop, 365, secTop, colors.wire);
+        ctxLine(cCtx, 365, secTop, ax, ay, colors.wire);
+
+        ctxLine(cCtx, secX, secBot, 365, secBot, colors.wire);
+        ctxLine(cCtx, 365, secBot, bx, by, colors.wire);
+
+        // Secondary Arrows
+        const arrowColor = diodeOn ? colors.green : colors.muted;
+        drawArrowHead(cCtx, 315, secTop, diodeOn ? 0 : Math.PI, arrowColor);
+        drawArrowHead(cCtx, 315, secBot, diodeOn ? Math.PI : 0, arrowColor);
+
+        // Terminals A and B with dynamic polarity
+        drawTerminalDot(cCtx, ax, ay, isPos ? colors.green : colors.red);
+        drawTerminalDot(cCtx, bx, by, isPos ? colors.red : colors.green);
+
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText(isPos ? 'A (+)' : 'A (−)', ax, ay - 14);
+        cCtx.fillText(isPos ? 'B (−)' : 'B (+)', bx, by + 22);
+
+        // Diode & Load Coordinates
+        const diodeX = 435;
+        const xx = 515, xy = 78;
+        const yx = 515, yy = 232;
+        const capX = 605;
+
+        // Top wire A -> Diode -> X
+        const topWireColor = diodeOn ? colors.green : colors.wire;
+        ctxLine(cCtx, ax, ay, diodeX - 11, ay, topWireColor);
+        ctxLine(cCtx, diodeX + 10, ay, xx, xy, topWireColor);
+
+        // Bottom return wire Y -> B
+        const botWireColor = diodeOn ? colors.green : colors.wire;
+        ctxLine(cCtx, yx, yy, bx, by, botWireColor);
+
+        // Load Resistor R_L between X and Y
+        const loadActive = diodeOn || (useCapacitor && filterState.vOut > 0.05);
+        drawResistor(cCtx, xx, xy, yy, loadActive ? colors.green : colors.wire, colors);
+
+        // X and Y nodes
+        drawTerminalDot(cCtx, xx, xy, colors.text);
+        drawTerminalDot(cCtx, yx, yy, colors.text);
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('X', xx, xy - 12);
+        cCtx.fillText('Y', yx, yy + 22);
+
+        // Diode D
+        drawDiode(cCtx, diodeX, ay, diodeOn, '', false, colors);
+
+        // Optional Filter Capacitor Branch
+        if (useCapacitor) {
+          const capRailColor = loadActive ? colors.green : colors.blue;
+          ctxLine(cCtx, xx, xy, capX, xy, capRailColor);
+          ctxLine(cCtx, yx, yy, capX, yy, capRailColor);
+          drawCapacitorBranch(cCtx, capX, xy, yy, filterState.isCharging, colors);
+        }
+
+        // Animated Current Flow Particles
+        if (diodeOn) {
+          // Main loop: secTop -> A -> Diode -> X -> Y -> B -> secBot
+          const mainLoop = [
+            { x1: secX, y1: secTop, x2: 365, y2: secTop },
+            { x1: 365, y1: secTop, x2: ax, y2: ay },
+            { x1: ax, y1: ay, x2: xx, y2: xy },
+            { x1: xx, y1: xy, x2: yx, y2: yy },
+            { x1: yx, y1: yy, x2: bx, y2: by },
+            { x1: bx, y1: by, x2: 365, y2: secBot },
+            { x1: 365, y1: secBot, x2: secX, y2: secBot }
+          ];
+          drawCurrentParticles(cCtx, mainLoop, particleOffset, colors.green);
+
+          // Charging branch into capacitor
+          if (useCapacitor && filterState.isCharging) {
+            const chargeBranch = [
+              { x1: xx, y1: xy, x2: capX, y2: xy },
+              { x1: capX, y1: xy, x2: capX, y2: 148 }
+            ];
+            drawCurrentParticles(cCtx, chargeBranch, particleOffset, colors.green);
+          }
+        } else if (useCapacitor && filterState.vOut > 0.05) {
+          // Capacitor Discharging Loop: C(+) -> up -> X -> down through R_L -> Y -> right -> C(-)
+          const dischargeLoop = [
+            { x1: capX, y1: 148, x2: capX, y2: xy },
+            { x1: capX, y1: xy, x2: xx, y2: xy },
+            { x1: xx, y1: xy, x2: yx, y2: yy },
+            { x1: yx, y1: yy, x2: capX, y2: yy },
+            { x1: capX, y1: yy, x2: capX, y2: 162 }
+          ];
+          drawCurrentParticles(cCtx, dischargeLoop, particleOffset * 0.75, colors.green);
+        }
+      }
+
+      // Render Full-Wave Center-Tap Circuit (Figure 14.19 a)
+      function renderFullWaveCircuit(colors, sinVal, filterState, particleOffset) {
+        const isPos = sinVal >= 0;
+        const active = Math.abs(sinVal) > 0.03;
+        const d1On = isPos && active;
+        const d2On = !isPos && active;
+
+        // Primary Circuit
+        const acX = 52;
+        const acY = 160;
+        const priX = 175;
+        const priTop = 64;
+        const priBot = 256;
+
+        ctxLine(cCtx, acX, priTop, priX, priTop, colors.wire);
+        ctxLine(cCtx, acX, priTop, acX, acY - 16, colors.wire);
+        ctxLine(cCtx, acX, acY + 16, acX, priBot, colors.wire);
+        ctxLine(cCtx, acX, priBot, priX, priBot, colors.wire);
+
+        // AC Source
+        cCtx.strokeStyle = colors.wire;
+        cCtx.lineWidth = 2;
+        cCtx.beginPath();
+        cCtx.arc(acX, acY, 16, 0, Math.PI * 2);
+        cCtx.stroke();
+        cCtx.beginPath();
+        cCtx.moveTo(acX - 8, acY);
+        cCtx.bezierCurveTo(acX - 4, acY - 8, acX, acY - 8, acX, acY);
+        cCtx.bezierCurveTo(acX, acY + 8, acX + 4, acY + 8, acX + 8, acY);
+        cCtx.stroke();
+
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('પ્રાથમિક', 114, 165);
+
+        // Primary Coil
+        drawCoil(cCtx, priX, priTop, priBot, 7, 11, true, colors.wire);
+
+        // Iron Core
+        ctxLine(cCtx, 194, 60, 194, 260, colors.wire, 2.2);
+        ctxLine(cCtx, 202, 60, 202, 260, colors.wire, 2.2);
+
+        // Transformer Dashed Box
+        cCtx.save();
+        cCtx.setLineDash([4, 4]);
+        cCtx.strokeStyle = colors.boxDash;
+        cCtx.lineWidth = 1.4;
+        cCtx.strokeRect(154, 44, 134, 232);
+        cCtx.restore();
+
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('ટ્રાન્સફોર્મર', 221, 32);
+
+        // Split Secondary Coil with clean center gap for Center-Tap
+        const secX = 222;
+        const secTop = 78;
+        const secMidTop = 144;
+        const secMidY = 160;
+        const secMidBot = 176;
+        const secBot = 242;
+
+        drawCoil(cCtx, secX, secTop, secMidTop, 3, 10, false, colors.wire);
+        ctxLine(cCtx, secX, secMidTop, secX, secMidBot, colors.wire);
+        drawCoil(cCtx, secX, secMidBot, secBot, 3, 10, false, colors.wire);
+
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 13px sans-serif';
+        cCtx.textAlign = 'left';
+        cCtx.fillText('ગૌણ', 238, 122);
+
+        // Terminals A and B
+        const ax = 315, ay = 64;
+        const bx = 315, by = 256;
+
+        const topSecColor = d1On ? colors.green : colors.wire;
+        const botSecColor = d2On ? colors.green : colors.wire;
+
+        ctxLine(cCtx, secX, secTop, 285, secTop, topSecColor);
+        ctxLine(cCtx, 285, secTop, 285, ay, topSecColor);
+        ctxLine(cCtx, 285, ay, ax, ay, topSecColor);
+
+        ctxLine(cCtx, secX, secBot, 285, secBot, botSecColor);
+        ctxLine(cCtx, 285, secBot, 285, by, botSecColor);
+        ctxLine(cCtx, 285, by, bx, by, botSecColor);
+
+        // Arrows on top & bottom secondary
+        drawArrowHead(cCtx, 265, secTop, d1On ? 0 : Math.PI, d1On ? colors.green : colors.muted);
+        drawArrowHead(cCtx, 265, secBot, d2On ? 0 : Math.PI, d2On ? colors.green : colors.muted);
+
+        drawTerminalDot(cCtx, ax, ay, isPos ? colors.green : colors.red);
+        drawTerminalDot(cCtx, bx, by, isPos ? colors.red : colors.green);
+
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText(isPos ? 'A (+)' : 'A (−)', ax, ay - 14);
+        cCtx.fillText(isPos ? 'B (−)' : 'B (+)', bx, by + 22);
+
+        // Diodes D1 and D2
+        const dX = 375;
+        const busX = 435;
+        const xx = 515, xy = 104;
+        const yx = 515, yy = 216;
+        const capX = 610;
+
+        // D1 branch (top)
+        ctxLine(cCtx, ax, ay, dX - 11, ay, topSecColor);
+        ctxLine(cCtx, dX + 10, ay, busX, ay, topSecColor);
+        ctxLine(cCtx, busX, ay, busX, xy, topSecColor);
+
+        // D2 branch (bottom)
+        ctxLine(cCtx, bx, by, dX - 11, by, botSecColor);
+        ctxLine(cCtx, dX + 10, by, busX, by, botSecColor);
+        ctxLine(cCtx, busX, by, busX, xy, botSecColor);
+
+        drawDiode(cCtx, dX, ay, d1On, 'D₁', false, colors);
+        drawDiode(cCtx, dX, by, d2On, 'D₂', true, colors);
+
+        // Common cathode junction -> X
+        const loadActive = d1On || d2On || (useCapacitor && filterState.vOut > 0.05);
+        const railColor = loadActive ? colors.green : colors.wire;
+        drawTerminalDot(cCtx, busX, xy, railColor);
+        ctxLine(cCtx, busX, xy, xx, xy, railColor);
+
+        // Center-Tap Return Wire (secMidY -> jumps over busX with semicircular arc -> Y)
+        const ctColor = (d1On || d2On) ? colors.green : colors.wire;
+        const jumpR = 11;
+        drawTerminalDot(cCtx, secX, secMidY, ctColor);
+
+        cCtx.strokeStyle = ctColor;
+        cCtx.lineWidth = 2.2;
+        cCtx.beginPath();
+        cCtx.moveTo(secX, secMidY);
+        cCtx.lineTo(busX - jumpR, secMidY);
+        // Upward semicircular bridge jump over busX
+        cCtx.arc(busX, secMidY, jumpR, Math.PI, 0, false);
+        cCtx.lineTo(472, secMidY);
+        cCtx.lineTo(472, yy);
+        cCtx.lineTo(yx, yy);
+        cCtx.stroke();
+
+        // Center-tap return arrow
+        drawArrowHead(cCtx, 345, secMidY, Math.PI, (d1On || d2On) ? colors.green : colors.muted);
+
+        // Load Resistor R_L between X and Y
+        drawResistor(cCtx, xx, xy, yy, railColor, colors);
+
+        drawTerminalDot(cCtx, xx, xy, colors.text);
+        drawTerminalDot(cCtx, yx, yy, colors.text);
+        cCtx.fillStyle = colors.text;
+        cCtx.font = 'bold 14px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText('X', xx, xy - 12);
+        cCtx.fillText('Y', yx, yy + 22);
+
+        // Optional Capacitor Branch
+        if (useCapacitor) {
+          ctxLine(cCtx, xx, xy, capX, xy, railColor);
+          ctxLine(cCtx, yx, yy, capX, yy, railColor);
+          drawCapacitorBranch(cCtx, capX, xy, yy, filterState.isCharging, colors);
+        }
+
+        // Animated Current Particles
+        if (d1On) {
+          const loop1 = [
+            { x1: secX, y1: secTop, x2: 285, y2: secTop },
+            { x1: 285, y1: secTop, x2: 285, y2: ay },
+            { x1: 285, y1: ay, x2: busX, y2: ay },
+            { x1: busX, y1: ay, x2: busX, y2: xy },
+            { x1: busX, y1: xy, x2: xx, y2: xy },
+            { x1: xx, y1: xy, x2: yx, y2: yy },
+            { x1: yx, y1: yy, x2: 472, y2: yy },
+            { x1: 472, y1: yy, x2: 472, y2: secMidY },
+            { x1: 472, y1: secMidY, x2: busX + jumpR, y2: secMidY },
+            { type: 'arc', cx: busX, cy: secMidY, r: jumpR, startAngle: 0, endAngle: Math.PI },
+            { x1: busX - jumpR, y1: secMidY, x2: secX, y2: secMidY }
+          ];
+          drawCurrentParticles(cCtx, loop1, particleOffset, colors.green);
+        } else if (d2On) {
+          const loop2 = [
+            { x1: secX, y1: secBot, x2: 285, y2: secBot },
+            { x1: 285, y1: secBot, x2: 285, y2: by },
+            { x1: 285, y1: by, x2: busX, y2: by },
+            { x1: busX, y1: by, x2: busX, y2: xy },
+            { x1: busX, y1: xy, x2: xx, y2: xy },
+            { x1: xx, y1: xy, x2: yx, y2: yy },
+            { x1: yx, y1: yy, x2: 472, y2: yy },
+            { x1: 472, y1: yy, x2: 472, y2: secMidY },
+            { x1: 472, y1: secMidY, x2: busX + jumpR, y2: secMidY },
+            { type: 'arc', cx: busX, cy: secMidY, r: jumpR, startAngle: 0, endAngle: Math.PI },
+            { x1: busX - jumpR, y1: secMidY, x2: secX, y2: secMidY }
+          ];
+          drawCurrentParticles(cCtx, loop2, particleOffset, colors.green);
+        }
+
+        if ((d1On || d2On) && useCapacitor && filterState.isCharging) {
+          const chargeBranch = [
+            { x1: xx, y1: xy, x2: capX, y2: xy },
+            { x1: capX, y1: xy, x2: capX, y2: 152 }
+          ];
+          drawCurrentParticles(cCtx, chargeBranch, particleOffset, colors.green);
+        } else if (!(d1On || d2On) && useCapacitor && filterState.vOut > 0.05) {
+          const dischargeLoop = [
+            { x1: capX, y1: 152, x2: capX, y2: xy },
+            { x1: capX, y1: xy, x2: xx, y2: xy },
+            { x1: xx, y1: xy, x2: yx, y2: yy },
+            { x1: yx, y1: yy, x2: capX, y2: yy },
+            { x1: capX, y1: yy, x2: capX, y2: 168 }
+          ];
+          drawCurrentParticles(cCtx, dischargeLoop, particleOffset * 0.75, colors.green);
+        }
+      }
+
+      function ctxLine(ctx, x1, y1, x2, y2, color, width = 2.2) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function drawTerminalDot(ctx, x, y, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Render Synchronized Waveforms (Figure 14.18 b & 14.19 b)
+      function renderWaveforms(colors) {
+        const isFull = mode === 'full';
+        const logicalH = isFull ? W_LOGICAL_H_FULL : W_LOGICAL_H_HALF;
+        setupCanvas(waveCanvas, wCtx, W_LOGICAL_W, logicalH);
+
+        wCtx.clearRect(0, 0, W_LOGICAL_W, logicalH);
+
+        const xStart = 95;
+        const xEnd = 635;
+        const plotW = xEnd - xStart;
+        const totalCycles = 2.25; // 4.5 half-cycles
+        const maxTheta = totalCycles * 2 * Math.PI;
+        const currentTheta = phase % maxTheta;
+        const currentX = xStart + (currentTheta / maxTheta) * plotW;
+
+        // Vertical dashed half-cycle alignment guides
+        wCtx.save();
+        wCtx.setLineDash([4, 4]);
+        wCtx.strokeStyle = colors.gridDash;
+        wCtx.lineWidth = 1.2;
+        const halfCycles = 4;
+        for (let k = 1; k <= halfCycles; k++) {
+          const gx = xStart + ((k * Math.PI) / maxTheta) * plotW;
+          wCtx.beginPath();
+          wCtx.moveTo(gx, 22);
+          wCtx.lineTo(gx, logicalH - 22);
+          wCtx.stroke();
+        }
+        wCtx.restore();
+
+        if (!isFull) {
+          // Half-Wave: 2 Plots
+          drawSingleAxisPlot(wCtx, {
+            xStart, xEnd, axisY: 88, amp: 44, maxTheta, currentTheta,
+            yLabel: 'A પરના વોલ્ટેજ',
+            boxLabel: 'ઈનપુટ એસી',
+            bipolar: true,
+            strokeColor: colors.blue,
+            fn: (th) => Math.sin(th),
+            colors
+          });
+
+          drawSingleAxisPlot(wCtx, {
+            xStart, xEnd, axisY: 270, amp: 52, maxTheta, currentTheta,
+            yLabel: 'Rₗ ના છેડાઓ વચ્ચે વોલ્ટેજ',
+            boxLabel: 'આઉટપુટ વોલ્ટેજ',
+            bipolar: false,
+            strokeColor: colors.green,
+            fn: (th) => useCapacitor ? getFilteredOutput(th, false).vOut : Math.max(0, Math.sin(th)),
+            ghostFn: useCapacitor ? (th) => Math.max(0, Math.sin(th)) : null,
+            colors
+          });
+        } else {
+          // Full-Wave: 3 Plots (Input A, Input B, Output across R_L)
+          drawSingleAxisPlot(wCtx, {
+            xStart, xEnd, axisY: 76, amp: 36, maxTheta, currentTheta,
+            yLabel: 'A પરના વોલ્ટેજ',
+            boxLabel: 'ઈનપુટ (A)',
+            bipolar: true,
+            strokeColor: colors.blue,
+            fn: (th) => Math.sin(th),
+            colors
+          });
+
+          drawSingleAxisPlot(wCtx, {
+            xStart, xEnd, axisY: 208, amp: 36, maxTheta, currentTheta,
+            yLabel: 'B પરના વોલ્ટેજ',
+            boxLabel: 'ઈનપુટ (B)',
+            bipolar: true,
+            strokeColor: colors.blue,
+            fn: (th) => -Math.sin(th),
+            colors
+          });
+
+          drawSingleAxisPlot(wCtx, {
+            xStart, xEnd, axisY: 382, amp: 48, maxTheta, currentTheta,
+            yLabel: 'Rₗ ના છેડાઓ વચ્ચે વોલ્ટેજ',
+            boxLabel: 'આઉટપુટ વોલ્ટેજ',
+            bipolar: false,
+            strokeColor: colors.green,
+            fn: (th) => useCapacitor ? getFilteredOutput(th, true).vOut : Math.abs(Math.sin(th)),
+            ghostFn: useCapacitor ? (th) => Math.abs(Math.sin(th)) : null,
+            colors
+          });
+        }
+
+        // Live vertical cursor line
+        wCtx.save();
+        wCtx.setLineDash([3, 3]);
+        wCtx.strokeStyle = colors.green;
+        wCtx.lineWidth = 1.3;
+        wCtx.beginPath();
+        wCtx.moveTo(currentX, 20);
+        wCtx.lineTo(currentX, logicalH - 20);
+        wCtx.stroke();
+        wCtx.restore();
+      }
+
+      function drawSingleAxisPlot(ctx, opts) {
+        const {
+          xStart, xEnd, axisY, amp, maxTheta, currentTheta,
+          yLabel, boxLabel, bipolar, strokeColor, fn, ghostFn, colors
+        } = opts;
+        const plotW = xEnd - xStart;
+
+        // Y-axis
+        const yTop = axisY - amp - 18;
+        const yBot = bipolar ? axisY + amp + 12 : axisY + 6;
+        ctx.strokeStyle = colors.wire;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(xStart, yBot);
+        ctx.lineTo(xStart, yTop);
+        // Arrow up
+        ctx.moveTo(xStart - 4, yTop + 6);
+        ctx.lineTo(xStart, yTop);
+        ctx.lineTo(xStart + 4, yTop + 6);
+
+        // X-axis (t)
+        ctx.moveTo(xStart, axisY);
+        ctx.lineTo(xEnd + 14, axisY);
+        ctx.moveTo(xEnd + 8, axisY - 4);
+        ctx.lineTo(xEnd + 14, axisY);
+        ctx.lineTo(xEnd + 8, axisY + 4);
+        ctx.stroke();
+
+        // 't' label
+        ctx.fillStyle = colors.text;
+        ctx.font = 'italic bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('t', xEnd + 8, axisY + 17);
+
+        // Rotated Y-axis label
+        ctx.save();
+        ctx.translate(34, bipolar ? axisY : axisY - amp / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = colors.text;
+        ctx.font = 'bold 12.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+
+        // Legend box on top-right of plot
+        const boxW = 132;
+        const boxH = 26;
+        const boxX = xEnd - boxW;
+        const boxY = yTop + 2;
+        ctx.fillStyle = colors.cardBg;
+        ctx.strokeStyle = colors.wire;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        ctx.fillStyle = colors.text;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(boxLabel, boxX + boxW / 2, boxY + 18);
+
+        // Ghost un-filtered curve when capacitor is ON
+        if (ghostFn) {
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = colors.ghost;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          const steps = 240;
+          for (let i = 0; i <= steps; i++) {
+            const th = (i / steps) * currentTheta;
+            const px = xStart + (th / maxTheta) * plotW;
+            const py = axisY - ghostFn(th) * amp;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Active Waveform Curve up to currentTheta
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        const steps = Math.max(2, Math.round((currentTheta / maxTheta) * 320));
+        let lastPx = xStart;
+        let lastPy = axisY - fn(0) * amp;
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * currentTheta;
+          const px = xStart + (th / maxTheta) * plotW;
+          const py = axisY - fn(th) * amp;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+          lastPx = px;
+          lastPy = py;
+        }
+        ctx.stroke();
+
+        // Tracer Dot
+        ctx.fillStyle = strokeColor;
+        ctx.beginPath();
+        ctx.arc(lastPx, lastPy, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Update Status Banner & Caption
+      function updateUI(sinVal) {
+        const isPos = sinVal >= 0;
+        if (mode === 'half') {
+          figCaption.textContent =
+            'આકૃતિ 14.18 (a) અર્ધતરંગ રેક્ટિફાયર પરિપથ (b) રેક્ટિફાયર પરિપથ માટે આપેલ (Input) એસી વોલ્ટેજ અને આઉટપુટ વોલ્ટેજ તરંગ સ્વરૂપો.';
+          if (isPos) {
+            statusBanner.className = 'status-banner status-forward';
+            statusBanner.textContent = useCapacitor
+              ? 'ધન અર્ધચક્ર: ડાયોડ ON (લીલો) • કેપેસિટર C ચાર્જ થાય છે • પ્રવાહ X → Y'
+              : 'ધન અર્ધચક્ર: ડાયોડ ફોરવર્ડ બાયસ (ON) • પ્રવાહ X → Y';
+          } else {
+            statusBanner.className = 'status-banner status-reverse';
+            statusBanner.textContent = useCapacitor
+              ? 'ઋણ અર્ધચક્ર: ડાયોડ OFF (લાલ) • કેપેસિટર C લોડ Rₗ માં ડિસ્ચાર્જ થાય છે (X → Y)'
+              : 'ઋણ અર્ધચક્ર: ડાયોડ રિવર્સ બાયસ (OFF) • પ્રવાહ = 0';
+          }
+        } else {
+          figCaption.textContent =
+            'આકૃતિ 14.19 (a) પૂર્ણતરંગ રેક્ટિફાયર પરિપથ (b) આપેલ એસી વોલ્ટેજ અને આઉટપુટ વોલ્ટેજ તરંગ સ્વરૂપો.';
+          statusBanner.className = 'status-banner status-forward';
+          if (isPos) {
+            statusBanner.textContent = 'ધન અર્ધચક્ર: D₁ ON (લીલો), D₂ OFF (લાલ) • પ્રવાહ X → Y';
+          } else {
+            statusBanner.textContent = 'ઋણ અર્ધચક્ર: D₁ OFF (લાલ), D₂ ON (લીલો) • પ્રવાહ X → Y';
+          }
+        }
+      }
+
+      // Main Animation Loop
+      function animate(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+        lastTime = timestamp;
+
+        if (isPlaying) {
+          phase += dt * 2.1 * speed;
+        }
+
+        const sinVal = Math.sin(phase);
+        const filterState = getFilteredOutput(phase, mode === 'full');
+        const colors = getColors();
+
+        updateUI(sinVal);
+
+        setupCanvas(circuitCanvas, cCtx, C_LOGICAL_W, C_LOGICAL_H);
+        cCtx.clearRect(0, 0, C_LOGICAL_W, C_LOGICAL_H);
+
+        const particleOffset = phase * 14;
+        if (mode === 'half') {
+          renderHalfWaveCircuit(colors, sinVal, filterState, particleOffset);
+        } else {
+          renderFullWaveCircuit(colors, sinVal, filterState, particleOffset);
+        }
+
+        renderWaveforms(colors);
+        requestAnimationFrame(animate);
+      }
+
+      // Event Listeners
+      tabHalf.addEventListener('click', () => {
+        mode = 'half';
+        tabHalf.classList.add('active');
+        tabFull.classList.remove('active');
+      });
+
+      tabFull.addEventListener('click', () => {
+        mode = 'full';
+        tabFull.classList.add('active');
+        tabHalf.classList.remove('active');
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playPauseBtn.textContent = isPlaying ? 'થોભાવો (Pause)' : 'ચાલુ કરો (Play)';
+      });
+
+      resetBtn.addEventListener('click', () => {
+        phase = 0;
+      });
+
+      capCheckbox.addEventListener('change', (e) => {
+        useCapacitor = e.target.checked;
+      });
+
+      speedRange.addEventListener('input', (e) => {
+        speed = parseFloat(e.target.value);
+        speedVal.textContent = speed.toFixed(1) + 'x';
+      });
+
+      themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        themeBtn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+      });
+
+      window.addEventListener('resize', () => {
+        setupCanvas(circuitCanvas, cCtx, C_LOGICAL_W, C_LOGICAL_H);
+      });
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
