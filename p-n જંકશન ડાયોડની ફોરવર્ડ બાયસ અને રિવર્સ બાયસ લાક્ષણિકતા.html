@@ -757,22 +757,42 @@
     // Carrier particles for P-N junction animation
     const holes = [];
     const electrons = [];
+    // Minority carriers for Reverse Bias drift across depletion region
+    const minorityElectrons = []; // P -> N in reverse bias
+    const minorityHoles = [];     // N -> P in reverse bias
 
     function initParticles() {
       holes.length = 0;
       electrons.length = 0;
+      minorityElectrons.length = 0;
+      minorityHoles.length = 0;
+
       for (let i = 0; i < 20; i++) {
         holes.push({
           x: 25 + Math.random() * 175,
           y: 45 + Math.random() * 175,
           vx: (Math.random() - 0.5) * 0.8,
-          vy: (Math.random() - 0.5) * 0.8
+          vy: (Math.random() - 0.5) * 0.8,
+          isBreakdownCarrier: i < 8
         });
         electrons.push({
           x: 280 + Math.random() * 175,
           y: 45 + Math.random() * 175,
           vx: (Math.random() - 0.5) * 0.8,
-          vy: (Math.random() - 0.5) * 0.8
+          vy: (Math.random() - 0.5) * 0.8,
+          isBreakdownCarrier: i < 8
+        });
+      }
+
+      // Minority carriers that cross the depletion layer during reverse bias (microampere current)
+      for (let i = 0; i < 4; i++) {
+        minorityElectrons.push({
+          x: 20 + i * 115,
+          y: 55 + i * 48
+        });
+        minorityHoles.push({
+          x: 460 - i * 115,
+          y: 75 + i * 46
         });
       }
     }
@@ -788,7 +808,6 @@
             vThText: '~0.7 V',
             iMaxGraph: 60,
             unit: 'mA',
-            // Shockley exponential scaled smoothly: ~0.00mA below 0.50V, ~8mA at 0.70V, ~55mA at 0.85V
             calcCurrent: (v) => {
               if (v <= 0) return 0;
               const Is = 1.6e-7;
@@ -805,7 +824,6 @@
             vThText: '~0.2 V',
             iMaxGraph: 60,
             unit: 'mA',
-            // Shockley exponential for Ge: ~0.00mA below 0.10V, ~8mA at 0.20V, ~55mA at 0.35V
             calcCurrent: (v) => {
               if (v <= 0) return 0;
               const Is = 2.5e-2;
@@ -827,7 +845,6 @@
             unit: 'µA',
             calcCurrent: (v) => {
               if (v <= 0) return 0;
-              // Small reverse saturation current (~1.5 uA) + exponential avalanche breakdown near 25V
               const sat = 1.5 * (1 - Math.exp(-v / 1.5));
               const br = v > 21 ? 0.35 * Math.exp((v - 21) * 0.78) : 0;
               return sat + br;
@@ -843,7 +860,6 @@
             unit: 'µA',
             calcCurrent: (v) => {
               if (v <= 0) return 0;
-              // Higher reverse saturation current for Ge (~4.5 uA) + exponential breakdown near 15V
               const sat = 4.5 * (1 - Math.exp(-v / 1.2));
               const br = v > 11.5 ? 0.4 * Math.exp((v - 11.5) * 0.82) : 0;
               return sat + br;
@@ -937,7 +953,6 @@
       if (!switchOn) {
         stopAutoSweep();
       } else {
-        // Record initial 0V point if auto-record is on and table is empty
         if (document.getElementById('autoRecordCheck').checked && readings.length === 0) {
           recordPoint(0, 0);
         }
@@ -1081,7 +1096,6 @@
       const cfg = getConfig();
       const { vDiode, current } = getEffectiveValues();
 
-      // Switch badge
       const swBadge = document.getElementById('switchBadge');
       if (switchOn) {
         swBadge.className = 'switch-pill on';
@@ -1091,14 +1105,12 @@
         swBadge.textContent = 'સ્વીચ (K): બંધ (OFF) — ક્લિક કરો';
       }
 
-      // Meters
       const dispV = switchOn ? (bias === 'forward' ? vDiode : -vDiode) : 0;
       const dispI = switchOn ? (bias === 'forward' ? current : -current) : 0;
 
       document.getElementById('voltDisplay').textContent = dispV.toFixed(2);
       document.getElementById('currDisplay').textContent = dispI.toFixed(2);
 
-      // Status Strip & Conduction Pill
       const statusMsg = document.getElementById('statusMessage');
       const depBadge = document.getElementById('depletionBadge');
       const condBadge = document.getElementById('conductionBadge');
@@ -1138,7 +1150,6 @@
           condBadge.style.color = '#065f46';
         }
       } else {
-        // Reverse Bias
         if (vDiode === 0) {
           statusMsg.textContent = 'રિવર્સ બાયસમાં સ્વીચ (K) ચાલુ છે. રિવર્સ વોલ્ટેજ ધીરે ધીરે વધારો.';
           depBadge.textContent = 'ડેપ્લેશન સ્તર: સામાન્ય';
@@ -1146,7 +1157,7 @@
           condBadge.style.background = '#f1f5f9';
           condBadge.style.color = '#475569';
         } else if (vDiode < cfg.vBr) {
-          statusMsg.textContent = `રિવર્સ વોલ્ટેજ (-${vDiode.toFixed(2)} V) વધારતા ડેપ્લેશન સ્તર પહોળું થાય છે; માત્ર અલ્પસંખ્યક વાહકોને કારણે સૂક્ષ્મ સંતૃપ્ત પ્રવાહ (µA) વહે છે.`;
+          statusMsg.textContent = `રિવર્સ વોલ્ટેજ (-${vDiode.toFixed(2)} V) વધારતા ડેપ્લેશન સ્તર પહોળું થાય છે; પ્રબળ વિદ્યુતક્ષેત્રને કારણે અલ્પસંખ્યક વાહકો ડેપ્લેશન વિસ્તાર પાર કરી સૂક્ષ્મ સંતૃપ્ત પ્રવાહ (µA) રચે છે.`;
           depBadge.textContent = 'ડેપ્લેશન સ્તર: પહોળું થાય છે';
           depBadge.style.background = '#fee2e2';
           depBadge.style.color = '#991b1b';
@@ -1154,7 +1165,7 @@
           condBadge.style.background = '#fef3c7';
           condBadge.style.color = '#92400e';
         } else {
-          statusMsg.textContent = `બ્રેકડાઉન વોલ્ટેજ (${cfg.vThText}) પર પહોંચતા સહસંયોજક બંધો તૂટે છે અને રિવર્સ પ્રવાહ તીવ્રતાથી વધે છે!`;
+          statusMsg.textContent = `બ્રેકડાઉન વોલ્ટેજ (${cfg.vThText}) પર પહોંચતા ડેપ્લેશન વિસ્તારમાં સહસંયોજક બંધો તૂટે છે અને મોટી સંખ્યામાં વાહકો પસાર થતાં રિવર્સ પ્રવાહ તીવ્રતાથી વધે છે!`;
           depBadge.textContent = 'જંક્શન બ્રેકડાઉન!';
           depBadge.style.background = '#fecaca';
           depBadge.style.color = '#7f1d1d';
@@ -1168,14 +1179,13 @@
     }
 
     // ==========================================
-    // 1. CIRCUIT DIAGRAM DRAWING (Zero-Gap + Switch K)
+    // 1. CIRCUIT DIAGRAM DRAWING
     // ==========================================
     function drawCircuit() {
       const canvas = document.getElementById('circuitCanvas');
       const { ctx, W, H } = setupCrispCanvas(canvas, 480, 270);
       ctx.clearRect(0, 0, W, H);
 
-      // Subtle Grid
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
       ctx.lineWidth = 1;
       for (let x = 20; x < W; x += 20) {
@@ -1199,9 +1209,6 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // TOP WIRE: Left corner -> Ammeter (175, 48) -> Diode (305, 48) -> Right corner
-      // Ammeter center: (175, 48), radius: 18 => edges at 157 and 193
-      // Diode Anode at x=287, Cathode at x=323
       ctx.beginPath();
       ctx.moveTo(leftX, topY);
       ctx.lineTo(157, topY);
@@ -1211,13 +1218,11 @@
       ctx.lineTo(rightX, topY);
       ctx.stroke();
 
-      // RIGHT WIRE: Top-right -> Bottom-right
       ctx.beginPath();
       ctx.moveTo(rightX, topY);
       ctx.lineTo(rightX, botY);
       ctx.stroke();
 
-      // LEFT WIRE: Top-left -> Battery top (midY - 14), Battery bottom (midY + 14) -> Bottom-left
       ctx.beginPath();
       ctx.moveTo(leftX, topY);
       ctx.lineTo(leftX, midY - 14);
@@ -1225,8 +1230,6 @@
       ctx.lineTo(leftX, botY);
       ctx.stroke();
 
-      // BOTTOM WIRE WITH SWITCH K:
-      // Left corner -> Switch pivot (210, 212) | Switch contact (270, 212) -> Right corner
       const swX1 = 210;
       const swX2 = 270;
       ctx.beginPath();
@@ -1236,7 +1239,6 @@
       ctx.lineTo(rightX, botY);
       ctx.stroke();
 
-      // Parallel Voltmeter Branch across Diode (from x=255 to x=355, down to y=118)
       const vLeft = 255;
       const vRight = 355;
       const vY = 118;
@@ -1253,15 +1255,12 @@
       ctx.lineTo(vRight, topY);
       ctx.stroke();
 
-      // Junction Nodes
       ctx.fillStyle = '#38bdf8';
       [[vLeft, topY], [vRight, topY]].forEach(([nx, ny]) => {
         ctx.beginPath(); ctx.arc(nx, ny, 4, 0, Math.PI * 2); ctx.fill();
       });
 
-      // --- VARIABLE DC BATTERY (Left Wire) ---
       const isFwd = bias === 'forward';
-      // Top plate
       ctx.strokeStyle = isFwd ? '#f87171' : '#60a5fa';
       ctx.lineWidth = isFwd ? 4 : 3;
       ctx.beginPath();
@@ -1269,7 +1268,6 @@
       ctx.lineTo(leftX + (isFwd ? 18 : 10), midY - 14);
       ctx.stroke();
 
-      // Middle small divider
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1279,7 +1277,6 @@
       ctx.lineTo(leftX + 14, midY + 5);
       ctx.stroke();
 
-      // Bottom plate
       ctx.strokeStyle = isFwd ? '#60a5fa' : '#f87171';
       ctx.lineWidth = isFwd ? 3 : 4;
       ctx.beginPath();
@@ -1287,7 +1284,6 @@
       ctx.lineTo(leftX + (isFwd ? 10 : 18), midY + 14);
       ctx.stroke();
 
-      // Variable arrow across battery
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1298,7 +1294,6 @@
       ctx.lineTo(leftX + 20, midY - 13);
       ctx.stroke();
 
-      // Polarity signs (+ / -)
       ctx.font = 'bold 14px sans-serif';
       ctx.fillStyle = '#fca5a5';
       ctx.fillText('+', leftX - 28, isFwd ? midY - 10 : midY + 20);
@@ -1310,7 +1305,6 @@
       ctx.textAlign = 'center';
       ctx.fillText('વેરીએબલ DC', leftX, midY + 36);
 
-      // --- AMMETER (Top Wire) ---
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = '#34d399';
       ctx.lineWidth = 2.5;
@@ -1325,8 +1319,6 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(bias === 'forward' ? 'mA' : 'µA', 175, topY);
 
-      // --- P-N JUNCTION DIODE (Top Wire) ---
-      // Triangle (Anode at 287, Tip at 323)
       ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2.5;
@@ -1338,7 +1330,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Cathode Vertical Bar at x = 323
       ctx.beginPath();
       ctx.moveTo(323, topY - 14);
       ctx.lineTo(323, topY + 14);
@@ -1355,7 +1346,6 @@
       ctx.fillStyle = '#93c5fd';
       ctx.fillText('N', 334, topY - 9);
 
-      // --- VOLTMETER (Parallel) ---
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2.5;
@@ -1369,8 +1359,6 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('V', vCenterX, vY);
 
-      // --- CLICKABLE SWITCH K (Bottom Wire) ---
-      // Interactive Hitbox Highlight
       ctx.fillStyle = switchOn ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.14)';
       ctx.strokeStyle = switchOn ? 'rgba(16, 185, 129, 0.45)' : 'rgba(239, 68, 68, 0.55)';
       ctx.lineWidth = 1.5;
@@ -1389,12 +1377,10 @@
       ctx.fill();
       ctx.stroke();
 
-      // Switch Terminals
       ctx.fillStyle = '#f8fafc';
       ctx.beginPath(); ctx.arc(swX1, botY, 4.5, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(swX2, botY, 4.5, 0, Math.PI * 2); ctx.fill();
 
-      // Switch Lever Blade
       ctx.strokeStyle = switchOn ? '#10b981' : '#f87171';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
@@ -1406,7 +1392,6 @@
       }
       ctx.stroke();
 
-      // Switch Status Text right next to Switch
       ctx.textBaseline = 'alphabetic';
       ctx.font = 'bold 12px sans-serif';
       ctx.fillStyle = switchOn ? '#34d399' : '#fca5a5';
@@ -1416,7 +1401,6 @@
         botY + 25
       );
 
-      // --- ANIMATED CURRENT DOTS AROUND ENTIRE CLOSED LOOP ---
       if (switchOn && current > 0.01) {
         const speedFactor = slowMotion ? 0.25 : 1.0;
         const baseSpeed = bias === 'forward'
@@ -1425,12 +1409,11 @@
 
         flowPhase = (flowPhase + baseSpeed * speedFactor) % 1000;
 
-        // Perimeter points clockwise: (75,48) -> (405,48) -> (405,212) -> (75,212) -> (75,48)
-        const topLen = rightX - leftX;     // 330
-        const rightLen = botY - topY;      // 164
-        const botLen = rightX - leftX;     // 330
-        const leftLen = botY - topY;       // 164
-        const totalPerim = topLen + rightLen + botLen + leftLen; // 988
+        const topLen = rightX - leftX;
+        const rightLen = botY - topY;
+        const botLen = rightX - leftX;
+        const leftLen = botY - topY;
+        const totalPerim = topLen + rightLen + botLen + leftLen;
 
         const numDots = 18;
         const spacing = totalPerim / numDots;
@@ -1465,6 +1448,7 @@
 
     // ==========================================
     // 2. P-N JUNCTION INTERNAL VIEW DRAWING
+    // (Includes Minority Carrier Drift & Breakdown Crossing in Reverse Bias)
     // ==========================================
     function drawJunction() {
       const canvas = document.getElementById('junctionCanvas');
@@ -1475,7 +1459,7 @@
       const cfg = getConfig();
 
       // Calculate Depletion Layer Width
-      let depHalfW = 36; // default neutral width
+      let depHalfW = 36;
       if (switchOn) {
         if (bias === 'forward') {
           const ratio = Math.min(1, vDiode / cfg.vTh);
@@ -1539,15 +1523,20 @@
         }
       }
 
-      // Animate & Draw Carriers
       const speedMult = slowMotion ? 0.25 : 1.0;
+      const isBreakdown = switchOn && bias === 'reverse' && vDiode >= cfg.vBr;
 
-      // Holes (Red hollow circles)
+      // Majority Holes in P-region (Red hollow circles)
       holes.forEach(h => {
         if (switchOn && bias === 'forward' && vDiode >= cfg.vTh * 0.85) {
           const drift = (0.8 + (current / 60) * 2.5) * speedMult;
           h.x += drift;
           if (h.x > W - 20) h.x = 18;
+        } else if (isBreakdown && h.isBreakdownCarrier) {
+          // Avalanche breakdown carriers crossing from N -> P
+          const drift = (1.6 + ((current - 10) / 90) * 2.8) * speedMult;
+          h.x -= drift;
+          if (h.x < 18) h.x = W - 20;
         } else if (switchOn && bias === 'reverse') {
           h.x += (h.vx * 0.5) * speedMult;
           if (h.x > midX - depHalfW - 8) h.x = midX - depHalfW - 8;
@@ -1569,12 +1558,17 @@
         ctx.stroke();
       });
 
-      // Electrons (Blue solid dots)
+      // Majority Electrons in N-region (Blue solid dots)
       electrons.forEach(e => {
         if (switchOn && bias === 'forward' && vDiode >= cfg.vTh * 0.85) {
           const drift = (0.8 + (current / 60) * 2.5) * speedMult;
           e.x -= drift;
           if (e.x < 20) e.x = W - 18;
+        } else if (isBreakdown && e.isBreakdownCarrier) {
+          // Avalanche breakdown carriers crossing from P -> N
+          const drift = (1.6 + ((current - 10) / 90) * 2.8) * speedMult;
+          e.x += drift;
+          if (e.x > W - 18) e.x = 20;
         } else if (switchOn && bias === 'reverse') {
           e.x += (e.vx * 0.5) * speedMult;
           if (e.x < midX + depHalfW + 8) e.x = midX + depHalfW + 8;
@@ -1594,10 +1588,51 @@
         ctx.arc(e.x, e.y, 4.8, 0, Math.PI * 2);
         ctx.fill();
       });
+
+      // Reverse Bias Minority Carriers crossing the Depletion Layer (Microampere saturation current)
+      if (switchOn && bias === 'reverse' && vDiode > 0) {
+        const minSpeed = (isBreakdown ? 2.6 : 1.05) * speedMult;
+
+        // Minority Electrons swept from P-side -> across Depletion Region -> N-side
+        minorityElectrons.forEach(me => {
+          me.x += minSpeed;
+          if (me.x > W - 16) me.x = 16;
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(me.x, me.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle highlight ring so students can spot minority carriers crossing
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(me.x, me.y, 7, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Minority Holes swept from N-side -> across Depletion Region -> P-side
+        minorityHoles.forEach(mh => {
+          mh.x -= minSpeed;
+          if (mh.x < 16) mh.x = W - 16;
+
+          ctx.strokeStyle = '#f87171';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(mh.x, mh.y, 5.2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(mh.x, mh.y, 8, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      }
     }
 
     // ==========================================
-    // 3. LIVE V-I GRAPH DRAWING (No flat high-V clamping)
+    // 3. LIVE V-I GRAPH DRAWING
     // ==========================================
     function drawGraph() {
       const canvas = document.getElementById('graphCanvas');
@@ -1614,11 +1649,9 @@
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      // Background
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
 
-      // Grid lines
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1;
       const steps = 5;
@@ -1630,11 +1663,9 @@
       }
 
       if (bias === 'forward') {
-        // FIRST QUADRANT (+V right, +I up)
         const originX = padL;
         const originY = padT + plotH;
 
-        // Axes
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1643,7 +1674,6 @@
         ctx.lineTo(padL + plotW, originY);
         ctx.stroke();
 
-        // Axis Ticks & Labels
         ctx.fillStyle = '#475569';
         ctx.font = '11px sans-serif';
         ctx.textAlign = 'center';
@@ -1659,7 +1689,6 @@
           ctx.textAlign = 'center';
         }
 
-        // Axis Titles
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 12px sans-serif';
         ctx.fillText('ફોરવર્ડ વોલ્ટેજ V (Volts) →', originX + plotW / 2, H - 8);
@@ -1670,7 +1699,6 @@
         ctx.fillText('ફોરવર્ડ પ્રવાહ I (mA) →', 0, 0);
         ctx.restore();
 
-        // Threshold Voltage Dashed Marker
         const thX = originX + (cfg.vTh / cfg.vMax) * plotW;
         ctx.strokeStyle = '#d97706';
         ctx.setLineDash([5, 4]);
@@ -1686,7 +1714,6 @@
         ctx.textAlign = 'left';
         ctx.fillText(`થ્રેશોલ્ડ વોલ્ટેજ ${cfg.vThText}`, Math.min(thX + 6, padL + plotW - 140), padT + 14);
 
-        // Plot Curve up to current applied voltage (if switch is ON)
         if (switchOn && vDiode > 0) {
           ctx.strokeStyle = '#2563eb';
           ctx.lineWidth = 3;
@@ -1702,7 +1729,6 @@
           }
           ctx.stroke();
 
-          // Live Operating Point Dot
           const curX = originX + (vDiode / cfg.vMax) * plotW;
           const curY = originY - Math.min(1, current / cfg.iMaxGraph) * plotH;
           ctx.fillStyle = '#ef4444';
@@ -1714,7 +1740,6 @@
           ctx.stroke();
         }
 
-        // Recorded Points
         readings.forEach(r => {
           if (r.v >= 0) {
             const rx = originX + (r.v / cfg.vMax) * plotW;
@@ -1727,11 +1752,9 @@
         });
 
       } else {
-        // THIRD QUADRANT (-V left, -I down)
         const originX = padL + plotW;
         const originY = padT;
 
-        // Axes (Top = 0 I, Right = 0 V)
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1740,7 +1763,6 @@
         ctx.lineTo(originX, padT + plotH);
         ctx.stroke();
 
-        // Ticks & Labels
         ctx.fillStyle = '#475569';
         ctx.font = '11px sans-serif';
         ctx.textAlign = 'center';
@@ -1756,7 +1778,6 @@
           ctx.textAlign = 'center';
         }
 
-        // Axis Titles
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 12px sans-serif';
         ctx.fillText('← રિવર્સ વોલ્ટેજ -V (Volts)', padL + plotW / 2, H - 8);
@@ -1767,7 +1788,6 @@
         ctx.fillText('← રિવર્સ પ્રવાહ -I (µA)', 0, 0);
         ctx.restore();
 
-        // Breakdown Marker
         const brX = originX - (cfg.vBr / cfg.vMax) * plotW;
         ctx.strokeStyle = '#dc2626';
         ctx.setLineDash([5, 4]);
@@ -1783,7 +1803,6 @@
         ctx.textAlign = 'left';
         ctx.fillText(`બ્રેકડાઉન -${cfg.vBr}V`, brX + 6, padT + plotH - 12);
 
-        // Plot Reverse Curve
         if (switchOn && vDiode > 0) {
           ctx.strokeStyle = '#dc2626';
           ctx.lineWidth = 3;
@@ -1799,7 +1818,6 @@
           }
           ctx.stroke();
 
-          // Live Operating Point
           const curX = originX - (vDiode / cfg.vMax) * plotW;
           const curY = originY + Math.min(1, current / cfg.iMaxGraph) * plotH;
           ctx.fillStyle = '#2563eb';
@@ -1811,7 +1829,6 @@
           ctx.stroke();
         }
 
-        // Recorded Points
         readings.forEach(r => {
           if (r.v <= 0) {
             const rx = originX - (Math.abs(r.v) / cfg.vMax) * plotW;
