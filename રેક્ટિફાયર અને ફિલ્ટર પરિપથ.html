@@ -562,8 +562,8 @@
         ctx.stroke();
       }
 
-      // Draw Diode with clear Forward/Reverse Bias Gujarati status label positioned safely so it never clips or overlaps wires
-      function drawDiode(ctx, cx, cy, isOn, label, labelBelow, colors, statusPos = 'below') {
+      // Draw Diode with clear Forward/Reverse Bias Gujarati status label positioned safely (offsetX shifts label left to avoid touching vertical bus wire)
+      function drawDiode(ctx, cx, cy, isOn, label, labelBelow, colors, statusPos = 'below', statusOffsetX = 0) {
         const diodeColor = isOn ? colors.green : colors.red;
         const glowColor = isOn ? colors.greenGlow : colors.redGlow;
 
@@ -611,7 +611,7 @@
 
           // Position cleanly either below or above the diode without touching any wire or canvas edge
           const boxY = statusPos === 'above' ? (cy - 54) : (cy + 24);
-          let boxX = cx - boxW / 2;
+          let boxX = cx + statusOffsetX - boxW / 2;
           boxX = Math.max(6, Math.min(C_LOGICAL_W - boxW - 6, boxX));
 
           // Opaque card backing + tinted status pill so text is always 100% readable
@@ -911,7 +911,7 @@
         cCtx.fillText('Y', yx, yy + 22);
 
         // Draw Diode D with clear status text directly underneath it in the open space
-        drawDiode(cCtx, diodeX, ay, diodeOn, '', false, colors, 'below');
+        drawDiode(cCtx, diodeX, ay, diodeOn, '', false, colors, 'below', 0);
 
         if (useCapacitor) {
           const capRailColor = loadActive ? colors.green : colors.blue;
@@ -1054,10 +1054,9 @@
         ctxLine(cCtx, dX + 10, by, busX, by, botSecColor);
         ctxLine(cCtx, busX, by, busX, xy, botSecColor);
 
-        // D1 status text placed cleanly below D1 (y ~ 88..108, well above center-tap wire at y=160)
-        // D2 status text placed cleanly above D2 (y ~ 202..222, well below center-tap wire at y=160)
-        drawDiode(cCtx, dX, ay, d1On, 'D₁', false, colors, 'below');
-        drawDiode(cCtx, dX, by, d2On, 'D₂', true, colors, 'above');
+        // Shift D1 & D2 status pills slightly left (-18px) so they never touch the vertical bus wire at busX=435
+        drawDiode(cCtx, dX, ay, d1On, 'D₁', false, colors, 'below', -18);
+        drawDiode(cCtx, dX, by, d2On, 'D₂', true, colors, 'above', -18);
 
         const loadActive = hasStarted && (d1On || d2On || (useCapacitor && filterState.vOut > 0.05));
         const railColor = loadActive ? colors.green : colors.wire;
