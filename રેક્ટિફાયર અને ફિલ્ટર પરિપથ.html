@@ -48,6 +48,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Noto Sans Gujarati', 'Shruti', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-page);
@@ -58,6 +63,7 @@
     }
 
     .container {
+      width: 100%;
       max-width: 1360px;
       margin: 0 auto;
       display: flex;
@@ -164,6 +170,7 @@
 
     /* Main Card */
     .sim-card {
+      width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 16px;
@@ -278,14 +285,15 @@
     /* Side-by-side on large screens (circuit left, waveform right), stacked on mobile */
     .sim-stage-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       align-items: stretch;
+      width: 100%;
     }
 
     @media (min-width: 900px) {
       .sim-stage-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 14px;
       }
     }
@@ -293,6 +301,8 @@
     /* Canvas Wrappers */
     .canvas-box {
       width: 100%;
+      min-width: 0;
+      overflow: hidden;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -305,8 +315,9 @@
 
     canvas {
       display: block;
-      width: 100%;
-      height: auto;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
     }
 
     .fig-label {
@@ -469,7 +480,7 @@
       const cCtx = circuitCanvas.getContext('2d');
       const wCtx = waveCanvas.getContext('2d');
 
-      // Logical dimensions (responsive scaling prevents horizontal clipping on mobile)
+      // Logical dimensions (responsive scaling prevents horizontal clipping on all screens)
       const C_LOGICAL_W = 680;
       const C_LOGICAL_H = 310;
       const W_LOGICAL_W = 680;
@@ -477,19 +488,20 @@
       const W_LOGICAL_H_FULL = 440;
 
       function setupCanvas(canvas, ctx, logicalW, logicalH) {
-        const containerW = canvas.parentElement.clientWidth - 16;
-        const cssW = Math.max(260, containerW);
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const containerW = Math.max(220, Math.floor(rect.width - 16));
+        const cssW = containerW;
         const cssH = Math.round(cssW * (logicalH / logicalW));
         const dpr = Math.min(window.devicePixelRatio || 1, 3);
 
-        if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-          canvas.width = Math.round(cssW * dpr);
-          canvas.height = Math.round(cssH * dpr);
-          canvas.style.width = cssW + 'px';
-          canvas.style.height = cssH + 'px';
+        const targetW = Math.round(cssW * dpr);
+        const targetH = Math.round(cssH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
         }
-        const scaleX = (cssW * dpr) / logicalW;
-        const scaleY = (cssH * dpr) / logicalH;
+        const scaleX = targetW / logicalW;
+        const scaleY = targetH / logicalH;
         ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
       }
 
@@ -719,7 +731,7 @@
         }
       }
 
-      // Helper to draw AC Source with live (+) and (−) polarity indicators synchronized with A and B
+      // Draw AC Source with (+) and (−) positioned cleanly to the LEFT of the vertical wire (zero overlap)
       function drawAcSourceWithPolarity(ctx, acX, acY, isPos, colors) {
         // AC Circle
         ctx.strokeStyle = hasStarted ? colors.blue : colors.wire;
@@ -735,30 +747,30 @@
         ctx.bezierCurveTo(acX, acY + 8, acX + 4, acY + 8, acX + 8, acY);
         ctx.stroke();
 
-        // Dynamic (+) and (−) polarity at top and bottom of AC source
+        // Dynamic (+) and (−) polarity placed cleanly on the LEFT side of the wire
         if (hasStarted) {
           const topPlus = isPos;
           const topColor = topPlus ? colors.green : colors.red;
           const botColor = topPlus ? colors.red : colors.green;
 
-          // Top terminal dot & polarity badge
-          drawTerminalDot(ctx, acX, acY - 24, topColor);
+          // Top terminal dot on wire & polarity text cleanly on left side
+          drawTerminalDot(ctx, acX, acY - 26, topColor);
           ctx.fillStyle = topColor;
           ctx.font = 'bold 15px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(topPlus ? '(+)' : '(−)', acX, acY - 34);
+          ctx.textAlign = 'right';
+          ctx.fillText(topPlus ? '(+)' : '(−)', acX - 10, acY - 21);
 
-          // Bottom terminal dot & polarity badge
-          drawTerminalDot(ctx, acX, acY + 24, botColor);
+          // Bottom terminal dot on wire & polarity text cleanly on left side
+          drawTerminalDot(ctx, acX, acY + 26, botColor);
           ctx.fillStyle = botColor;
           ctx.font = 'bold 15px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(topPlus ? '(−)' : '(+)', acX, acY + 43);
+          ctx.textAlign = 'right';
+          ctx.fillText(topPlus ? '(−)' : '(+)', acX - 10, acY + 31);
         } else {
           ctx.fillStyle = colors.muted;
           ctx.font = 'bold 12px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('AC', acX, acY + 34);
+          ctx.textAlign = 'right';
+          ctx.fillText('AC', acX - 20, acY + 4);
         }
       }
 
@@ -767,7 +779,7 @@
         const isPos = sinVal >= 0;
         const diodeOn = hasStarted && isPos && Math.abs(sinVal) > 0.03;
 
-        const acX = 65;
+        const acX = 68;
         const acY = 155;
         const priX = 205;
         const priTop = 78;
@@ -908,7 +920,7 @@
         const d1On = isPos && active;
         const d2On = !isPos && active;
 
-        const acX = 52;
+        const acX = 58;
         const acY = 160;
         const priX = 175;
         const priTop = 64;
@@ -924,7 +936,7 @@
         cCtx.fillStyle = colors.text;
         cCtx.font = 'bold 14px sans-serif';
         cCtx.textAlign = 'center';
-        cCtx.fillText('પ્રાથમિક', 118, 165);
+        cCtx.fillText('પ્રાથમિક', 122, 165);
 
         drawCoil(cCtx, priX, priTop, priBot, 7, 11, true, colors.wire);
 
