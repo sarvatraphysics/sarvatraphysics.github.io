@@ -251,7 +251,7 @@
       cursor: grab;
     }
 
-    canvas:active {
+    canvas.dragging-obj {
       cursor: grabbing;
     }
 
@@ -656,7 +656,7 @@
           </div>
 
           <div class="canvas-wrapper" id="canvasWrapper">
-            <div class="canvas-hint">● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો</div>
+            <div class="canvas-hint" id="canvasHint">● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો</div>
             <div class="f-warning-banner" id="fWarningBanner">
               વસ્તુ F પર હોવાથી F માંથી જતું કિરણ મુખ્ય અક્ષને સમાંતર રહે છે અને અરીસા પર આપાત થતું નથી.
             </div>
@@ -865,6 +865,7 @@
 
       const presetsContainer = document.getElementById('presetsContainer');
       const fWarningBanner = document.getElementById('fWarningBanner');
+      const canvasHint = document.getElementById('canvasHint');
 
       // Simulation State
       let state = {
@@ -879,28 +880,26 @@
         showGrid: true,
         slowMo: false,
         draggingMode: null, // 'x' or 'xy'
-        dragOffsetX: 0
+        dragOffsetX: 0,
+        activePointerId: null
       };
 
-      // Paraxial Aperture Angle (+-38 deg) eliminates spherical aberration so all 4 rays converge at exact image point A'
       const APERTURE_ANGLE = (38 * Math.PI) / 180;
-      const VERY_FAR_THRESHOLD = 65.0; // >= 65 cm treated as "ખૂબ દૂર" (Approaching Infinity)
+      const VERY_FAR_THRESHOLD = 65.0; // >= 65 cm treated as "ખૂબ દૂર" (Object hidden, parallel rays from infinity shown)
       let animFrameId = null;
       let lastTimestamp = 0;
 
-      // Responsive Canvas Setup
       function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         draw();
       }
 
       window.addEventListener('resize', resizeCanvas);
 
-      // Compute Physics Values (Cartesian Sign Convention)
       function computeOptics() {
         const u = -state.uAbs;
         const f = state.mirrorType === 'concave' ? -state.fAbs : state.fAbs;
@@ -920,28 +919,21 @@
         return { u, f, v, mMag, hPrime, isAtFocus, isVeryFar };
       }
 
-      // Geometry Helper
       function getMetrics() {
-        const width = canvas.getBoundingClientRect().width;
-        const height = canvas.getBoundingClientRect().height;
+        const rect = canvas.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
         const y0 = height * 0.5;
         const opt = computeOptics();
 
-        // Compress horizontal scale smoothly when object is placed very far (>= 65 cm) so F and C remain clearly visible
         const basePxPerCm = Math.max(6.2, Math.min(13.0, width / 48));
-        const farCompression = opt.isVeryFar ? Math.max(0.26, 42.0 / state.uAbs) : 1.0;
-        const pxPerCm = basePxPerCm * farCompression;
+        const pxPerCm = basePxPerCm;
 
         const poleX = state.mirrorType === 'concave' ? width * 0.76 : width * 0.52;
         const R = 2 * state.fAbs * basePxPerCm;
         const centerX = state.mirrorType === 'concave' ? poleX - R : poleX + R;
         const focusX = state.mirrorType === 'concave' ? poleX - state.fAbs * basePxPerCm : poleX + state.fAbs * basePxPerCm;
 
-        // Keep object inside visible left area even when uAbs is very large (e.g. 100-120 cm)
-        const visualUpx = Math.min(state.uAbs * pxPerCm, poleX - 38);
-        const objX = poleX - visualUpx;
-
-        // Safe Paraxial Height Cap
         const maxMirrorHalfHeightPx = R * Math.sin(APERTURE_ANGLE) * 0.72;
         const maxSafeHeightCm = Math.max(3.0, Math.floor((maxMirrorHalfHeightPx / basePxPerCm) * 2) / 2);
 
@@ -952,12 +944,14 @@
         }
         sliderH.max = maxSafeHeightCm.toFixed(1);
 
+        // When very far (object at infinity), object is not drawn inside canvas; rays enter parallel from left edge
+        const clampedU = Math.min(state.uAbs, (poleX - 24) / basePxPerCm);
+        const objX = opt.isVeryFar ? 14 : (poleX - clampedU * basePxPerCm);
         const objTopY = y0 - state.h * basePxPerCm;
 
         return { width, height, y0, pxPerCm, basePxPerCm, poleX, R, centerX, focusX, objX, objTopY, maxSafeHeightCm };
       }
 
-      // Exact Intersection of a Ray (x0, y0) + t*(dx, dy) with the Curved Mirror Arc
       function intersectMirrorArc(x0, y0, dx, dy, m) {
         const len = Math.hypot(dx, dy);
         if (len === 0) return null;
@@ -1000,15 +994,20 @@
         return bestHit;
       }
 
-      // Update UI Calculations & Descriptions
       function updateUI() {
         const opt = computeOptics();
-        valU.textContent = state.uAbs.toFixed(1) + ' cm';
+        valU.textContent = opt.isVeryFar ? '∞ (ખૂબ દૂર)' : (state.uAbs.toFixed(1) + ' cm');
         valH.textContent = state.h.toFixed(1) + ' cm';
         valF.textContent = state.fAbs.toFixed(1) + ' cm';
 
-        calcU.textContent = opt.u.toFixed(1) + ' cm';
+        calcU.textContent = opt.isVeryFar ? '-∞ cm' : (opt.u.toFixed(1) + ' cm');
         calcH.textContent = '+' + state.h.toFixed(1) + ' cm';
+
+        if (opt.isVeryFar) {
+          canvasHint.textContent = '● ખૂબ દૂર (અનંત અંતરે) વસ્તુ: સમાંતર કિરણોનું મુખ્ય કેન્દ્ર F પર પ્રતિબિંબ';
+        } else {
+          canvasHint.textContent = '● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો';
+        }
 
         if (opt.isAtFocus) {
           calcV.textContent = '∞ (અનંત)';
@@ -1018,7 +1017,6 @@
           propNature.textContent = 'વાસ્તવિક અને ઊલટું';
           propSize.textContent = 'અત્યંત વિવર્ધિત';
         } else if (opt.isVeryFar) {
-          // When object is placed very far (>= 65 cm), image converges right at Principal Focus F
           const fSigned = state.mirrorType === 'concave' ? -state.fAbs : state.fAbs;
           const hPrimeTiny = state.mirrorType === 'concave' ? -0.1 : 0.1;
           const mTiny = hPrimeTiny / state.h;
@@ -1067,14 +1065,12 @@
           }
         }
 
-        // Warning banner when object is at F and Ray 2 is checked
         if (opt.isAtFocus && state.rays[1]) {
           fWarningBanner.style.display = 'block';
         } else {
           fWarningBanner.style.display = 'none';
         }
 
-        // Highlight active preset button
         const presetBtns = presetsContainer.querySelectorAll('.preset-btn');
         presetBtns.forEach(btn => {
           const targetU = parseFloat(btn.dataset.u);
@@ -1086,7 +1082,6 @@
         });
       }
 
-      // Build Preset Buttons
       function buildPresets() {
         presetsContainer.innerHTML = '';
         const f = state.fAbs;
@@ -1138,7 +1133,6 @@
         });
       }
 
-      // Cross-browser Rounded Rect Helper
       function drawRoundedRectPath(x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -1153,7 +1147,6 @@
         ctx.closePath();
       }
 
-      // Drawing Helpers
       function drawPillLabel(text, x, y, bgColor, textColor, borderColor) {
         if (!state.showLabels) return;
         ctx.save();
@@ -1220,17 +1213,14 @@
         ctx.restore();
       }
 
-      // Draw a Single Ray with Sequential Incident -> Reflected Animation
       function drawAnimatedRay(incStart, hitPt, refEnd, virtEnd, color, progress) {
         if (progress <= 0) return;
 
-        // Phase 1 (0 -> 0.45): Incident ray from object top A to mirror hit point
         const p1 = Math.min(1, progress / 0.45);
         const curIncX = incStart.x + (hitPt.x - incStart.x) * p1;
         const curIncY = incStart.y + (hitPt.y - incStart.y) * p1;
         drawSegmentWithArrow(incStart.x, incStart.y, curIncX, curIncY, color, false, p1 > 0.35 ? 0.55 : 0);
 
-        // Hit dot on mirror glass
         if (p1 >= 0.98) {
           ctx.save();
           ctx.fillStyle = color;
@@ -1243,7 +1233,6 @@
           ctx.restore();
         }
 
-        // Phase 2 (0.45 -> 1.0): Reflected ray + virtual extension
         if (progress > 0.45) {
           const p2 = Math.min(1, (progress - 0.45) / 0.55);
           const curRefX = hitPt.x + (refEnd.x - hitPt.x) * p2;
@@ -1258,7 +1247,6 @@
         }
       }
 
-      // Main Render Function
       function draw() {
         const m = getMetrics();
         const opt = computeOptics();
@@ -1295,7 +1283,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Principal Axis Label safely on the FAR RIGHT below the axis
         drawPillLabel('મુખ્ય અક્ષ', m.width - 40, m.y0 + 17, 'rgba(248,250,252,0.95)', '#334155', '#cbd5e1');
 
         // 3. Spherical Mirror Arc + Non-reflecting Hatching
@@ -1366,29 +1353,50 @@
           drawPillLabel(pt.label, pt.x + pt.offsetX, m.y0 + pt.offsetY, 'rgba(255,255,255,0.94)', pt.color, '#cbd5e1');
         });
 
-        // 5. Image Point Determination: When very far (>= 65 cm), image converges strictly at Principal Focus F
-        const A = { x: m.objX, y: m.objTopY };
+        // 5. Rays Calculation & Drawing
         const rayColors = ['#dc2626', '#2563eb', '#7c3aed', '#ea580c'];
         const maxSpan = m.width * 1.6;
         const hasExactImage = !opt.isAtFocus && isFinite(opt.v);
 
-        let imgPt = null;
-        if (hasExactImage) {
-          if (opt.isVeryFar) {
-            // Converge strictly at Principal Focus F on the principal axis
-            imgPt = { x: m.focusX, y: m.y0 };
-          } else {
-            imgPt = { x: m.poleX + opt.v * m.basePxPerCm, y: m.y0 - opt.hPrime * m.basePxPerCm };
-          }
-        }
+        if (opt.isVeryFar) {
+          // Parallel rays coming from infinity (left edge of canvas)
+          const startX = 12;
+          const rayYOffsets = [-m.h * m.basePxPerCm, -m.h * 0.55 * m.basePxPerCm, m.h * 0.55 * m.basePxPerCm, m.h * m.basePxPerCm];
 
-        function getConsistentReflectedEndpoints(hitPt, fallbackDirX, fallbackDirY) {
-          if (hasExactImage && imgPt) {
-            if (opt.isVeryFar) {
-              if (state.mirrorType === 'concave') {
-                // Concave mirror: reflected rays pass directly through Focus F (m.focusX, m.y0)
-                const dx = m.focusX - hitPt.x;
-                const dy = m.y0 - hitPt.y;
+          for (let idx = 0; idx < 4; idx++) {
+            if (state.rays[idx] && state.rayProgress[idx] > 0) {
+              const incStart = { x: startX, y: m.y0 + rayYOffsets[idx] };
+              const hit = intersectMirrorArc(incStart.x, incStart.y, 1, 0, m);
+              if (hit) {
+                let refEnd, virtEnd = null;
+                if (state.mirrorType === 'concave') {
+                  const dx = m.focusX - hit.x;
+                  const dy = m.y0 - hit.y;
+                  const len = Math.hypot(dx, dy) || 1;
+                  refEnd = { x: hit.x + (dx / len) * maxSpan, y: hit.y + (dy / len) * maxSpan };
+                } else {
+                  const dx = hit.x - m.focusX;
+                  const dy = hit.y - m.y0;
+                  const len = Math.hypot(dx, dy) || 1;
+                  refEnd = { x: hit.x + (dx / len) * maxSpan, y: hit.y + (dy / len) * maxSpan };
+                  virtEnd = { x: m.focusX, y: m.y0 };
+                }
+                drawAnimatedRay(incStart, hit, refEnd, virtEnd, rayColors[idx], state.rayProgress[idx]);
+              }
+            }
+          }
+        } else {
+          // Finite object AB at (m.objX, m.objTopY)
+          const A = { x: m.objX, y: m.objTopY };
+          const imgPt = hasExactImage
+            ? { x: m.poleX + opt.v * m.basePxPerCm, y: m.y0 - opt.hPrime * m.basePxPerCm }
+            : null;
+
+          function getConsistentReflectedEndpoints(hitPt, fallbackDirX, fallbackDirY) {
+            if (hasExactImage && imgPt) {
+              if (opt.v < 0) {
+                const dx = imgPt.x - hitPt.x;
+                const dy = imgPt.y - hitPt.y;
                 const len = Math.hypot(dx, dy);
                 if (len > 1e-3) {
                   return {
@@ -1397,135 +1405,114 @@
                   };
                 }
               } else {
-                // Convex mirror: reflected rays diverge away from Focus F (m.focusX, m.y0) with dashed line to F
-                const dx = hitPt.x - m.focusX;
-                const dy = hitPt.y - m.y0;
+                const dx = hitPt.x - imgPt.x;
+                const dy = hitPt.y - imgPt.y;
                 const len = Math.hypot(dx, dy);
                 if (len > 1e-3) {
                   return {
                     refEnd: { x: hitPt.x + (dx / len) * maxSpan, y: hitPt.y + (dy / len) * maxSpan },
-                    virtEnd: { x: m.focusX, y: m.y0 }
+                    virtEnd: { x: imgPt.x, y: imgPt.y }
                   };
                 }
               }
-            } else if (opt.v < 0) {
-              const dx = imgPt.x - hitPt.x;
-              const dy = imgPt.y - hitPt.y;
-              const len = Math.hypot(dx, dy);
-              if (len > 1e-3) {
-                return {
-                  refEnd: { x: hitPt.x + (dx / len) * maxSpan, y: hitPt.y + (dy / len) * maxSpan },
-                  virtEnd: null
-                };
-              }
-            } else {
-              const dx = hitPt.x - imgPt.x;
-              const dy = hitPt.y - imgPt.y;
-              const len = Math.hypot(dx, dy);
-              if (len > 1e-3) {
-                return {
-                  refEnd: { x: hitPt.x + (dx / len) * maxSpan, y: hitPt.y + (dy / len) * maxSpan },
-                  virtEnd: { x: imgPt.x, y: imgPt.y }
-                };
-              }
+            }
+            const fLen = Math.hypot(fallbackDirX, fallbackDirY) || 1;
+            return {
+              refEnd: { x: hitPt.x + (fallbackDirX / fLen) * maxSpan, y: hitPt.y + (fallbackDirY / fLen) * maxSpan },
+              virtEnd: null
+            };
+          }
+
+          // RAY 1: Parallel to Principal Axis
+          if (state.rays[0] && state.rayProgress[0] > 0) {
+            const hit1 = intersectMirrorArc(A.x, A.y, 1, 0, m);
+            if (hit1) {
+              const fbX = state.mirrorType === 'concave' ? (m.focusX - hit1.x) : (hit1.x - m.focusX);
+              const fbY = state.mirrorType === 'concave' ? (m.y0 - hit1.y) : (hit1.y - m.y0);
+              const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit1, fbX, fbY);
+              drawAnimatedRay(A, hit1, refEnd, virtEnd, rayColors[0], state.rayProgress[0]);
             }
           }
-          const fLen = Math.hypot(fallbackDirX, fallbackDirY) || 1;
-          return {
-            refEnd: { x: hitPt.x + (fallbackDirX / fLen) * maxSpan, y: hitPt.y + (fallbackDirY / fLen) * maxSpan },
-            virtEnd: null
-          };
-        }
 
-        // RAY 1: Parallel to Principal Axis -> Reflects through F (concave) or diverges from F (convex)
-        if (state.rays[0] && state.rayProgress[0] > 0) {
-          const hit1 = intersectMirrorArc(A.x, A.y, 1, 0, m);
-          if (hit1) {
-            const fbX = state.mirrorType === 'concave' ? (m.focusX - hit1.x) : (hit1.x - m.focusX);
-            const fbY = state.mirrorType === 'concave' ? (m.y0 - hit1.y) : (hit1.y - m.y0);
-            const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit1, fbX, fbY);
-            drawAnimatedRay(A, hit1, refEnd, virtEnd, rayColors[0], state.rayProgress[0]);
+          // RAY 2: Through / Towards Focus (F)
+          if (state.rays[1] && state.rayProgress[1] > 0 && !opt.isAtFocus) {
+            const dirX = m.focusX - A.x;
+            const dirY = m.y0 - A.y;
+            const hit2 = intersectMirrorArc(A.x, A.y, dirX, dirY, m);
+            if (hit2) {
+              const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit2, -1, 0);
+              drawAnimatedRay(A, hit2, refEnd, virtEnd, rayColors[1], state.rayProgress[1]);
+            }
           }
-        }
 
-        // RAY 2: Through / Towards Focus (F) -> Reflects parallel to Principal Axis
-        if (state.rays[1] && state.rayProgress[1] > 0 && !opt.isAtFocus) {
-          const dirX = m.focusX - A.x;
-          const dirY = m.y0 - A.y;
-          const hit2 = intersectMirrorArc(A.x, A.y, dirX, dirY, m);
-          if (hit2) {
-            const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit2, -1, 0);
-            drawAnimatedRay(A, hit2, refEnd, virtEnd, rayColors[1], state.rayProgress[1]);
+          // RAY 3: Through / Towards Center of Curvature (C)
+          if (state.rays[2] && state.rayProgress[2] > 0) {
+            const dirX = m.centerX - A.x;
+            const dirY = m.y0 - A.y;
+            const hit3 = intersectMirrorArc(A.x, A.y, dirX, dirY, m);
+            if (hit3) {
+              const backX = A.x - hit3.x;
+              const backY = A.y - hit3.y;
+              const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit3, backX, backY);
+              const finalVirt = (state.mirrorType === 'convex' || opt.v > 0) ? { x: m.centerX, y: m.y0 } : virtEnd;
+              drawAnimatedRay(A, hit3, refEnd, finalVirt, rayColors[2], state.rayProgress[2]);
+            }
           }
-        }
 
-        // RAY 3: Through / Towards Center of Curvature (C)
-        if (state.rays[2] && state.rayProgress[2] > 0) {
-          const dirX = m.centerX - A.x;
-          const dirY = m.y0 - A.y;
-          const hit3 = intersectMirrorArc(A.x, A.y, dirX, dirY, m);
-          if (hit3) {
-            const backX = A.x - hit3.x;
-            const backY = A.y - hit3.y;
-            const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit3, backX, backY);
-            const finalVirt = (state.mirrorType === 'convex' || opt.v > 0) ? { x: m.centerX, y: m.y0 } : virtEnd;
-            drawAnimatedRay(A, hit3, refEnd, finalVirt, rayColors[2], state.rayProgress[2]);
+          // RAY 4: Incident at Pole (P)
+          if (state.rays[3] && state.rayProgress[3] > 0) {
+            const hit4 = { x: m.poleX, y: m.y0 };
+            const dx = A.x - m.poleX;
+            const dy = m.y0 - A.y;
+            const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit4, dx, dy);
+            drawAnimatedRay(A, hit4, refEnd, virtEnd, rayColors[3], state.rayProgress[3]);
           }
+
+          // 6. Draw Object (AB) only when NOT very far (object is at infinity when very far)
+          ctx.save();
+          ctx.strokeStyle = '#16a34a';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(m.objX, m.y0);
+          ctx.lineTo(m.objX, m.objTopY);
+          ctx.stroke();
+          drawArrowHead(m.objX, m.objTopY, -Math.PI / 2, '#16a34a', 11.5);
+
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath();
+          ctx.arc(m.objX, m.y0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Generous touch handle on tip A
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#16a34a';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(m.objX, m.objTopY, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          drawPillLabel('A (વસ્તુ)', m.objX, m.objTopY - 19, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
+          drawPillLabel('B', m.objX, m.y0 + 17, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
         }
 
-        // RAY 4: Incident at Pole (P)
-        if (state.rays[3] && state.rayProgress[3] > 0) {
-          const hit4 = { x: m.poleX, y: m.y0 };
-          const dx = A.x - m.poleX;
-          const dy = m.y0 - A.y;
-          const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit4, dx, dy);
-          drawAnimatedRay(A, hit4, refEnd, virtEnd, rayColors[3], state.rayProgress[3]);
-        }
-
-        // 6. Draw Object (AB)
-        ctx.save();
-        ctx.strokeStyle = '#16a34a';
-        ctx.lineWidth = 3.3;
-        ctx.beginPath();
-        ctx.moveTo(m.objX, m.y0);
-        ctx.lineTo(m.objX, m.objTopY);
-        ctx.stroke();
-        drawArrowHead(m.objX, m.objTopY, -Math.PI / 2, '#16a34a', 11);
-
-        ctx.fillStyle = '#16a34a';
-        ctx.beginPath();
-        ctx.arc(m.objX, m.y0, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#16a34a';
-        ctx.lineWidth = 2.1;
-        ctx.beginPath();
-        ctx.arc(m.objX, m.objTopY - 2, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        const objLabelText = opt.isVeryFar ? 'A (ખૂબ દૂર)' : 'A (વસ્તુ)';
-        drawPillLabel(objLabelText, m.objX, m.objTopY - 18, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
-        drawPillLabel('B', m.objX, m.y0 + 17, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
-
-        // 7. Draw Image (A'B') ONLY when at least 2 rays have completed reflection
+        // 7. Draw Image (A'B') when at least 2 rays have completed reflection
         const completedRaysCount = state.rays.filter((active, idx) => active && state.rayProgress[idx] >= 0.95).length;
-        if (completedRaysCount >= 2 && hasExactImage && imgPt) {
+        if (completedRaysCount >= 2 && hasExactImage) {
           if (opt.isVeryFar) {
-            // Point-sized image marker right on Focus F
             ctx.save();
             ctx.fillStyle = '#e11d48';
             ctx.beginPath();
-            ctx.arc(m.focusX, m.y0, 5.5, 0, Math.PI * 2);
+            ctx.arc(m.focusX, m.y0, 6, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.6;
             ctx.stroke();
             ctx.restore();
-            drawPillLabel("A'B' (F પર બિંદુવત)", m.focusX, m.y0 - 20, 'rgba(255,241,242,0.96)', '#be123c', '#fda4af');
+            drawPillLabel("A'B' (F પર બિંદુવત)", m.focusX, m.y0 - 21, 'rgba(255,241,242,0.96)', '#be123c', '#fda4af');
           } else {
+            const imgPt = { x: m.poleX + opt.v * m.basePxPerCm, y: m.y0 - opt.hPrime * m.basePxPerCm };
             const imgX = imgPt.x;
             const imgTopY = imgPt.y;
 
@@ -1563,7 +1550,7 @@
       // Animation Loop
       function animationLoop(timestamp) {
         if (!lastTimestamp) lastTimestamp = timestamp;
-        const dt = (timestamp - lastTimestamp) / 1000;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
         lastTimestamp = timestamp;
 
         const duration = state.slowMo ? 3.4 : 0.85;
@@ -1617,7 +1604,6 @@
         });
       });
 
-      // Animate All Checked Rays Button
       btnAnimate.addEventListener('click', () => {
         let hasChecked = false;
         for (let i = 0; i < 4; i++) {
@@ -1638,7 +1624,6 @@
         triggerAnimationLoop();
       });
 
-      // Clear All Rays
       btnClearRays.addEventListener('click', () => {
         for (let i = 0; i < 4; i++) {
           state.rays[i] = false;
@@ -1651,7 +1636,6 @@
         draw();
       });
 
-      // Mirror Type Switch
       btnConcave.addEventListener('click', () => {
         if (state.mirrorType === 'concave') return;
         state.mirrorType = 'concave';
@@ -1672,7 +1656,6 @@
         draw();
       });
 
-      // Toolbar Toggles
       chkSlowMo.addEventListener('change', () => {
         state.slowMo = chkSlowMo.checked;
       });
@@ -1687,7 +1670,6 @@
         draw();
       });
 
-      // Sliders
       sliderU.addEventListener('input', () => {
         state.uAbs = parseFloat(sliderU.value);
         updateUI();
@@ -1707,7 +1689,6 @@
         draw();
       });
 
-      // Reset Button
       btnReset.addEventListener('click', () => {
         state.mirrorType = 'concave';
         btnConcave.classList.add('active');
@@ -1732,47 +1713,47 @@
         draw();
       });
 
-      // Pointer / Touch 2D Dragging for Object Position & Height
-      function getPointerPos(e) {
+      // Unified Pointer + Touch Dragging for Object Position & Height
+      function getPointerPosFromClient(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         return {
           x: clientX - rect.left,
           y: clientY - rect.top
         };
       }
 
-      function onPointerDown(e) {
-        const pos = getPointerPos(e);
-        const m = getMetrics();
+      function beginDragAt(pos) {
+        const opt = computeOptics();
+        if (opt.isVeryFar) return false;
 
+        const m = getMetrics();
         const distTip = Math.hypot(pos.x - m.objX, pos.y - m.objTopY);
-        if (distTip <= 26) {
+        if (distTip <= 36) {
           state.draggingMode = 'xy';
           state.dragOffsetX = pos.x - m.objX;
-          if (e.cancelable) e.preventDefault();
-          return;
+          canvas.classList.add('dragging-obj');
+          return true;
         }
 
-        if (Math.abs(pos.x - m.objX) <= 24 && pos.y >= m.objTopY - 15 && pos.y <= m.y0 + 20) {
+        const minY = Math.min(m.objTopY, m.y0) - 24;
+        const maxY = Math.max(m.objTopY, m.y0) + 28;
+        if (Math.abs(pos.x - m.objX) <= 34 && pos.y >= minY && pos.y <= maxY) {
           state.draggingMode = 'x';
           state.dragOffsetX = pos.x - m.objX;
-          if (e.cancelable) e.preventDefault();
+          canvas.classList.add('dragging-obj');
+          return true;
         }
+        return false;
       }
 
-      function onPointerMove(e) {
+      function updateDragAt(pos) {
         if (!state.draggingMode) return;
-        if (e.cancelable) e.preventDefault();
-
-        const pos = getPointerPos(e);
         const m = getMetrics();
 
         const targetObjX = pos.x - state.dragOffsetX;
-        const ratio = Math.max(0.03, Math.min(1.0, (m.poleX - targetObjX) / Math.max(1, m.poleX - 38)));
-        let newU = ratio >= 0.96 ? 100.0 : (ratio * 65.0);
-        newU = Math.max(3.0, Math.min(120.0, newU));
+        let newU = (m.poleX - targetObjX) / m.basePxPerCm;
+        const maxFiniteU = Math.min(64.0, (m.poleX - 24) / m.basePxPerCm);
+        newU = Math.max(3.0, Math.min(maxFiniteU, newU));
         state.uAbs = Math.round(newU * 2) / 2;
         sliderU.value = state.uAbs;
 
@@ -1794,17 +1775,64 @@
         draw();
       }
 
-      function onPointerUp() {
+      function endDrag() {
         state.draggingMode = null;
+        state.activePointerId = null;
+        canvas.classList.remove('dragging-obj');
       }
 
-      canvas.addEventListener('mousedown', onPointerDown);
-      window.addEventListener('mousemove', onPointerMove);
-      window.addEventListener('mouseup', onPointerUp);
+      if (window.PointerEvent) {
+        canvas.addEventListener('pointerdown', function (e) {
+          const pos = getPointerPosFromClient(e.clientX, e.clientY);
+          if (beginDragAt(pos)) {
+            state.activePointerId = e.pointerId;
+            try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            e.preventDefault();
+          }
+        });
 
-      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
-      window.addEventListener('touchmove', onPointerMove, { passive: false });
-      window.addEventListener('touchend', onPointerUp);
+        canvas.addEventListener('pointermove', function (e) {
+          if (!state.draggingMode) return;
+          if (state.activePointerId !== null && e.pointerId !== state.activePointerId) return;
+          const pos = getPointerPosFromClient(e.clientX, e.clientY);
+          updateDragAt(pos);
+          e.preventDefault();
+        });
+
+        canvas.addEventListener('pointerup', function (e) {
+          if (state.activePointerId === e.pointerId) {
+            try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            endDrag();
+          }
+        });
+
+        canvas.addEventListener('pointercancel', endDrag);
+      } else {
+        canvas.addEventListener('mousedown', function (e) {
+          const pos = getPointerPosFromClient(e.clientX, e.clientY);
+          if (beginDragAt(pos)) e.preventDefault();
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!state.draggingMode) return;
+          updateDragAt(getPointerPosFromClient(e.clientX, e.clientY));
+        });
+        window.addEventListener('mouseup', endDrag);
+
+        canvas.addEventListener('touchstart', function (e) {
+          if (!e.touches || !e.touches[0]) return;
+          const pos = getPointerPosFromClient(e.touches[0].clientX, e.touches[0].clientY);
+          if (beginDragAt(pos)) e.preventDefault();
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', function (e) {
+          if (!state.draggingMode || !e.touches || !e.touches[0]) return;
+          updateDragAt(getPointerPosFromClient(e.touches[0].clientX, e.touches[0].clientY));
+          e.preventDefault();
+        }, { passive: false });
+
+        window.addEventListener('touchend', endDrag);
+        window.addEventListener('touchcancel', endDrag);
+      }
 
       // Initial Boot
       buildPresets();
