@@ -944,7 +944,6 @@
         }
         sliderH.max = maxSafeHeightCm.toFixed(1);
 
-        // When very far (object at infinity), object is not drawn inside canvas; rays enter parallel from left edge
         const clampedU = Math.min(state.uAbs, (poleX - 24) / basePxPerCm);
         const objX = opt.isVeryFar ? 14 : (poleX - clampedU * basePxPerCm);
         const objTopY = y0 - state.h * basePxPerCm;
@@ -1118,16 +1117,29 @@
           btn.textContent = p.label;
           btn.dataset.u = p.u.toFixed(1);
           btn.addEventListener('click', () => {
+            const wasVeryFar = state.uAbs >= VERY_FAR_THRESHOLD;
             state.uAbs = parseFloat(p.u.toFixed(1));
             sliderU.value = state.uAbs;
+            const nowVeryFar = state.uAbs >= VERY_FAR_THRESHOLD;
+
+            // If switching into "ખૂબ દૂર" (infinity), animate checked parallel rays smoothly so user sees them arrive
             for (let i = 0; i < 4; i++) {
               if (state.rays[i]) {
-                state.rayProgress[i] = 1;
-                state.animatingRays[i] = false;
+                if (!wasVeryFar && nowVeryFar) {
+                  state.rayProgress[i] = 0.01;
+                  state.animatingRays[i] = true;
+                } else {
+                  state.rayProgress[i] = 1;
+                  state.animatingRays[i] = false;
+                }
               }
             }
             updateUI();
-            draw();
+            if (state.animatingRays.some(Boolean)) {
+              triggerAnimationLoop();
+            } else {
+              draw();
+            }
           });
           presetsContainer.appendChild(btn);
         });
@@ -1219,7 +1231,7 @@
         const p1 = Math.min(1, progress / 0.45);
         const curIncX = incStart.x + (hitPt.x - incStart.x) * p1;
         const curIncY = incStart.y + (hitPt.y - incStart.y) * p1;
-        drawSegmentWithArrow(incStart.x, incStart.y, curIncX, curIncY, color, false, p1 > 0.35 ? 0.55 : 0);
+        drawSegmentWithArrow(incStart.x, incStart.y, curIncX, curIncY, color, false, p1 > 0.25 ? 0.55 : 0);
 
         if (p1 >= 0.98) {
           ctx.save();
@@ -1360,29 +1372,40 @@
 
         if (opt.isVeryFar) {
           // Parallel rays coming from infinity (left edge of canvas)
+          // Use exact mirror intersection coordinates so every checked ray (1..4) enters parallel from the left edge and hits the mirror arc
           const startX = 12;
-          const rayYOffsets = [-m.h * m.basePxPerCm, -m.h * 0.55 * m.basePxPerCm, m.h * 0.55 * m.basePxPerCm, m.h * m.basePxPerCm];
+          const maxHitYOffset = m.R * Math.sin(APERTURE_ANGLE) * 0.78;
+          const targetYOffsets = [
+            -maxHitYOffset,
+            -maxHitYOffset * 0.45,
+            maxHitYOffset * 0.45,
+            maxHitYOffset
+          ];
 
           for (let idx = 0; idx < 4; idx++) {
             if (state.rays[idx] && state.rayProgress[idx] > 0) {
-              const incStart = { x: startX, y: m.y0 + rayYOffsets[idx] };
-              const hit = intersectMirrorArc(incStart.x, incStart.y, 1, 0, m);
-              if (hit) {
-                let refEnd, virtEnd = null;
-                if (state.mirrorType === 'concave') {
-                  const dx = m.focusX - hit.x;
-                  const dy = m.y0 - hit.y;
-                  const len = Math.hypot(dx, dy) || 1;
-                  refEnd = { x: hit.x + (dx / len) * maxSpan, y: hit.y + (dy / len) * maxSpan };
-                } else {
-                  const dx = hit.x - m.focusX;
-                  const dy = hit.y - m.y0;
-                  const len = Math.hypot(dx, dy) || 1;
-                  refEnd = { x: hit.x + (dx / len) * maxSpan, y: hit.y + (dy / len) * maxSpan };
-                  virtEnd = { x: m.focusX, y: m.y0 };
-                }
-                drawAnimatedRay(incStart, hit, refEnd, virtEnd, rayColors[idx], state.rayProgress[idx]);
+              const probeY = m.y0 + targetYOffsets[idx];
+              const hit = intersectMirrorArc(startX, probeY, 1, 0, m);
+              const actualHit = hit || {
+                x: state.mirrorType === 'concave' ? m.poleX : (m.poleX - 8),
+                y: probeY
+              };
+              const incStart = { x: startX, y: actualHit.y };
+
+              let refEnd, virtEnd = null;
+              if (state.mirrorType === 'concave') {
+                const dx = m.focusX - actualHit.x;
+                const dy = m.y0 - actualHit.y;
+                const len = Math.hypot(dx, dy) || 1;
+                refEnd = { x: actualHit.x + (dx / len) * maxSpan, y: actualHit.y + (dy / len) * maxSpan };
+              } else {
+                const dx = actualHit.x - m.focusX;
+                const dy = actualHit.y - m.y0;
+                const len = Math.hypot(dx, dy) || 1;
+                refEnd = { x: actualHit.x + (dx / len) * maxSpan, y: actualHit.y + (dy / len) * maxSpan };
+                virtEnd = { x: m.focusX, y: m.y0 };
               }
+              drawAnimatedRay(incStart, actualHit, refEnd, virtEnd, rayColors[idx], state.rayProgress[idx]);
             }
           }
         } else {
@@ -1671,7 +1694,20 @@
       });
 
       sliderU.addEventListener('input', () => {
+        const wasVeryFar = state.uAbs >= VERY_FAR_THRESHOLD;
         state.uAbs = parseFloat(sliderU.value);
+        const nowVeryFar = state.uAbs >= VERY_FAR_THRESHOLD;
+        if (!wasVeryFar && nowVeryFar) {
+          for (let i = 0; i < 4; i++) {
+            if (state.rays[i]) {
+              state.rayProgress[i] = 0.01;
+              state.animatingRays[i] = true;
+            }
+          }
+          updateUI();
+          triggerAnimationLoop();
+          return;
+        }
         updateUI();
         draw();
       });
