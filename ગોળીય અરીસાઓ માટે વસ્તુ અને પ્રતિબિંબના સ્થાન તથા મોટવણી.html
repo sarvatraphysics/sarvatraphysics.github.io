@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ગોળીય અરીસા પરથી થતું પરાવર્તન - સિમ્યુલેશન (Sarvatra Physics)</title>
+  <title>ગોળીય અરીસાઓ માટે વસ્તુ અને પ્રતિબિંબના સ્થાન તથા મોટવણી (Sarvatra Physics)</title>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -24,9 +24,9 @@
 
     .container {
       width: 100%;
-      max-width: 820px;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 10px;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -37,7 +37,7 @@
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -47,7 +47,7 @@
     }
 
     .header-title {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: #f8fafc;
     }
@@ -62,7 +62,7 @@
       color: #f8fafc;
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 6px 14px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
@@ -72,8 +72,33 @@
       transition: background 0.15s;
     }
 
-    .btn-reset:active {
+    .btn-reset:hover {
       background-color: #475569;
+    }
+
+    /* Main Split Workspace: Left Simulation, Right Controls on Desktop/Smartboard */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     /* Card Wrapper */
@@ -84,6 +109,13 @@
       border: 1px solid #e2e8f0;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       width: 100%;
+    }
+
+    .left-column .card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     /* Mirror Type Toggle */
@@ -178,11 +210,13 @@
     .canvas-wrapper {
       position: relative;
       width: 100%;
+      flex: 1 1 auto;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
       overflow: hidden;
       touch-action: none;
+      min-height: 360px;
     }
 
     canvas {
@@ -190,6 +224,12 @@
       width: 100%;
       height: 360px;
       cursor: grab;
+    }
+
+    @media (min-width: 900px) {
+      canvas {
+        height: 430px;
+      }
     }
 
     canvas:active {
@@ -302,6 +342,7 @@
       font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     /* Ray Checkboxes Grid */
@@ -311,12 +352,9 @@
       gap: 8px;
     }
 
-    @media (min-width: 600px) {
+    @media (min-width: 600px) and (max-width: 899px) {
       .rays-grid {
         grid-template-columns: 1fr 1fr;
-      }
-      canvas {
-        height: 400px;
       }
     }
 
@@ -324,7 +362,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 9px 11px;
+      padding: 8px 11px;
       border-radius: 10px;
       border: 1.5px solid #e2e8f0;
       background: #f8fafc;
@@ -379,7 +417,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .preset-btn {
@@ -405,10 +443,10 @@
     .sliders-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
-    @media (min-width: 600px) {
+    @media (min-width: 600px) and (max-width: 899px) {
       .sliders-grid {
         grid-template-columns: 1fr 1fr 1fr;
       }
@@ -418,7 +456,7 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 9px;
-      padding: 8px 10px;
+      padding: 7px 10px;
     }
 
     .slider-label {
@@ -427,7 +465,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       color: #334155;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .slider-val {
@@ -559,134 +597,144 @@
       <button type="button" class="btn-reset" id="btnReset">↺ રીસેટ</button>
     </div>
 
-    <!-- Mirror & Canvas Card -->
-    <div class="card">
-      <div class="mirror-toggle">
-        <button type="button" class="toggle-btn active" id="btnConcave">અંતર્ગોળ અરીસો (Concave)</button>
-        <button type="button" class="toggle-btn" id="btnConvex">બહિર્ગોળ અરીસો (Convex)</button>
-      </div>
+    <!-- Main Split Workspace: Left = Simulation, Right = Ray Checkboxes & Object Controls -->
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: Mirror & Canvas Card -->
+      <div class="left-column">
+        <div class="card">
+          <div>
+            <div class="mirror-toggle">
+              <button type="button" class="toggle-btn active" id="btnConcave">અંતર્ગોળ અરીસો (Concave)</button>
+              <button type="button" class="toggle-btn" id="btnConvex">બહિર્ગોળ અરીસો (Convex)</button>
+            </div>
 
-      <div class="toolbar">
-        <button type="button" class="btn-animate" id="btnAnimate">▶ કિરણો એનિમેટ કરો</button>
-        <div class="toolbar-checks">
-          <label class="pill-check">
-            <input type="checkbox" id="chkSlowMo" />
-            <span>સ્લો મોશન</span>
-          </label>
-          <label class="pill-check">
-            <input type="checkbox" id="chkLabels" checked />
-            <span>લેબલ્સ</span>
-          </label>
-          <label class="pill-check">
-            <input type="checkbox" id="chkGrid" checked />
-            <span>ગ્રીડ</span>
-          </label>
+            <div class="toolbar">
+              <button type="button" class="btn-animate" id="btnAnimate">▶ કિરણો એનિમેટ કરો</button>
+              <div class="toolbar-checks">
+                <label class="pill-check">
+                  <input type="checkbox" id="chkSlowMo" />
+                  <span>સ્લો મોશન</span>
+                </label>
+                <label class="pill-check">
+                  <input type="checkbox" id="chkLabels" checked />
+                  <span>લેબલ્સ</span>
+                </label>
+                <label class="pill-check">
+                  <input type="checkbox" id="chkGrid" checked />
+                  <span>ગ્રીડ</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <div class="canvas-hint">● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો</div>
+            <div class="f-warning-banner" id="fWarningBanner">
+              વસ્તુ F પર હોવાથી F માંથી જતું કિરણ મુખ્ય અક્ષને સમાંતર રહે છે અને અરીસા પર આપાત થતું નથી.
+            </div>
+            <canvas id="simCanvas"></canvas>
+          </div>
+
+          <div class="legend-bar">
+            <span class="legend-item"><span class="swatch-box" style="background:#16a34a;"></span> વસ્તુ (AB)</span>
+            <span class="legend-item"><span class="swatch-box" style="background:#e11d48;"></span> પ્રતિબિંબ (A'B')</span>
+            <span class="legend-item"><span class="swatch-line"></span> વાસ્તવિક કિરણ</span>
+            <span class="legend-item"><span class="swatch-dashed"></span> આભાસી લંબાવેલ કિરણ</span>
+          </div>
         </div>
       </div>
 
-      <div class="canvas-wrapper" id="canvasWrapper">
-        <div class="canvas-hint">● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો</div>
-        <div class="f-warning-banner" id="fWarningBanner">
-          વસ્તુ F પર હોવાથી F માંથી જતું કિરણ મુખ્ય અક્ષને સમાંતર રહે છે અને અરીસા પર આપાત થતું નથી.
-        </div>
-        <canvas id="simCanvas"></canvas>
-      </div>
-
-      <div class="legend-bar">
-        <span class="legend-item"><span class="swatch-box" style="background:#16a34a;"></span> વસ્તુ (AB)</span>
-        <span class="legend-item"><span class="swatch-box" style="background:#e11d48;"></span> પ્રતિબિંબ (A'B')</span>
-        <span class="legend-item"><span class="swatch-line"></span> વાસ્તવિક કિરણ</span>
-        <span class="legend-item"><span class="swatch-dashed"></span> આભાસી લંબાવેલ કિરણ</span>
-      </div>
-    </div>
-
-    <!-- Ray Selection Checkboxes (Directly below Canvas for immediate visibility) -->
-    <div class="card">
-      <div class="section-title">
-        <span>ચાર મુખ્ય કિરણો પસંદ કરો (વારાફરતી દર્શાવવા માટે)</span>
-        <button type="button" class="btn-clear-rays" id="btnClearRays">બધા કિરણો બંધ કરો</button>
-      </div>
-
-      <div class="rays-grid">
-        <label class="ray-card" id="cardRay1" style="border-left: 4px solid #dc2626;">
-          <input type="checkbox" id="chkRay1" style="accent-color:#dc2626;" />
-          <div class="ray-info">
-            <div class="ray-header">
-              <span class="ray-dot" style="background:#dc2626;"></span>
-              <span>કિરણ ૧ : મુખ્ય અક્ષને સમાંતર</span>
-            </div>
-            <div class="ray-desc" id="descRay1">સમાંતર આપાત કિરણ પરાવર્તન પામી મુખ્ય કેન્દ્ર (F) માંથી પસાર થાય છે.</div>
+      <!-- RIGHT COLUMN: Four Ray Checkboxes & Object Controls -->
+      <div class="right-column">
+        <!-- Ray Selection Checkboxes -->
+        <div class="card">
+          <div class="section-title">
+            <span>ચાર મુખ્ય કિરણો પસંદ કરો (વારાફરતી દર્શાવવા માટે)</span>
+            <button type="button" class="btn-clear-rays" id="btnClearRays">બધા કિરણો બંધ કરો</button>
           </div>
-        </label>
 
-        <label class="ray-card" id="cardRay2" style="border-left: 4px solid #2563eb;">
-          <input type="checkbox" id="chkRay2" style="accent-color:#2563eb;" />
-          <div class="ray-info">
-            <div class="ray-header">
-              <span class="ray-dot" style="background:#2563eb;"></span>
-              <span>કિરણ ૨ : મુખ્ય કેન્દ્ર (F) માંથી</span>
-            </div>
-            <div class="ray-desc" id="descRay2">F માંથી પસાર થતું કિરણ પરાવર્તન પામી મુખ્ય અક્ષને સમાંતર બને છે.</div>
+          <div class="rays-grid">
+            <label class="ray-card" id="cardRay1" style="border-left: 4px solid #dc2626;">
+              <input type="checkbox" id="chkRay1" style="accent-color:#dc2626;" />
+              <div class="ray-info">
+                <div class="ray-header">
+                  <span class="ray-dot" style="background:#dc2626;"></span>
+                  <span>કિરણ ૧ : મુખ્ય અક્ષને સમાંતર</span>
+                </div>
+                <div class="ray-desc" id="descRay1">સમાંતર આપાત કિરણ પરાવર્તન પામી મુખ્ય કેન્દ્ર (F) માંથી પસાર થાય છે.</div>
+              </div>
+            </label>
+
+            <label class="ray-card" id="cardRay2" style="border-left: 4px solid #2563eb;">
+              <input type="checkbox" id="chkRay2" style="accent-color:#2563eb;" />
+              <div class="ray-info">
+                <div class="ray-header">
+                  <span class="ray-dot" style="background:#2563eb;"></span>
+                  <span>કિરણ ૨ : મુખ્ય કેન્દ્ર (F) માંથી</span>
+                </div>
+                <div class="ray-desc" id="descRay2">F માંથી પસાર થતું કિરણ પરાવર્તન પામી મુખ્ય અક્ષને સમાંતર બને છે.</div>
+              </div>
+            </label>
+
+            <label class="ray-card" id="cardRay3" style="border-left: 4px solid #7c3aed;">
+              <input type="checkbox" id="chkRay3" style="accent-color:#7c3aed;" />
+              <div class="ray-info">
+                <div class="ray-header">
+                  <span class="ray-dot" style="background:#7c3aed;"></span>
+                  <span>કિરણ ૩ : વક્રતાકેન્દ્ર (C) માંથી</span>
+                </div>
+                <div class="ray-desc" id="descRay3">C માંથી પસાર થતું કિરણ અરીસાને લંબ હોવાથી તે જ માર્ગે પાછું ફરે છે.</div>
+              </div>
+            </label>
+
+            <label class="ray-card" id="cardRay4" style="border-left: 4px solid #ea580c;">
+              <input type="checkbox" id="chkRay4" style="accent-color:#ea580c;" />
+              <div class="ray-info">
+                <div class="ray-header">
+                  <span class="ray-dot" style="background:#ea580c;"></span>
+                  <span>કિરણ ૪ : ધ્રુવ (P) પર આપાત</span>
+                </div>
+                <div class="ray-desc" id="descRay4">ધ્રુવ P પર જેટલા ખૂણે આપાત થાય તેટલા જ ખૂણે પરાવર્તિત થાય છે.</div>
+              </div>
+            </label>
           </div>
-        </label>
-
-        <label class="ray-card" id="cardRay3" style="border-left: 4px solid #7c3aed;">
-          <input type="checkbox" id="chkRay3" style="accent-color:#7c3aed;" />
-          <div class="ray-info">
-            <div class="ray-header">
-              <span class="ray-dot" style="background:#7c3aed;"></span>
-              <span>કિરણ ૩ : વક્રતાકેન્દ્ર (C) માંથી</span>
-            </div>
-            <div class="ray-desc" id="descRay3">C માંથી પસાર થતું કિરણ અરીસાને લંબ હોવાથી તે જ માર્ગે પાછું ફરે છે.</div>
-          </div>
-        </label>
-
-        <label class="ray-card" id="cardRay4" style="border-left: 4px solid #ea580c;">
-          <input type="checkbox" id="chkRay4" style="accent-color:#ea580c;" />
-          <div class="ray-info">
-            <div class="ray-header">
-              <span class="ray-dot" style="background:#ea580c;"></span>
-              <span>કિરણ ૪ : ધ્રુવ (P) પર આપાત</span>
-            </div>
-            <div class="ray-desc" id="descRay4">ધ્રુવ P પર જેટલા ખૂણે આપાત થાય તેટલા જ ખૂણે પરાવર્તિત થાય છે.</div>
-          </div>
-        </label>
-      </div>
-    </div>
-
-    <!-- Object Positions & Sliders Card -->
-    <div class="card">
-      <div class="section-title">
-        <span>વસ્તુ (AB) નું સ્થાન અને પરિમાણ</span>
-      </div>
-
-      <div class="presets-grid" id="presetsContainer">
-        <!-- Populated dynamically based on mirror type -->
-      </div>
-
-      <div class="sliders-grid">
-        <div class="slider-box">
-          <div class="slider-label">
-            <span>વસ્તુ અંતર (|u|)</span>
-            <span class="slider-val" id="valU">25.0 cm</span>
-          </div>
-          <input type="range" id="sliderU" min="3" max="42" step="0.5" value="25" />
         </div>
 
-        <div class="slider-box">
-          <div class="slider-label">
-            <span>વસ્તુની ઊંચાઈ (h)</span>
-            <span class="slider-val" id="valH">8.5 cm</span>
+        <!-- Object Positions & Sliders Card -->
+        <div class="card">
+          <div class="section-title">
+            <span>વસ્તુ (AB) નું સ્થાન અને પરિમાણ</span>
           </div>
-          <input type="range" id="sliderH" min="2" max="11.5" step="0.5" value="8.5" />
-        </div>
 
-        <div class="slider-box">
-          <div class="slider-label">
-            <span>કેન્દ્રલંબાઈ (|f|)</span>
-            <span class="slider-val" id="valF">10.0 cm</span>
+          <div class="presets-grid" id="presetsContainer">
+            <!-- Populated dynamically based on mirror type -->
           </div>
-          <input type="range" id="sliderF" min="7" max="14" step="0.5" value="10" />
+
+          <div class="sliders-grid">
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>વસ્તુ અંતર (|u|)</span>
+                <span class="slider-val" id="valU">25.0 cm</span>
+              </div>
+              <input type="range" id="sliderU" min="3" max="42" step="0.5" value="25" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>વસ્તુની ઊંચાઈ (h)</span>
+                <span class="slider-val" id="valH">8.5 cm</span>
+              </div>
+              <input type="range" id="sliderH" min="2" max="11.5" step="0.5" value="8.5" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>કેન્દ્રલંબાઈ (|f|)</span>
+                <span class="slider-val" id="valF">10.0 cm</span>
+              </div>
+              <input type="range" id="sliderF" min="7" max="14" step="0.5" value="10" />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -826,7 +874,7 @@
         const height = canvas.getBoundingClientRect().height;
         const y0 = height * 0.5;
         // Scale: fit ~48cm horizontally nicely
-        const pxPerCm = Math.max(6.2, Math.min(11.5, width / 52));
+        const pxPerCm = Math.max(6.2, Math.min(12.5, width / 50));
         const poleX = state.mirrorType === 'concave' ? width * 0.74 : width * 0.48;
         const R = 2 * state.fAbs * pxPerCm;
         const centerX = state.mirrorType === 'concave' ? poleX - R : poleX + R;
@@ -1032,6 +1080,21 @@
         });
       }
 
+      // Cross-browser Rounded Rect Helper
+      function drawRoundedRectPath(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
       // Drawing Helpers
       function drawPillLabel(text, x, y, bgColor, textColor, borderColor) {
         if (!state.showLabels) return;
@@ -1039,15 +1102,13 @@
         ctx.font = '700 12px sans-serif';
         const metrics = ctx.measureText(text);
         const padX = 6;
-        const padY = 3;
         const w = metrics.width + padX * 2;
         const h = 18;
         const rx = x - w / 2;
         const ry = y - h / 2;
 
         ctx.fillStyle = bgColor || 'rgba(255, 255, 255, 0.94)';
-        ctx.beginPath();
-        ctx.roundRect(rx, ry, w, h, 5);
+        drawRoundedRectPath(rx, ry, w, h, 5);
         ctx.fill();
 
         if (borderColor) {
