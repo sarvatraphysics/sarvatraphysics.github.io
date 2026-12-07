@@ -14,9 +14,9 @@
             font-family: 'Noto Sans Gujarati', 'Shruti', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             background-color: #0b1120;
             color: #f8fafc;
-            line-height: 1.5;
+            line-height: 1.45;
             min-height: 100vh;
-            padding-bottom: 48px;
+            padding-bottom: 36px;
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
         }
@@ -28,58 +28,57 @@
         .app-header {
             background-color: #0f172a;
             border-bottom: 1px solid #1e293b;
-            padding: 14px 16px;
+            padding: 10px 16px;
         }
         .header-inner {
-            max-width: 1040px;
+            max-width: 1220px;
             margin: 0 auto;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
         .brand-row {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 12px;
         }
         .brand-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             background: rgba(14, 165, 233, 0.18);
             border: 1px solid rgba(56, 189, 248, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            margin-top: 2px;
         }
         .app-title {
-            font-size: 1.15rem;
+            font-size: 1.08rem;
             font-weight: 700;
             color: #ffffff;
-            line-height: 1.35;
+            line-height: 1.3;
         }
         .badge-row {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 8px;
-            margin-top: 4px;
+            margin-top: 2px;
         }
         .ncert-pill {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 600;
-            padding: 2px 10px;
+            padding: 1px 9px;
             border-radius: 999px;
             background: #082f49;
             color: #7dd3fc;
             border: 1px solid #075985;
         }
         .sub-caption {
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             color: #94a3b8;
         }
 
@@ -95,18 +94,18 @@
             transform: scale(0.98);
         }
         .btn-reset {
-            height: 40px;
-            padding: 0 16px;
-            border-radius: 12px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 10px;
             background: #1e293b;
             color: #e2e8f0;
-            font-size: 0.875rem;
+            font-size: 0.85rem;
             font-weight: 600;
             border: 1px solid #334155;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 7px;
         }
         .btn-reset:hover {
             background: #334155;
@@ -114,96 +113,249 @@
 
         /* Main Container */
         .main-container {
-            max-width: 1040px;
+            max-width: 1220px;
             width: 100%;
             margin: 0 auto;
-            padding: 16px 14px 0;
+            padding: 12px 14px 0;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
         /* Card Box */
         .card {
             background-color: #0f172a;
             border: 1px solid #1e293b;
-            border-radius: 16px;
-            padding: 14px 16px;
+            border-radius: 14px;
+            padding: 12px 14px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
         }
 
-        /* Top Control Grid */
-        .grid-2 {
+        /* Stage Layout: Left Simulation, Right Laser + SlowMo + Controls + Live Results */
+        .stage-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 10px;
+            gap: 14px;
         }
-        @media (min-width: 600px) {
-            .grid-2 {
-                grid-template-columns: 1fr 1fr;
+        @media (min-width: 900px) {
+            .stage-grid {
+                grid-template-columns: minmax(0, 7.2fr) minmax(0, 4.8fr);
+                align-items: stretch;
             }
+        }
+
+        /* Canvas Card (Left) */
+        .canvas-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+        }
+        .med-bar-top {
+            padding: 9px 14px;
+            background: rgba(2, 6, 23, 0.88);
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .med-bar-bottom {
+            padding: 9px 14px;
+            background: rgba(2, 6, 23, 0.88);
+            border-top: 1px solid #1e293b;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .med-sub {
+            font-size: 0.72rem;
+            color: #94a3b8;
+        }
+        .med-title-1 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #7dd3fc;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .med-title-2 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .dot-sky {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #38bdf8;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .dot-indigo {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #818cf8;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .behavior-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            background: rgba(19, 78, 74, 0.9);
+            color: #5eead4;
+            border: 1px solid rgba(15, 118, 110, 0.7);
+        }
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            min-height: 360px;
+            background: #090d16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 380px;
+            touch-action: none;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+
+        /* 3-Column Toggle Grid inside Canvas Bottom Bar */
+        .toggle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .toggle-box {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            text-align: left;
+            padding: 7px 8px;
+            border-radius: 10px;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            cursor: pointer;
+            user-select: none;
+            min-height: 44px;
+            font-size: 0.73rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            line-height: 1.25;
+            gap: 7px;
+        }
+        .toggle-box:hover {
+            border-color: #334155;
+        }
+        .toggle-box input {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            accent-color: #38bdf8;
+        }
+
+        /* Right Side Stack: Laser + SlowMo + Controls + Live Calculation */
+        .side-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            justify-content: space-between;
+        }
+
+        .action-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
         }
 
         .btn-laser-on {
             width: 100%;
-            height: 48px;
-            padding: 0 16px;
-            border-radius: 12px;
+            height: 44px;
+            padding: 0 10px;
+            border-radius: 11px;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
             background: #059669;
             color: #ffffff;
             border: 1px solid rgba(52, 211, 153, 0.55);
-            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32);
+            text-align: center;
+            line-height: 1.2;
         }
         .btn-laser-on:hover {
             background: #10b981;
         }
         .btn-laser-off {
             width: 100%;
-            height: 48px;
-            padding: 0 16px;
-            border-radius: 12px;
+            height: 44px;
+            padding: 0 10px;
+            border-radius: 11px;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
             background: #e11d48;
             color: #ffffff;
             border: 1px solid rgba(251, 113, 133, 0.55);
-            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.32);
+            text-align: center;
+            line-height: 1.2;
         }
         .btn-laser-off:hover {
             background: #f43f5e;
         }
         .laser-dot {
-            width: 11px;
-            height: 11px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
             background: #ffffff;
             display: inline-block;
+            flex-shrink: 0;
         }
 
         .btn-slowmo {
             width: 100%;
-            height: 48px;
-            padding: 0 16px;
-            border-radius: 12px;
+            height: 44px;
+            padding: 0 10px;
+            border-radius: 11px;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.83rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 7px;
             background: #1e293b;
             color: #e2e8f0;
             border: 1px solid #334155;
+            text-align: center;
+            line-height: 1.2;
         }
         .btn-slowmo:hover {
             background: #334155;
@@ -214,196 +366,17 @@
             border-color: rgba(245, 158, 11, 0.55);
         }
 
-        /* Presets */
-        .section-label {
-            font-size: 0.78rem;
+        /* Controls Card */
+        .card-heading {
+            font-size: 0.8rem;
             font-weight: 700;
-            color: #94a3b8;
+            color: #e2e8f0;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 6px;
             margin-bottom: 10px;
         }
-        .btn-preset-1 {
-            width: 100%;
-            height: 44px;
-            padding: 0 14px;
-            border-radius: 12px;
-            background: rgba(8, 47, 73, 0.85);
-            border: 1px solid rgba(3, 105, 161, 0.65);
-            color: #bae6fd;
-            font-size: 0.875rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .btn-preset-1:hover {
-            background: #0c4a6e;
-        }
-        .btn-preset-2 {
-            width: 100%;
-            height: 44px;
-            padding: 0 14px;
-            border-radius: 12px;
-            background: rgba(30, 27, 75, 0.85);
-            border: 1px solid rgba(67, 56, 202, 0.65);
-            color: #c7d2fe;
-            font-size: 0.875rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .btn-preset-2:hover {
-            background: #312e81;
-        }
-
-        /* Stage Layout */
-        .stage-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
-        @media (min-width: 960px) {
-            .stage-grid {
-                grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-                align-items: start;
-            }
-        }
-
-        /* Canvas Card */
-        .canvas-card {
-            background: #0f172a;
-            border: 1px solid #1e293b;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
-        }
-        .med-bar-top {
-            padding: 12px 16px;
-            background: rgba(2, 6, 23, 0.85);
-            border-bottom: 1px solid #1e293b;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .med-bar-bottom {
-            padding: 12px 16px;
-            background: rgba(2, 6, 23, 0.85);
-            border-top: 1px solid #1e293b;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .med-sub {
-            font-size: 0.75rem;
-            color: #94a3b8;
-        }
-        .med-title-1 {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #7dd3fc;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .med-title-2 {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #a5b4fc;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .dot-sky {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #38bdf8;
-            display: inline-block;
-        }
-        .dot-indigo {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #818cf8;
-            display: inline-block;
-        }
-        .behavior-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            font-weight: 600;
-            background: rgba(19, 78, 74, 0.9);
-            color: #5eead4;
-            border: 1px solid rgba(15, 118, 110, 0.7);
-        }
-        .canvas-wrap {
-            position: relative;
-            width: 100%;
-            background: #090d16;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 440px;
-            touch-action: none;
-            cursor: grab;
-        }
-        canvas:active {
-            cursor: grabbing;
-        }
-
-        /* 3-Column Toggle Grid */
-        .toggle-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
-        }
-        .toggle-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 10px 6px;
-            border-radius: 12px;
-            background: #0f172a;
-            border: 1px solid #1e293b;
-            cursor: pointer;
-            user-select: none;
-            min-height: 68px;
-            font-size: 0.74rem;
-            font-weight: 500;
-            color: #e2e8f0;
-            line-height: 1.3;
-        }
-        .toggle-box:hover {
-            border-color: #334155;
-        }
-        .toggle-box input {
-            width: 16px;
-            height: 16px;
-            margin-bottom: 6px;
-            accent-color: #38bdf8;
-        }
-
-        /* Right Side Controls */
-        .side-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        .card-heading {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #e2e8f0;
-            border-bottom: 1px solid #1e293b;
-            padding-bottom: 8px;
-            margin-bottom: 14px;
-        }
         .control-group {
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
         .control-group:last-child {
             margin-bottom: 0;
@@ -412,18 +385,18 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
         .slider-label {
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             font-weight: 600;
             color: #fcd34d;
         }
         .angle-pill {
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             font-weight: 700;
-            padding: 2px 10px;
-            border-radius: 8px;
+            padding: 1px 9px;
+            border-radius: 7px;
             background: rgba(245, 158, 11, 0.15);
             color: #fcd34d;
             border: 1px solid rgba(245, 158, 11, 0.35);
@@ -432,7 +405,7 @@
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
-            height: 8px;
+            height: 7px;
             border-radius: 999px;
             background: #1e293b;
             outline: none;
@@ -440,8 +413,8 @@
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             background: #38bdf8;
             border: 3px solid #0f172a;
@@ -450,93 +423,103 @@
         .slider-ticks {
             display: flex;
             justify-content: space-between;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             color: #64748b;
-            margin-top: 5px;
+            margin-top: 4px;
+        }
+        .media-select-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 9px;
+        }
+        @media (min-width: 540px) {
+            .media-select-grid {
+                grid-template-columns: 1fr 1fr;
+            }
         }
         .select-label {
             display: block;
-            font-size: 0.78rem;
-            font-weight: 500;
+            font-size: 0.74rem;
+            font-weight: 600;
             color: #94a3b8;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         select {
             width: 100%;
-            height: 44px;
-            padding: 0 12px;
-            border-radius: 12px;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 10px;
             background: #020617;
             border: 1px solid #334155;
             color: #ffffff;
             font-family: inherit;
-            font-size: 0.875rem;
+            font-size: 0.8rem;
             outline: none;
         }
         select:focus {
             border-color: #38bdf8;
         }
 
-        /* Snell Live Box */
+        /* Snell Live Box & Results (Right Bottom) */
         .snell-box {
             background: #020617;
             border: 1px solid #1e293b;
-            border-radius: 12px;
-            padding: 12px;
+            border-radius: 10px;
+            padding: 8px 10px;
             text-align: center;
-            margin-bottom: 12px;
+            margin-bottom: 9px;
         }
         .snell-formula {
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             color: #94a3b8;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
         .snell-live {
-            font-size: 0.86rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: #e2e8f0;
         }
         .metrics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 8px;
         }
         .metric-card {
             background: rgba(2, 6, 23, 0.9);
             border: 1px solid #1e293b;
-            border-radius: 12px;
-            padding: 10px 12px;
+            border-radius: 10px;
+            padding: 7px 10px;
         }
         .metric-lbl {
-            font-size: 0.74rem;
+            font-size: 0.7rem;
             color: #94a3b8;
         }
         .metric-val-r {
-            font-size: 1.05rem;
+            font-size: 0.96rem;
             font-weight: 700;
             color: #34d399;
-            margin-top: 2px;
+            margin-top: 1px;
         }
         .metric-val-d {
-            font-size: 1.05rem;
+            font-size: 0.96rem;
             font-weight: 700;
             color: #fb7185;
-            margin-top: 2px;
+            margin-top: 1px;
         }
         .metric-val-n {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: #7dd3fc;
-            margin-top: 2px;
+            margin-top: 1px;
         }
         .metric-val-v {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: #a5b4fc;
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
-        /* Teacher Guide */
+        /* Teacher Guide (Full Width Bottom) */
         .guide-head {
             display: flex;
             flex-wrap: wrap;
@@ -544,8 +527,8 @@
             justify-content: space-between;
             gap: 10px;
             border-bottom: 1px solid #1e293b;
-            padding-bottom: 12px;
-            margin-bottom: 12px;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
         }
         .guide-title-row {
             display: flex;
@@ -557,12 +540,12 @@
             border-radius: 8px;
             background: rgba(14, 165, 233, 0.18);
             color: #7dd3fc;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 700;
             border: 1px solid rgba(56, 189, 248, 0.35);
         }
         .guide-heading {
-            font-size: 0.98rem;
+            font-size: 0.95rem;
             font-weight: 700;
             color: #ffffff;
         }
@@ -572,8 +555,8 @@
             gap: 6px;
         }
         .step-btn {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 8px;
             border: 1px solid #334155;
             background: #1e293b;
@@ -587,15 +570,15 @@
             border-color: #38bdf8;
         }
         .step-body {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             color: #cbd5e1;
-            line-height: 1.65;
+            line-height: 1.6;
         }
         .step-body-title {
             font-weight: 700;
             color: #7dd3fc;
-            font-size: 0.95rem;
-            margin-bottom: 6px;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
         }
     </style>
 </head>
@@ -606,7 +589,7 @@
         <div class="header-inner">
             <div class="brand-row">
                 <div class="brand-icon">
-                    <svg width="24" height="24" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24">
+                    <svg width="22" height="22" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                     </svg>
                 </div>
@@ -620,7 +603,7 @@
             </div>
             <div>
                 <button id="btnReset" type="button" class="btn-reset">
-                    <svg width="16" height="16" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24">
+                    <svg width="15" height="15" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
                     <span>રીસેટ</span>
@@ -632,40 +615,10 @@
     <!-- Main Container -->
     <main class="main-container">
 
-        <!-- Uniform Laser & Motion Control Box -->
-        <section class="card">
-            <div class="grid-2">
-                <button id="btnLaserToggle" type="button" class="btn-laser-on">
-                    <span id="laserDot" class="laser-dot"></span>
-                    <span id="laserBtnText">લેસર ચાલુ કરો (Laser ON)</span>
-                </button>
-
-                <button id="btnSlowMo" type="button" class="btn-slowmo">
-                    <svg width="16" height="16" fill="none" stroke="#fbbf24" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span id="slowMoText">સ્લો મોશન: OFF (1x)</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- Quick Classroom Presets -->
-        <section class="card">
-            <div class="section-label">ઝડપી ઉદાહરણો:</div>
-            <div class="grid-2">
-                <button type="button" id="btnPreset1" class="btn-preset-1">
-                    ૧. પાતળા → ઘટ્ટ (હવા → કાચ)
-                </button>
-                <button type="button" id="btnPreset2" class="btn-preset-2">
-                    ૨. ઘટ્ટ → પાતળા (કાચ → હવા)
-                </button>
-            </div>
-        </section>
-
-        <!-- Simulation Stage & Controls Grid -->
+        <!-- Single-Screen Split Stage: Left Simulation (Both Media) | Right Laser + SlowMo + Controls + Live Calculation -->
         <div class="stage-grid">
 
-            <!-- Left / Top: Interactive Optical Canvas Card -->
+            <!-- LEFT COLUMN: Complete Interactive Optical Simulation (Both Media Fully Visible) -->
             <div class="canvas-card">
                 <!-- Top Medium Header -->
                 <div class="med-bar-top">
@@ -685,7 +638,7 @@
 
                 <!-- Canvas Area -->
                 <div id="canvasContainer" class="canvas-wrap">
-                    <canvas id="simCanvas" width="600" height="440"></canvas>
+                    <canvas id="simCanvas" width="640" height="380"></canvas>
                 </div>
 
                 <!-- Bottom Medium Header & Clean 3-Column Toggles -->
@@ -715,10 +668,27 @@
                 </div>
             </div>
 
-            <!-- Right / Bottom: Parameter Sliders & Live Snell's Law Calculations -->
+            <!-- RIGHT COLUMN: Laser ON/OFF, Slow Motion, Parameter Controls & Live Calculations -->
             <div class="side-stack">
 
-                <!-- Angle & Medium Controls Card -->
+                <!-- 1. Laser Toggle & Slow Motion Card -->
+                <div class="card">
+                    <div class="action-grid-2">
+                        <button id="btnLaserToggle" type="button" class="btn-laser-on">
+                            <span id="laserDot" class="laser-dot"></span>
+                            <span id="laserBtnText">લેસર ચાલુ કરો</span>
+                        </button>
+
+                        <button id="btnSlowMo" type="button" class="btn-slowmo">
+                            <svg width="16" height="16" fill="none" stroke="#fbbf24" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span id="slowMoText">સ્લો મોશન: OFF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Angle & Medium Controls Card -->
                 <div class="card">
                     <h2 class="card-heading">પ્રયોગના પરિમાણો (Controls)</h2>
 
@@ -735,34 +705,36 @@
                         </div>
                     </div>
 
-                    <div class="control-group">
-                        <label for="selectMed1" class="select-label">માધ્યમ 1 પસંદ કરો (વક્રીભવનાંક n₁):</label>
-                        <select id="selectMed1">
-                            <option value="1.00" selected>શૂન્યાવકાશ / હવા (n = 1.00)</option>
-                            <option value="1.33">પાણી (n = 1.33)</option>
-                            <option value="1.44">કેરોસીન (n = 1.44)</option>
-                            <option value="1.52">સાદો કાચ / ક્રાઉન કાચ (n = 1.52)</option>
-                            <option value="1.65">ફ્લિન્ટ કાચ (n = 1.65)</option>
-                            <option value="2.42">હીરો / Diamond (n = 2.42)</option>
-                        </select>
-                    </div>
+                    <div class="media-select-grid">
+                        <div>
+                            <label for="selectMed1" class="select-label">માધ્યમ 1 (n₁):</label>
+                            <select id="selectMed1">
+                                <option value="1.00" selected>હવા / શૂન્યાવકાશ (1.00)</option>
+                                <option value="1.33">પાણી (1.33)</option>
+                                <option value="1.44">કેરોસીન (1.44)</option>
+                                <option value="1.52">સાદો કાચ (1.52)</option>
+                                <option value="1.65">ફ્લિન્ટ કાચ (1.65)</option>
+                                <option value="2.42">હીરો / Diamond (2.42)</option>
+                            </select>
+                        </div>
 
-                    <div class="control-group">
-                        <label for="selectMed2" class="select-label">માધ્યમ 2 પસંદ કરો (વક્રીભવનાંક n₂):</label>
-                        <select id="selectMed2">
-                            <option value="1.00">શૂન્યાવકાશ / હવા (n = 1.00)</option>
-                            <option value="1.33">પાણી (n = 1.33)</option>
-                            <option value="1.44">કેરોસીન (n = 1.44)</option>
-                            <option value="1.52" selected>સાદો કાચ / ક્રાઉન કાચ (n = 1.52)</option>
-                            <option value="1.65">ફ્લિન્ટ કાચ (n = 1.65)</option>
-                            <option value="2.42">હીરો / Diamond (n = 2.42)</option>
-                        </select>
+                        <div>
+                            <label for="selectMed2" class="select-label">માધ્યમ 2 (n₂):</label>
+                            <select id="selectMed2">
+                                <option value="1.00">હવા / શૂન્યાવકાશ (1.00)</option>
+                                <option value="1.33">પાણી (1.33)</option>
+                                <option value="1.44">કેરોસીન (1.44)</option>
+                                <option value="1.52" selected>સાદો કાચ (1.52)</option>
+                                <option value="1.65">ફ્લિન્ટ કાચ (1.65)</option>
+                                <option value="2.42">હીરો / Diamond (2.42)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Live Calculations & Snell's Law Board -->
+                <!-- 3. Live Calculations & Results Card -->
                 <div class="card">
-                    <h2 class="card-heading">જીવંત ગણતરી (Snell's Law)</h2>
+                    <h2 class="card-heading">જીવંત ગણતરી અને પરિણામો (Snell's Law)</h2>
 
                     <div class="snell-box">
                         <div class="snell-formula">સ્નેલનો નિયમ: <span class="math-font" style="color:#7dd3fc;font-weight:700;">n₁ sin(i) = n₂ sin(r)</span></div>
@@ -790,10 +762,11 @@
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
 
-        <!-- Classroom Step-by-Step Teacher Guide -->
+        <!-- Classroom Step-by-Step Teacher Guide (Below) -->
         <section class="card">
             <div class="guide-head">
                 <div class="guide-title-row">
@@ -833,8 +806,6 @@
                 const btnSlowMo = document.getElementById('btnSlowMo');
                 const slowMoText = document.getElementById('slowMoText');
                 const btnReset = document.getElementById('btnReset');
-                const btnPreset1 = document.getElementById('btnPreset1');
-                const btnPreset2 = document.getElementById('btnPreset2');
 
                 let state = {
                     incidentDeg: 0.0,
@@ -894,27 +865,13 @@
                     });
                 });
 
-                btnPreset1.addEventListener('click', () => {
-                    selectMed1.value = "1.00";
-                    selectMed2.value = "1.52";
-                    sliderAngle.value = "45";
-                    syncFromControls(true);
-                });
-
-                btnPreset2.addEventListener('click', () => {
-                    selectMed1.value = "1.52";
-                    selectMed2.value = "1.00";
-                    sliderAngle.value = "35";
-                    syncFromControls(true);
-                });
-
                 function updateLaserButtonUI() {
                     if (state.laserOn) {
                         btnLaserToggle.className = "btn-laser-off";
-                        laserBtnText.textContent = "લેસર બંધ કરો (Laser OFF)";
+                        laserBtnText.textContent = "લેસર બંધ કરો";
                     } else {
                         btnLaserToggle.className = "btn-laser-on";
-                        laserBtnText.textContent = "લેસર ચાલુ કરો (Laser ON)";
+                        laserBtnText.textContent = "લેસર ચાલુ કરો";
                     }
                 }
 
@@ -929,7 +886,7 @@
                 btnSlowMo.addEventListener('click', () => {
                     state.slowMo = !state.slowMo;
                     btnSlowMo.classList.toggle('active', state.slowMo);
-                    slowMoText.textContent = state.slowMo ? "સ્લો મોશન: ON (0.25x)" : "સ્લો મોશન: OFF (1x)";
+                    slowMoText.textContent = state.slowMo ? "સ્લો મોશન: ON (0.25x)" : "સ્લો મોશન: OFF";
                 });
 
                 btnReset.addEventListener('click', () => {
@@ -944,7 +901,7 @@
                     chkReflection.checked = true;
 
                     btnSlowMo.classList.remove('active');
-                    slowMoText.textContent = "સ્લો મોશન: OFF (1x)";
+                    slowMoText.textContent = "સ્લો મોશન: OFF";
                     updateLaserButtonUI();
                     syncFromControls(false);
                     setStep(1);
@@ -1029,14 +986,14 @@
                 selectMed1.addEventListener('change', () => syncFromControls(true));
                 selectMed2.addEventListener('change', () => syncFromControls(true));
 
-                // Cross-Browser Canvas Sizing (works inside hidden/animating iframes)
-                let cw = 600, ch = 440;
+                // Cross-Browser Canvas Sizing so both media fit cleanly in one screen
+                let cw = 640, ch = 380;
                 function resizeCanvas() {
                     const rect = container.getBoundingClientRect();
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                    const measuredW = rect.width > 50 ? rect.width : 600;
+                    const measuredW = rect.width > 50 ? rect.width : 640;
                     cw = measuredW;
-                    ch = cw < 480 ? 430 : 460;
+                    ch = cw < 480 ? 350 : 385;
                     canvas.style.height = ch + 'px';
                     canvas.width = Math.round(cw * dpr);
                     canvas.height = Math.round(ch * dpr);
@@ -1084,7 +1041,6 @@
                     state.isDragging = false;
                 });
 
-                // Universal Rounded Rectangle Helper (No ctx.roundRect dependency)
                 function drawRoundRectPath(x, y, w, h, r) {
                     const radius = Math.min(r, w / 2, h / 2);
                     ctx.beginPath();
@@ -1132,14 +1088,14 @@
 
                 function measurePill(text, fontSize) {
                     ctx.font = `700 ${fontSize}px sans-serif`;
-                    const w = ctx.measureText(text).width + 20;
-                    const h = fontSize + 12;
+                    const w = ctx.measureText(text).width + 18;
+                    const h = fontSize + 10;
                     return { w, h };
                 }
 
                 function drawPill(box) {
                     ctx.save();
-                    ctx.font = `700 ${box.fontSize || 12}px sans-serif`;
+                    ctx.font = `700 ${box.fontSize || 11.5}px sans-serif`;
                     const x = box.cx - box.w / 2;
                     const y = box.cy - box.h / 2;
 
@@ -1163,15 +1119,15 @@
                 function resolveLabelCollisions(boxes, ox, oy) {
                     const pad = 6;
                     const minX = 8, maxX = cw - 8;
-                    const minY = 26, maxY = ch - 26;
+                    const minY = 24, maxY = ch - 24;
 
                     for (let iter = 0; iter < 30; iter++) {
                         for (let i = 0; i < boxes.length; i++) {
                             const a = boxes[i];
 
-                            if (Math.abs(a.cy - oy) < (a.h / 2 + 14)) {
-                                if (a.cy <= oy) a.cy = oy - (a.h / 2 + 14);
-                                else a.cy = oy + (a.h / 2 + 14);
+                            if (Math.abs(a.cy - oy) < (a.h / 2 + 12)) {
+                                if (a.cy <= oy) a.cy = oy - (a.h / 2 + 12);
+                                else a.cy = oy + (a.h / 2 + 12);
                             }
 
                             if (!a.allowNormalCross && Math.abs(a.cx - ox) < (a.w / 2 + 8)) {
@@ -1220,14 +1176,14 @@
                     const ox = cw / 2;
                     const oy = ch / 2;
                     const maxRayLen = Math.min(cw * 0.45, ch * 0.43);
-                    const laserDist = Math.min(cw * 0.37, ch * 0.36);
+                    const laserDist = Math.min(cw * 0.37, ch * 0.35);
 
                     const phys = calculatePhysics();
                     const { iRad, rRad, rDeg, devDeg, isTIR } = phys;
 
                     ctx.clearRect(0, 0, cw, ch);
 
-                    // 1. Medium Backgrounds
+                    // 1. Medium Backgrounds (Equal Top & Bottom Halves)
                     const alpha1 = Math.min(0.32, (state.n1 - 1.0) * 0.22);
                     const alpha2 = Math.min(0.38, (state.n2 - 1.0) * 0.25);
 
@@ -1240,7 +1196,7 @@
                     // Subtle Grid
                     ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
                     ctx.lineWidth = 1;
-                    const gridStep = 28;
+                    const gridStep = 26;
                     for (let gx = ox % gridStep; gx < cw; gx += gridStep) {
                         ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ch); ctx.stroke();
                     }
@@ -1261,16 +1217,16 @@
                     ctx.lineWidth = 1.4;
                     ctx.setLineDash([6, 5]);
                     ctx.beginPath();
-                    ctx.moveTo(ox, 24);
-                    ctx.lineTo(ox, ch - 24);
+                    ctx.moveTo(ox, 22);
+                    ctx.lineTo(ox, ch - 22);
                     ctx.stroke();
                     ctx.restore();
 
                     ctx.font = '700 12px sans-serif';
                     ctx.fillStyle = '#38bdf8';
                     ctx.textAlign = 'left';
-                    ctx.fillText('N (લંબ)', ox + 8, 18);
-                    ctx.fillText("N' (લંબ)", ox + 8, ch - 10);
+                    ctx.fillText('N (લંબ)', ox + 8, 17);
+                    ctx.fillText("N' (લંબ)", ox + 8, ch - 9);
 
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillText('X', 12, oy - 7);
@@ -1282,8 +1238,8 @@
                     const laserX = ox - incDirX * laserDist;
                     const laserY = oy - incDirY * laserDist;
 
-                    const arcRadiusI = 54;
-                    const arcRadiusR = 54;
+                    const arcRadiusI = 48;
+                    const arcRadiusR = 48;
                     const incArcStart = -Math.PI / 2 - iRad;
                     const incArcEnd = -Math.PI / 2;
                     const incArcMid = (incArcStart + incArcEnd) / 2;
@@ -1372,14 +1328,14 @@
 
                         if (chkParticles.checked) {
                             const incLen = Math.hypot(ox - laserX, oy - laserY) * p1;
-                            const lambda1 = 26 / state.n1;
+                            const lambda1 = 24 / state.n1;
                             const offset1 = (state.particlePhase / state.n1) % lambda1;
                             ctx.fillStyle = '#ffffff';
                             for (let d = offset1; d < incLen; d += lambda1) {
                                 const px = laserX + incDirX * d;
                                 const py = laserY + incDirY * d;
                                 ctx.beginPath();
-                                ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+                                ctx.arc(px, py, 2.6, 0, Math.PI * 2);
                                 ctx.fill();
                             }
                         }
@@ -1400,7 +1356,7 @@
                                 ctx.stroke();
                                 ctx.restore();
 
-                                const devRadius = 86;
+                                const devRadius = 78;
                                 const angOrig = Math.atan2(incDirY, incDirX);
                                 const angRef = Math.atan2(refDirY, refDirX);
                                 const aStart = Math.min(angOrig, angRef);
@@ -1471,14 +1427,14 @@
 
                                 if (chkParticles.checked) {
                                     const refLen = maxRayLen * p2;
-                                    const lambda2 = 26 / state.n2;
+                                    const lambda2 = 24 / state.n2;
                                     const offset2 = (state.particlePhase / state.n2) % lambda2;
                                     ctx.fillStyle = '#ffffff';
                                     for (let d = offset2; d < refLen; d += lambda2) {
                                         const px = ox + refDirX * d;
                                         const py = oy + refDirY * d;
                                         ctx.beginPath();
-                                        ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+                                        ctx.arc(px, py, 2.6, 0, Math.PI * 2);
                                         ctx.fill();
                                     }
                                 }
@@ -1494,21 +1450,21 @@
                     ctx.fillStyle = '#334155';
                     ctx.strokeStyle = state.laserOn ? '#fbbf24' : '#64748b';
                     ctx.lineWidth = 1.8;
-                    drawRoundRectPath(-34, -9, 36, 18, 5);
+                    drawRoundRectPath(-32, -8.5, 34, 17, 5);
                     ctx.fill();
                     ctx.stroke();
 
                     ctx.fillStyle = '#0f172a';
-                    ctx.fillRect(2, -6, 6, 12);
+                    ctx.fillRect(2, -5.5, 6, 11);
 
                     ctx.fillStyle = state.laserOn ? '#ef4444' : '#475569';
                     ctx.beginPath();
-                    ctx.arc(-14, 0, 3.8, 0, Math.PI * 2);
+                    ctx.arc(-13, 0, 3.6, 0, Math.PI * 2);
                     ctx.fill();
                     if (state.laserOn) {
                         ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
                         ctx.beginPath();
-                        ctx.arc(-14, 0, 8, 0, Math.PI * 2);
+                        ctx.arc(-13, 0, 7.5, 0, Math.PI * 2);
                         ctx.fill();
                     }
                     ctx.restore();
@@ -1527,17 +1483,17 @@
                     const labelBoxes = [];
 
                     const incLabelText = "આપાત કિરણ";
-                    const incDim = measurePill(incLabelText, 11.5);
+                    const incDim = measurePill(incLabelText, 11);
                     const incMidX = (laserX + ox) / 2;
                     const incMidY = (laserY + oy) / 2;
                     labelBoxes.push({
                         id: 'incRay',
                         text: incLabelText,
-                        cx: incMidX - incDirY * 44 - 16,
-                        cy: incMidY + incDirX * 14,
+                        cx: incMidX - incDirY * 42 - 14,
+                        cy: incMidY + incDirX * 12,
                         w: incDim.w,
                         h: incDim.h,
-                        fontSize: 11.5,
+                        fontSize: 11,
                         color: '#fde68a',
                         border: 'rgba(251, 191, 36, 0.55)'
                     });
@@ -1545,15 +1501,15 @@
                     let boxI = null;
                     if (state.laserOn) {
                         const textI = `i = ${state.incidentDeg.toFixed(1)}°`;
-                        const dimI = measurePill(textI, 12);
+                        const dimI = measurePill(textI, 11.5);
                         boxI = {
                             id: 'angleI',
                             text: textI,
-                            cx: ox - Math.max(76, arcRadiusI + 46),
-                            cy: oy - 36,
+                            cx: ox - Math.max(72, arcRadiusI + 44),
+                            cy: oy - 32,
                             w: dimI.w,
                             h: dimI.h,
-                            fontSize: 12,
+                            fontSize: 11.5,
                             color: '#fbbf24',
                             border: 'rgba(251, 191, 36, 0.7)'
                         };
@@ -1563,48 +1519,48 @@
                     let boxR = null;
                     if (state.laserOn && state.beamProgress > 1.0 && !isTIR) {
                         const textR = `r = ${rDeg.toFixed(1)}°`;
-                        const dimR = measurePill(textR, 12);
+                        const dimR = measurePill(textR, 11.5);
                         boxR = {
                             id: 'angleR',
                             text: textR,
-                            cx: ox - Math.max(74, dimR.w / 2 + 24),
-                            cy: oy + 52,
+                            cx: ox - Math.max(70, dimR.w / 2 + 22),
+                            cy: oy + 46,
                             w: dimR.w,
                             h: dimR.h,
-                            fontSize: 12,
+                            fontSize: 11.5,
                             color: '#34d399',
                             border: 'rgba(52, 211, 153, 0.7)'
                         };
                         labelBoxes.push(boxR);
 
                         const refText = "વક્રીભૂત કિરણ";
-                        const refDim = measurePill(refText, 11.5);
+                        const refDim = measurePill(refText, 11);
                         const refMidX = ox + refDirX * (maxRayLen * 0.68);
                         const refMidY = oy + refDirY * (maxRayLen * 0.68);
                         labelBoxes.push({
                             id: 'refRay',
                             text: refText,
-                            cx: refMidX + refDirY * 36,
-                            cy: refMidY - refDirX * 26 + 18,
+                            cx: refMidX + refDirY * 34,
+                            cy: refMidY - refDirX * 24 + 16,
                             w: refDim.w,
                             h: refDim.h,
-                            fontSize: 11.5,
+                            fontSize: 11,
                             color: '#a7f3d0',
                             border: 'rgba(52, 211, 153, 0.55)'
                         });
 
                         if (chkDeviation.checked && devDeg > 0.5) {
                             const textDev = `δ = ${devDeg.toFixed(1)}°`;
-                            const dimDev = measurePill(textDev, 11.5);
+                            const dimDev = measurePill(textDev, 11);
                             const devMidAng = (Math.atan2(incDirY, incDirX) + Math.atan2(refDirY, refDirX)) / 2;
                             labelBoxes.push({
                                 id: 'angleDev',
                                 text: textDev,
-                                cx: ox + Math.cos(devMidAng) * 122,
-                                cy: oy + Math.sin(devMidAng) * 122,
+                                cx: ox + Math.cos(devMidAng) * 110,
+                                cy: oy + Math.sin(devMidAng) * 110,
                                 w: dimDev.w,
                                 h: dimDev.h,
-                                fontSize: 11.5,
+                                fontSize: 11,
                                 color: '#fda4af',
                                 border: 'rgba(251, 113, 133, 0.65)'
                             });
@@ -1615,12 +1571,12 @@
 
                     if (boxI) {
                         const targetX = state.incidentDeg > 0.5 ? incArcMidX : ox;
-                        const targetY = state.incidentDeg > 0.5 ? incArcMidY : oy - 42;
+                        const targetY = state.incidentDeg > 0.5 ? incArcMidY : oy - 38;
                         drawDashedLeaderArrow(boxI.cx + boxI.w / 2, boxI.cy, targetX, targetY, '#fbbf24');
                     }
                     if (boxR) {
                         const targetX = rDeg > 0.5 ? refArcMidX : ox;
-                        const targetY = rDeg > 0.5 ? refArcMidY : oy + 42;
+                        const targetY = rDeg > 0.5 ? refArcMidY : oy + 38;
                         drawDashedLeaderArrow(boxR.cx + boxR.w / 2, boxR.cy, targetX, targetY, '#34d399');
                     }
 
