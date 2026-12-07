@@ -562,7 +562,8 @@
         ctx.stroke();
       }
 
-      function drawDiode(ctx, cx, cy, isOn, label, labelBelow, colors) {
+      // Draw Diode with clear Forward/Reverse Bias Gujarati status label positioned safely so it never clips or overlaps wires
+      function drawDiode(ctx, cx, cy, isOn, label, labelBelow, colors, statusPos = 'below') {
         const diodeColor = isOn ? colors.green : colors.red;
         const glowColor = isOn ? colors.greenGlow : colors.redGlow;
 
@@ -593,6 +594,45 @@
           ctx.font = 'bold 14px sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(label, cx, labelBelow ? cy + 28 : cy - 18);
+        }
+
+        // Show Forward / Reverse Bias text directly at each diode when simulation is started
+        if (hasStarted) {
+          const statusText = isOn ? 'ડાયોડ ફોરવર્ડ બાયસમાં છે' : 'ડાયોડ રિવર્સ બાયસમાં છે';
+          const statusColor = isOn ? colors.green : colors.red;
+          const badgeBg = isOn ? colors.greenGlow : colors.redGlow;
+
+          ctx.save();
+          ctx.font = 'bold 11.5px "Noto Sans Gujarati", "Shruti", sans-serif';
+          const textW = ctx.measureText(statusText).width;
+          const padX = 7;
+          const boxW = textW + padX * 2;
+          const boxH = 20;
+
+          // Position cleanly either below or above the diode without touching any wire or canvas edge
+          const boxY = statusPos === 'above' ? (cy - 54) : (cy + 24);
+          let boxX = cx - boxW / 2;
+          boxX = Math.max(6, Math.min(C_LOGICAL_W - boxW - 6, boxX));
+
+          // Opaque card backing + tinted status pill so text is always 100% readable
+          ctx.fillStyle = colors.cardBg;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(boxX, boxY, boxW, boxH, 6) : ctx.rect(boxX, boxY, boxW, boxH);
+          ctx.fill();
+
+          ctx.fillStyle = badgeBg;
+          ctx.strokeStyle = statusColor;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(boxX, boxY, boxW, boxH, 6) : ctx.rect(boxX, boxY, boxW, boxH);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = statusColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(statusText, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+          ctx.restore();
         }
       }
 
@@ -870,7 +910,8 @@
         cCtx.fillText('X', xx, xy - 12);
         cCtx.fillText('Y', yx, yy + 22);
 
-        drawDiode(cCtx, diodeX, ay, diodeOn, '', false, colors);
+        // Draw Diode D with clear status text directly underneath it in the open space
+        drawDiode(cCtx, diodeX, ay, diodeOn, '', false, colors, 'below');
 
         if (useCapacitor) {
           const capRailColor = loadActive ? colors.green : colors.blue;
@@ -1013,8 +1054,10 @@
         ctxLine(cCtx, dX + 10, by, busX, by, botSecColor);
         ctxLine(cCtx, busX, by, busX, xy, botSecColor);
 
-        drawDiode(cCtx, dX, ay, d1On, 'D₁', false, colors);
-        drawDiode(cCtx, dX, by, d2On, 'D₂', true, colors);
+        // D1 status text placed cleanly below D1 (y ~ 88..108, well above center-tap wire at y=160)
+        // D2 status text placed cleanly above D2 (y ~ 202..222, well below center-tap wire at y=160)
+        drawDiode(cCtx, dX, ay, d1On, 'D₁', false, colors, 'below');
+        drawDiode(cCtx, dX, by, d2On, 'D₂', true, colors, 'above');
 
         const loadActive = hasStarted && (d1On || d2On || (useCapacitor && filterState.vOut > 0.05));
         const railColor = loadActive ? colors.green : colors.wire;
