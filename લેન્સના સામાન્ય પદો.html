@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #070d17;
-      --card-bg: #0e1726;
-      --border-color: #1e2d45;
+      --bg-dark: #060b14;
+      --card-bg: #0d1626;
+      --border-color: #1e2f4a;
       --accent-cyan: #06b6d4;
       --accent-blue: #38bdf8;
       --text-main: #f8fafc;
@@ -146,7 +146,7 @@
     }
 
     .step-pill.active {
-      background: rgba(6, 182, 212, 0.14);
+      background: rgba(6, 182, 212, 0.16);
       border-color: var(--accent-cyan);
       color: #38bdf8;
     }
@@ -217,9 +217,9 @@
 
     .canvas-wrapper {
       width: 100%;
-      background: #070d17;
+      background: #050a12;
       border-radius: 14px;
-      border: 1px solid #162236;
+      border: 1px solid #1b2a44;
       overflow: hidden;
       position: relative;
     }
@@ -421,7 +421,7 @@
       </div>
 
       <div class="canvas-wrapper">
-        <canvas id="simCanvas" width="680" height="440"></canvas>
+        <canvas id="simCanvas"></canvas>
       </div>
 
       <!-- Slider for Step 7 (Paraxial Rays) -->
@@ -472,6 +472,27 @@
   <script>
     const canvas = document.getElementById('simCanvas');
     const ctx = canvas.getContext('2d');
+
+    // Logical Coordinate System (Always 680 x 440, rendered at HiDPI resolution)
+    const LOGICAL_W = 680;
+    const LOGICAL_H = 440;
+    let currentEasedT = 1;
+
+    function setupCrispCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const displayW = rect.width || LOGICAL_W;
+      const displayH = Math.round(displayW * (LOGICAL_H / LOGICAL_W));
+      const dpr = Math.max(window.devicePixelRatio || 1, 2.5);
+
+      canvas.style.width = displayW + 'px';
+      canvas.style.height = displayH + 'px';
+      canvas.width = Math.round(LOGICAL_W * dpr);
+      canvas.height = Math.round(LOGICAL_H * dpr);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+    }
 
     let lensType = 'convex'; // 'convex' or 'concave'
     let currentStep = 0; // 0 to 8 (8 is Complete Summary)
@@ -664,6 +685,7 @@
         const elapsed = now - startTime;
         animProgress = Math.min(1, elapsed / duration);
         const eased = 1 - Math.pow(1 - animProgress, 3);
+        currentEasedT = eased;
         drawScene(eased);
         if (animProgress < 1) {
           animReq = requestAnimationFrame(tick);
@@ -674,24 +696,24 @@
 
     // Geometry Helpers
     function drawGrid() {
-      ctx.strokeStyle = 'rgba(30, 45, 69, 0.45)';
+      ctx.strokeStyle = 'rgba(42, 62, 92, 0.45)';
       ctx.lineWidth = 1;
       const step = 28;
-      for (let x = 0; x <= canvas.width; x += step) {
+      for (let x = 0; x <= LOGICAL_W; x += step) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
+        ctx.lineTo(x, LOGICAL_H);
         ctx.stroke();
       }
-      for (let y = 0; y <= canvas.height; y += step) {
+      for (let y = 0; y <= LOGICAL_H; y += step) {
         ctx.beginPath();
         ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
+        ctx.lineTo(LOGICAL_W, y);
         ctx.stroke();
       }
     }
 
-    function drawArrowHead(x, y, angle, size = 8, color = '#94a3b8') {
+    function drawArrowHead(x, y, angle, size = 8.5, color = '#94a3b8') {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
@@ -709,29 +731,29 @@
     function drawDoubleArrowLine(x1, y1, x2, y2, color) {
       ctx.save();
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
       const angle = Math.atan2(y2 - y1, x2 - x1);
-      drawArrowHead(x2, y2, angle, 7, color);
-      drawArrowHead(x1, y1, angle + Math.PI, 7, color);
+      drawArrowHead(x2, y2, angle, 7.5, color);
+      drawArrowHead(x1, y1, angle + Math.PI, 7.5, color);
       ctx.restore();
     }
 
-    function drawPillLabel(text, x, y, textColor, bgColor = 'rgba(7, 13, 23, 0.88)', fontSize = 13) {
+    function drawPillLabel(text, x, y, textColor, bgColor = 'rgba(5, 10, 18, 0.94)', fontSize = 13.5) {
       ctx.save();
       ctx.font = `700 ${fontSize}px "Noto Sans Gujarati", sans-serif`;
       const metrics = ctx.measureText(text);
-      const padX = 7;
+      const padX = 8;
       const w = metrics.width + padX * 2;
       const h = fontSize + 8;
 
       ctx.fillStyle = bgColor;
       ctx.beginPath();
-      ctx.roundRect(x - w / 2, y - h / 2, w, h, 5);
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
       ctx.fill();
 
       ctx.fillStyle = textColor;
@@ -742,28 +764,26 @@
     }
 
     function drawScene(t) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
       drawGrid();
 
-      const cx = canvas.width / 2;   // 340
-      const cy = 205;                // Principal axis Y
-      const R = 165;                 // Radius of curvature in px
-      const f = 82.5;                // Focal length = R / 2
-      const c1x = cx - R;            // 175
-      const c2x = cx + R;            // 505
-      const f1x = cx - f;            // 257.5
-      const f2x = cx + f;            // 422.5
+      const cx = LOGICAL_W / 2;   // 340
+      const cy = 205;            // Principal axis Y
+      const R = 165;             // Radius of curvature in px
+      const f = 82.5;            // Focal length = R / 2
+      const c1x = cx - R;        // 175
+      const c2x = cx + R;        // 505
+      const f1x = cx - f;        // 257.5
+      const f2x = cx + f;        // 422.5
 
       // Exact geometric lens surfaces touching the spheres
-      // Convex: Left surface belongs to sphere centered at C2 (cx + R), Right surface belongs to sphere centered at C1 (cx - R)
       const convexHalfThick = 16;
-      const sphere1CenterX = cx - R + convexHalfThick; // Left sphere center so right arc passes through cx + convexHalfThick
-      const sphere2CenterX = cx + R - convexHalfThick; // Right sphere center so left arc passes through cx - convexHalfThick
-      const intersectDx = (sphere2CenterX - sphere1CenterX) / 2; // R - convexHalfThick
-      const lensHalfHeight = Math.sqrt(R * R - intersectDx * intersectDx); // ~71px
+      const sphere1CenterX = cx - R + convexHalfThick;
+      const sphere2CenterX = cx + R - convexHalfThick;
+      const intersectDx = (sphere2CenterX - sphere1CenterX) / 2;
+      const lensHalfHeight = Math.sqrt(R * R - intersectDx * intersectDx);
       const alphaMax = Math.asin(lensHalfHeight / R);
 
-      // Concave geometry: Left sphere center at cx - R - concaveHalfThick, Right sphere center at cx + R + concaveHalfThick
       const concaveHalfThick = 8;
       const concSphere1X = cx - R - concaveHalfThick;
       const concSphere2X = cx + R + concaveHalfThick;
@@ -773,8 +793,8 @@
       // 1. Principal Axis
       const isAxisHighlighted = (currentStep === 2);
       ctx.save();
-      ctx.strokeStyle = isAxisHighlighted ? '#22d3ee' : 'rgba(148, 163, 184, 0.5)';
-      ctx.lineWidth = isAxisHighlighted ? 2.8 : 1.5;
+      ctx.strokeStyle = isAxisHighlighted ? '#22d3ee' : 'rgba(180, 198, 220, 0.65)';
+      ctx.lineWidth = isAxisHighlighted ? 3.0 : 1.7;
       const axisSpan = isAxisHighlighted ? 285 * t : 285;
       ctx.beginPath();
       ctx.moveTo(cx - axisSpan, cy);
@@ -782,35 +802,32 @@
       ctx.stroke();
 
       if (axisSpan > 20) {
-        drawArrowHead(cx + axisSpan, cy, 0, 8, isAxisHighlighted ? '#22d3ee' : '#94a3b8');
-        drawArrowHead(cx - axisSpan, cy, Math.PI, 8, isAxisHighlighted ? '#22d3ee' : '#94a3b8');
+        drawArrowHead(cx + axisSpan, cy, 0, 8.5, isAxisHighlighted ? '#22d3ee' : '#cbd5e1');
+        drawArrowHead(cx - axisSpan, cy, Math.PI, 8.5, isAxisHighlighted ? '#22d3ee' : '#cbd5e1');
       }
       if (isAxisHighlighted && t > 0.6) {
-        drawPillLabel('મુખ્ય અક્ષ (Principal Axis)', cx + 175, cy - 18, '#22d3ee', 'rgba(7,13,23,0.9)', 12);
+        drawPillLabel('મુખ્ય અક્ષ (Principal Axis)', cx + 175, cy - 20, '#22d3ee', 'rgba(5,10,18,0.94)', 12.5);
       }
       ctx.restore();
 
-      // 2. Imaginary Spheres (Step 1 = Index 1, Step 3 = Index 3, Step 8 = Index 8)
+      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8)
       if (currentStep === 1 || currentStep === 3 || currentStep === 8) {
-        const sphereAlpha = currentStep === 8 ? 0.25 : 0.65 * t;
+        const sphereAlpha = currentStep === 8 ? 0.35 : 0.78 * t;
         ctx.save();
         ctx.setLineDash([6, 6]);
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2.0;
 
         if (lensType === 'convex') {
-          // Left sphere (pink) centered at sphere1CenterX, passing right through right lens surface
           ctx.strokeStyle = `rgba(244, 114, 182, ${sphereAlpha})`;
           ctx.beginPath();
           ctx.arc(sphere1CenterX, cy, R, 0, Math.PI * 2 * t);
           ctx.stroke();
 
-          // Right sphere (purple) centered at sphere2CenterX, passing right through left lens surface
           ctx.strokeStyle = `rgba(192, 132, 252, ${sphereAlpha})`;
           ctx.beginPath();
           ctx.arc(sphere2CenterX, cy, R, Math.PI, Math.PI + Math.PI * 2 * t);
           ctx.stroke();
         } else {
-          // Concave: Left sphere centered at concSphere1X, Right sphere centered at concSphere2X
           ctx.strokeStyle = `rgba(244, 114, 182, ${sphereAlpha})`;
           ctx.beginPath();
           ctx.arc(concSphere1X, cy, R, 0, Math.PI * 2 * t);
@@ -827,27 +844,22 @@
       // 3. Draw Glass Lens Body
       ctx.save();
       const grad = ctx.createLinearGradient(cx - 25, cy, cx + 25, cy);
-      grad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-      grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.10)');
-      grad.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+      grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.14)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
       ctx.fillStyle = grad;
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.6;
 
       ctx.beginPath();
       if (lensType === 'convex') {
-        // Right arc (center = sphere1CenterX) from -alphaMax to +alphaMax
         ctx.arc(sphere1CenterX, cy, R, -alphaMax, alphaMax, false);
-        // Left arc (center = sphere2CenterX) from PI - alphaMax to PI + alphaMax
         ctx.arc(sphere2CenterX, cy, R, Math.PI - alphaMax, Math.PI + alphaMax, false);
         ctx.closePath();
       } else {
-        // Left inner curve (center = concSphere1X) from -concAlphaMax to +concAlphaMax
         ctx.arc(concSphere1X, cy, R, -concAlphaMax, concAlphaMax, false);
-        // Bottom flat edge
         const rightBottomX = concSphere2X - R * Math.cos(concAlphaMax);
         ctx.lineTo(rightBottomX, cy + concHalfHeight);
-        // Right inner curve (center = concSphere2X) from PI - concAlphaMax to PI + concAlphaMax
         ctx.arc(concSphere2X, cy, R, Math.PI - concAlphaMax, Math.PI + concAlphaMax, false);
         ctx.closePath();
       }
@@ -856,8 +868,8 @@
 
       // Thin lens central vertical dashed line
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(180, 198, 220, 0.55)';
+      ctx.lineWidth = 1.4;
       const vHalf = lensType === 'convex' ? lensHalfHeight : concHalfHeight;
       ctx.beginPath();
       ctx.moveTo(cx, cy - vHalf);
@@ -865,20 +877,18 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Dashed lines from C1 and C2 to Optical Centre O (Step 1 = Index 1)
+      // 4. Dashed lines from C1 and C2 to Optical Centre O (Step 1)
       if (currentStep === 1) {
         ctx.save();
         ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
 
-        // C1 to O
         ctx.strokeStyle = '#f472b6';
         ctx.beginPath();
         ctx.moveTo(c1x, cy);
         ctx.lineTo(c1x + (cx - c1x) * t, cy);
         ctx.stroke();
 
-        // C2 to O
         ctx.strokeStyle = '#c084fc';
         ctx.beginPath();
         ctx.moveTo(c2x, cy);
@@ -889,42 +899,39 @@
 
       // 5. Centres of Curvature Points (C1, C2)
       if (currentStep >= 1) {
-        // C1
         ctx.save();
-        ctx.fillStyle = 'rgba(244, 114, 182, 0.25)';
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.3)';
         ctx.beginPath();
-        ctx.arc(c1x, cy, 9, 0, Math.PI * 2);
+        ctx.arc(c1x, cy, 9.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#f472b6';
         ctx.beginPath();
-        ctx.arc(c1x, cy, 4.5, 0, Math.PI * 2);
+        ctx.arc(c1x, cy, 4.8, 0, Math.PI * 2);
         ctx.fill();
-        drawPillLabel('C₁', c1x, cy + 20, '#f472b6', 'rgba(7,13,23,0.85)', 13);
+        drawPillLabel('C₁', c1x, cy + 21, '#f472b6', 'rgba(5,10,18,0.92)', 13.5);
 
-        // C2
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.25)';
+        ctx.fillStyle = 'rgba(192, 132, 252, 0.3)';
         ctx.beginPath();
-        ctx.arc(c2x, cy, 9, 0, Math.PI * 2);
+        ctx.arc(c2x, cy, 9.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#c084fc';
         ctx.beginPath();
-        ctx.arc(c2x, cy, 4.5, 0, Math.PI * 2);
+        ctx.arc(c2x, cy, 4.8, 0, Math.PI * 2);
         ctx.fill();
-        drawPillLabel('C₂', c2x, cy + 20, '#c084fc', 'rgba(7,13,23,0.85)', 13);
+        drawPillLabel('C₂', c2x, cy + 21, '#c084fc', 'rgba(5,10,18,0.92)', 13.5);
         ctx.restore();
       }
 
-      // 6. Radius of Curvature (-R1 and +R2) Measurement Lines (Step 3 = Index 3, or Summary = 8)
+      // 6. Radius of Curvature (-R1 and +R2) Measurement Lines
       if (currentStep === 3 || currentStep === 8) {
         const dimY = currentStep === 8 ? cy + 125 : cy + 115;
         ctx.save();
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(180, 198, 220, 0.55)';
+        ctx.lineWidth = 1.4;
 
-        // Vertical drop lines from C1, O, C2
         [c1x, cx, c2x].forEach(px => {
           ctx.beginPath();
           ctx.moveTo(px, cy + 6);
@@ -933,54 +940,49 @@
         });
         ctx.restore();
 
-        // Left (-R1)
         const leftEnd = cx - (cx - c1x) * t;
         if (Math.abs(cx - leftEnd) > 15) {
           drawDoubleArrowLine(cx - 3, dimY, leftEnd + 3, dimY, '#f472b6');
           if (t > 0.65) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (-R₁)', (cx + c1x) / 2, dimY + 20, '#f472b6', 'rgba(7,13,23,0.9)', 12);
+            drawPillLabel('વક્રતા ત્રિજ્યા (-R₁)', (cx + c1x) / 2, dimY + 21, '#f472b6', 'rgba(5,10,18,0.94)', 12.5);
           }
         }
 
-        // Right (+R2)
         const rightEnd = cx + (c2x - cx) * t;
         if (Math.abs(rightEnd - cx) > 15) {
           drawDoubleArrowLine(cx + 3, dimY, rightEnd - 3, dimY, '#c084fc');
           if (t > 0.65) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (+R₂)', (cx + c2x) / 2, dimY + 20, '#c084fc', 'rgba(7,13,23,0.9)', 12);
+            drawPillLabel('વક્રતા ત્રિજ્યા (+R₂)', (cx + c2x) / 2, dimY + 21, '#c084fc', 'rgba(5,10,18,0.94)', 12.5);
           }
         }
       }
 
-      // 7. Principal Focus (F1, F2) & Rays (Steps 4, 5, 6, 7, 8)
+      // 7. Principal Focus (F1, F2) & Rays
       if (currentStep >= 4) {
-        // Draw F1 and F2 points
         ctx.save();
-        [f1x, f2x].forEach((fx, i) => {
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+        [f1x, f2x].forEach((fx) => {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.3)';
           ctx.beginPath();
-          ctx.arc(fx, cy, 8.5, 0, Math.PI * 2);
+          ctx.arc(fx, cy, 9, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#fbbf24';
           ctx.beginPath();
-          ctx.arc(fx, cy, 4.2, 0, Math.PI * 2);
+          ctx.arc(fx, cy, 4.5, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        drawPillLabel('F₁', f1x - 12, cy + 19, '#fbbf24', 'rgba(7,13,23,0.85)', 13);
-        drawPillLabel('F₂', f2x + 12, cy + 19, '#fbbf24', 'rgba(7,13,23,0.85)', 13);
+        drawPillLabel('F₁', f1x - 12, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
+        drawPillLabel('F₂', f2x + 12, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
 
         if (lensType === 'concave' && (currentStep === 4 || currentStep === 5)) {
-          drawPillLabel('(આભાસી મુખ્ય કેન્દ્ર)', f1x - 16, cy + 40, '#fde68a', 'rgba(7,13,23,0.92)', 11);
+          drawPillLabel('(આભાસી મુખ્ય કેન્દ્ર)', f1x - 16, cy + 41, '#fde68a', 'rgba(5,10,18,0.94)', 11.5);
         }
         ctx.restore();
       }
 
-      // Parallel Rays for Steps 4, 5, 6, 8
       if (currentStep === 4 || currentStep === 5 || currentStep === 6 || currentStep === 8) {
         const rayHeights = currentStep === 6 ? [-paraxialHeight, paraxialHeight] : [-52, 52];
-        // Spherical aberration shift when marginal in step 6
         const aberrationShift = (currentStep === 6 && paraxialHeight > 45)
           ? ((paraxialHeight - 45) / 70) * 24
           : 0;
@@ -994,20 +996,20 @@
           ctx.save();
           ctx.fillStyle = '#f87171';
           ctx.beginPath();
-          ctx.arc(actualFx, cy, 4, 0, Math.PI * 2);
+          ctx.arc(actualFx, cy, 4.5, 0, Math.PI * 2);
           ctx.fill();
-          drawPillLabel('ગોળીય વિપથન (F થી નજીક)', actualFx, cy - 22, '#fca5a5', 'rgba(7,13,23,0.92)', 11);
+          drawPillLabel('ગોળીય વિપથન (F થી નજીક)', actualFx, cy - 22, '#fca5a5', 'rgba(5,10,18,0.94)', 11.5);
           ctx.restore();
         }
       }
 
-      // 8. Focal Length (-f1 and +f2) Horizontal Measurement Arrows (Step 5 = Index 5, Summary = 8)
+      // 8. Focal Length (-f1 and +f2) Horizontal Measurement Arrows
       if (currentStep === 5 || currentStep === 8) {
         const fDimY = currentStep === 8 ? cy + 82 : cy + 92;
         ctx.save();
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
+        ctx.lineWidth = 1.4;
 
         [f1x, cx, f2x].forEach(px => {
           ctx.beginPath();
@@ -1017,50 +1019,47 @@
         });
         ctx.restore();
 
-        // Left (-f1)
         const fLeftEnd = cx - (cx - f1x) * t;
         if (Math.abs(cx - fLeftEnd) > 12) {
           drawDoubleArrowLine(cx - 2, fDimY, fLeftEnd + 2, fDimY, '#34d399');
           if (t > 0.65) {
-            drawPillLabel('-f₁', (cx + f1x) / 2, fDimY - 14, '#34d399', 'rgba(7,13,23,0.9)', 12);
+            drawPillLabel('-f₁', (cx + f1x) / 2, fDimY - 15, '#34d399', 'rgba(5,10,18,0.94)', 12.5);
           }
         }
 
-        // Right (+f2)
         const fRightEnd = cx + (f2x - cx) * t;
         if (Math.abs(fRightEnd - cx) > 12) {
           drawDoubleArrowLine(cx + 2, fDimY, fRightEnd - 2, fDimY, '#34d399');
           if (t > 0.65) {
-            drawPillLabel('+f₂', (cx + f2x) / 2, fDimY - 14, '#34d399', 'rgba(7,13,23,0.9)', 12);
+            drawPillLabel('+f₂', (cx + f2x) / 2, fDimY - 15, '#34d399', 'rgba(5,10,18,0.94)', 12.5);
           }
         }
 
         if (t > 0.7 && currentStep === 5) {
-          drawPillLabel('કેન્દ્રલંબાઈ (-f₁ અને +f₂)', cx, fDimY + 22, '#6ee7b7', 'rgba(7,13,23,0.92)', 12.5);
+          drawPillLabel('કેન્દ્રલંબાઈ (-f₁ અને +f₂)', cx, fDimY + 22, '#6ee7b7', 'rgba(5,10,18,0.94)', 13);
         }
       }
 
-      // 9. Focal Plane (Step 7 = Index 7, Summary = 8)
+      // 9. Focal Plane
       if (currentStep === 7 || currentStep === 8) {
         const planeX = lensType === 'convex' ? f2x : f1x;
         ctx.save();
-        // Glowing vertical plane
         const planeGrad = ctx.createLinearGradient(planeX - 10, 0, planeX + 10, 0);
         planeGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
-        planeGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.22)');
+        planeGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.25)');
         planeGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
         ctx.fillStyle = planeGrad;
         ctx.fillRect(planeX - 10, 45, 20, 315);
 
         ctx.setLineDash([6, 5]);
         ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(planeX, 45);
         ctx.lineTo(planeX, 360);
         ctx.stroke();
 
-        drawPillLabel('ફોકલ પ્લેન', planeX, 32, '#fbbf24', 'rgba(7,13,23,0.92)', 12);
+        drawPillLabel('ફોકલ પ્લેન', planeX, 32, '#fbbf24', 'rgba(5,10,18,0.94)', 12.5);
         ctx.restore();
 
         if (currentStep === 7) {
@@ -1068,28 +1067,28 @@
         }
       }
 
-      // 10. Optical Centre (O) Point & Label (Always visible on top)
+      // 10. Optical Centre (O) Point & Label
       ctx.save();
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.3)';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
       ctx.beginPath();
-      ctx.arc(cx, cy, currentStep === 0 ? 11 * t : 8, 0, Math.PI * 2);
+      ctx.arc(cx, cy, currentStep === 0 ? 11.5 * t : 8.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
-      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 4.8, 0, Math.PI * 2);
       ctx.fill();
 
-      drawPillLabel('O', cx, cy + 21, '#38bdf8', 'rgba(7,13,23,0.92)', 13);
+      drawPillLabel('O', cx, cy + 21, '#38bdf8', 'rgba(5,10,18,0.94)', 13.5);
       ctx.restore();
 
       // Thin lens note at bottom right for ray diagrams
       if (currentStep >= 4) {
         ctx.save();
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
-        ctx.font = '500 11px "Noto Sans Gujarati", sans-serif';
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.8)';
+        ctx.font = '600 11.5px "Noto Sans Gujarati", sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText('નોંધ: પાતળા લેન્સ માટે વક્રીભવન મધ્ય અક્ષ પર થતું દર્શાવાય છે.', canvas.width - 14, canvas.height - 12);
+        ctx.fillText('નોંધ: પાતળા લેન્સ માટે વક્રીભવન મધ્ય અક્ષ પર થતું દર્શાવાય છે.', LOGICAL_W - 14, LOGICAL_H - 12);
         ctx.restore();
       }
     }
@@ -1101,7 +1100,7 @@
 
       ctx.save();
       ctx.strokeStyle = rayColor;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.5;
 
       // Incoming ray: startX -> cx
       const totalIn = cx - startX;
@@ -1112,7 +1111,7 @@
       ctx.stroke();
 
       if (t > 0.25) {
-        drawArrowHead((startX + curInX) / 2, hitY, 0, 7, rayColor);
+        drawArrowHead((startX + curInX) / 2, hitY, 0, 7.5, rayColor);
       }
 
       // Refracted ray after t > 0.5
@@ -1136,10 +1135,9 @@
 
           if (tOut > 0.4) {
             const angle = Math.atan2(endY - hitY, endX - cx);
-            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, angle, 7, rayColor);
+            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, angle, 7.5, rayColor);
           }
         } else {
-          // Concave: diverges as if coming from virtual focus (f1x + aberrationShift, cy)
           const virtualFx = f1x + aberrationShift;
           const dx = cx - virtualFx;
           const dy = hitY - cy;
@@ -1150,7 +1148,6 @@
           const curOutX = cx + (endX - cx) * tOut;
           const curOutY = hitY + (endY - hitY) * tOut;
 
-          // Real diverging ray
           ctx.beginPath();
           ctx.moveTo(cx, hitY);
           ctx.lineTo(curOutX, curOutY);
@@ -1158,14 +1155,13 @@
 
           if (tOut > 0.4) {
             const angle = Math.atan2(endY - hitY, endX - cx);
-            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, angle, 7, rayColor);
+            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, angle, 7.5, rayColor);
           }
 
-          // Virtual backward dashed extension to F1
           ctx.save();
           ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+          ctx.lineWidth = 1.8;
           const backX = cx - (cx - virtualFx) * tOut;
           const backY = hitY - (hitY - cy) * tOut;
           ctx.beginPath();
@@ -1182,7 +1178,6 @@
       const rad = (angleDeg * Math.PI) / 180;
       const slope = Math.tan(rad);
       const planeX = lensType === 'convex' ? f2x : f1x;
-      // Central ray passes straight through O (cx, cy) and hits focal plane at F'
       const fPrimeY = cy + (planeX - cx) * slope;
 
       const hitOffsets = [-55, 0, 55];
@@ -1196,9 +1191,8 @@
 
         ctx.save();
         ctx.strokeStyle = color;
-        ctx.lineWidth = isCenterRay ? 2.4 : 2;
+        ctx.lineWidth = isCenterRay ? 2.6 : 2.2;
 
-        // Incoming ray
         const curInX = startX + (cx - startX) * Math.min(1, t * 2);
         const curInY = inStartY + (hitY - inStartY) * Math.min(1, t * 2);
         ctx.beginPath();
@@ -1207,10 +1201,9 @@
         ctx.stroke();
 
         if (t > 0.25) {
-          drawArrowHead((startX + curInX) / 2, (inStartY + curInY) / 2, rad, 7, color);
+          drawArrowHead((startX + curInX) / 2, (inStartY + curInY) / 2, rad, 7.5, color);
         }
 
-        // Outgoing ray
         if (t > 0.5) {
           const tOut = (t - 0.5) * 2;
           const endX = 615;
@@ -1223,12 +1216,11 @@
             const outSlope = (hitY - fPrimeY) / (cx - planeX);
             endY = hitY + (endX - cx) * outSlope;
 
-            // Virtual backward trace to F' on focal plane
             if (!isCenterRay) {
               ctx.save();
               ctx.setLineDash([4, 4]);
-              ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+              ctx.lineWidth = 1.8;
               const bx = cx - (cx - planeX) * tOut;
               const by = hitY - (hitY - fPrimeY) * tOut;
               ctx.beginPath();
@@ -1248,27 +1240,41 @@
 
           if (tOut > 0.4) {
             const outAngle = Math.atan2(endY - hitY, endX - cx);
-            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, outAngle, 7, color);
+            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, outAngle, 7.5, color);
           }
         }
         ctx.restore();
       });
 
-      // Highlight F' point on the Focal Plane
       if (t > 0.6) {
         ctx.save();
         ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
-        ctx.arc(planeX, fPrimeY, 5.5, 0, Math.PI * 2);
+        ctx.arc(planeX, fPrimeY, 6, 0, Math.PI * 2);
         ctx.fill();
 
         const labelOffsetX = lensType === 'convex' ? 22 : -22;
-        drawPillLabel("F′", planeX + labelOffsetX, fPrimeY, '#fda4af', 'rgba(7,13,23,0.94)', 13);
+        drawPillLabel("F′", planeX + labelOffsetX, fPrimeY, '#fda4af', 'rgba(5,10,18,0.95)', 13.5);
         ctx.restore();
       }
     }
 
+    // Responsive Resize Observer for Web Modals & Full-Screen iframes
+    window.addEventListener('resize', () => {
+      setupCrispCanvas();
+      drawScene(currentEasedT);
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        setupCrispCanvas();
+        drawScene(currentEasedT);
+      });
+      ro.observe(canvas.parentElement);
+    }
+
     // Initialize
+    setupCrispCanvas();
     initTabs();
     updateUI();
     replayAnim();
