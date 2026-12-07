@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>પ્રકાશનું પરાવર્તન - NCERT સિમ્યુલેશન | Sarvatra Physics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Gujarati', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    canvas {
+      touch-action: none;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            સમતલ અરીસા પરથી પ્રકાશનું પરાવર્તન
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600">
+            NCERT વિજ્ઞાન પ્રયોગશાળા (ધોરણ 10 અને 12 - કિરણ પ્રકાશશાસ્ત્ર)
+          </p>
+        </div>
+      </div>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+        Sarvatra Physics
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left / Top: Simulation Canvas & Primary Controls -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+      <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden relative">
+        <canvas id="simCanvas" class="w-full block"></canvas>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button id="btnEmit" class="col-span-2 sm:col-span-1 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+            <span>⚡</span> પ્રકાશ આપાત કરો
+          </button>
+
+          <button id="btnPause" disabled class="bg-amber-50 hover:bg-amber-100 disabled:opacity-45 disabled:pointer-events-none text-amber-800 border border-amber-300 font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sm">
+            <span id="pauseIcon">⏸️</span> <span id="pauseText">પોઝ (રોકો)</span>
+          </button>
+
+          <button id="btnSlowMo" class="bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sm">
+            <span>🐢</span> <span id="slowMoText">સ્લો મોશન: બંધ</span>
+          </button>
+
+          <button id="btnReset" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sm">
+            <span>🔄</span> રીસેટ
+          </button>
+        </div>
+
+        <!-- Angle Slider & Quick Presets -->
+        <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="angleSlider" class="text-sm font-semibold text-slate-700">
+              આપાતકોણ (∠i) પસંદ કરો:
+            </label>
+            <span id="angleReadout" class="text-sm font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200">
+              45°
+            </span>
+          </div>
+          <input id="angleSlider" type="range" min="0" max="90" value="45" step="1" class="w-full cursor-pointer" />
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button data-angle="0" class="preset-btn text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition">
+              લંબ આપાત (i = 0°)
+            </button>
+            <button data-angle="30" class="preset-btn text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition">
+              30°
+            </button>
+            <button data-angle="45" class="preset-btn text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition">
+              45°
+            </button>
+            <button data-angle="60" class="preset-btn text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition">
+              60°
+            </button>
+            <button data-angle="90" class="preset-btn text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition">
+              સમાંતર આપાત (i = 90°)
+            </button>
+          </div>
+        </div>
+
+        <!-- Continuous & Protractor Toggles -->
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-4 text-sm">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="chkContinuous" type="checkbox" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+            <span class="font-medium text-slate-700">સતત કિરણ ચાલુ રાખો</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="chkProtractor" type="checkbox" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+            <span class="font-medium text-slate-700">કોણમાપક (Protractor) બતાવો</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Classroom Label Checkboxes -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800">
+            ક્રમશઃ ઘટકો અને લેબલ્સ બતાવો (Step-by-Step)
+          </h2>
+          <button id="btnToggleAllLabels" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">
+            બધા લેબલ્સ બતાવો
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+          <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input id="chkPointO" type="checkbox" class="step-chk w-4 h-4 rounded text-amber-600" />
+            <span>૧. આપાતબિંદુ (O)</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input id="chkNormal" type="checkbox" class="step-chk w-4 h-4 rounded text-amber-600" />
+            <span>૨. સપાટીને દોરેલો લંબ (N)</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input id="chkGuideDir" type="checkbox" class="step-chk w-4 h-4 rounded text-slate-600" />
+            <span>૩. આપાત દિશા</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input id="chkIncidentRay" type="checkbox" class="step-chk w-4 h-4 rounded text-rose-600" />
+            <span>૪. આપાતકિરણ</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input id="chkReflectedRay" type="checkbox" class="step-chk w-4 h-4 rounded text-sky-600" />
+            <span>૫. પરાવર્તિત કિરણ</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input id="chkAngleI" type="checkbox" class="step-chk w-4 h-4 rounded text-rose-600" />
+            <span>૬. આપાતકોણ (∠i)</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer sm:col-span-2">
+            <input id="chkAngleR" type="checkbox" class="step-chk w-4 h-4 rounded text-sky-600" />
+            <span>૭. પરાવર્તન કોણ (∠r)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right / Bottom: Live Observations & NCERT Laws -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+      <!-- Live Observation Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span>📊</span> જીવંત અવલોકન (Live Observation)
+        </h2>
+        <div class="grid grid-cols-3 gap-2 text-center mb-3">
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+            <div class="text-xs text-rose-700 font-medium">આપાતકોણ (∠i)</div>
+            <div id="obsAngleI" class="text-lg font-bold text-rose-800 mt-0.5">45°</div>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+            <div class="text-xs text-sky-700 font-medium">પરાવર્તન કોણ (∠r)</div>
+            <div id="obsAngleR" class="text-lg font-bold text-sky-800 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div class="text-xs text-slate-600 font-medium">સપાટી સાથે ખૂણો</div>
+            <div id="obsGlancing" class="text-lg font-bold text-slate-800 mt-0.5">45°</div>
+          </div>
+        </div>
+        <div id="obsNote" class="text-xs sm:text-sm text-slate-700 bg-blue-50/70 border border-blue-100 rounded-xl p-3 leading-relaxed">
+          પ્રકાશનું કિરણ છોડવા માટે <strong>"પ્રકાશ આપાત કરો"</strong> બટન દબાવો.
+        </div>
+      </div>
+
+      <!-- NCERT Laws of Reflection -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex-1">
+        <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span>📘</span> પ્રકાશના પરાવર્તનના નિયમો (NCERT)
+        </h2>
+        <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 mb-1">પહેલો નિયમ:</div>
+            <p>આપાતકોણ (<span class="font-semibold text-rose-700">∠i</span>) અને પરાવર્તન કોણ (<span class="font-semibold text-sky-700">∠r</span>) હંમેશાં સમાન હોય છે. અર્થાત્ <span class="font-bold">∠i = ∠r</span>.</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 mb-1">બીજો નિયમ:</div>
+            <p>આપાતકિરણ, અરીસાના આપાતબિંદુ (<span class="font-semibold text-amber-700">O</span>) એ સપાટીને દોરેલો લંબ (<span class="font-semibold text-amber-700">N</span>) અને પરાવર્તિત કિરણ — આ ત્રણેય એક જ સમતલમાં હોય છે.</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 mb-1">ત્રીજો નિયમ (કિરણનો માર્ગ):</div>
+            <p>આપાતકિરણ અને પરાવર્તિત કિરણ આપાતબિંદુએ દોરેલા લંબ (<span class="font-semibold text-amber-700">N</span>) ની સામસામેની બાજુએ રહેલા હોય છે.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Controls
+    const btnEmit = document.getElementById('btnEmit');
+    const btnPause = document.getElementById('btnPause');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const pauseText = document.getElementById('pauseText');
+    const btnSlowMo = document.getElementById('btnSlowMo');
+    const slowMoText = document.getElementById('slowMoText');
+    const btnReset = document.getElementById('btnReset');
+    const angleSlider = document.getElementById('angleSlider');
+    const angleReadout = document.getElementById('angleReadout');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    const chkContinuous = document.getElementById('chkContinuous');
+    const chkProtractor = document.getElementById('chkProtractor');
+
+    const chkPointO = document.getElementById('chkPointO');
+    const chkNormal = document.getElementById('chkNormal');
+    const chkGuideDir = document.getElementById('chkGuideDir');
+    const chkIncidentRay = document.getElementById('chkIncidentRay');
+    const chkReflectedRay = document.getElementById('chkReflectedRay');
+    const chkAngleI = document.getElementById('chkAngleI');
+    const chkAngleR = document.getElementById('chkAngleR');
+    const btnToggleAllLabels = document.getElementById('btnToggleAllLabels');
+
+    const obsAngleI = document.getElementById('obsAngleI');
+    const obsAngleR = document.getElementById('obsAngleR');
+    const obsGlancing = document.getElementById('obsGlancing');
+    const obsNote = document.getElementById('obsNote');
+
+    // Simulation State
+    let angleDeg = 45;
+    let isEmitting = false;
+    let isPaused = false;
+    let isSlowMo = false;
+    let progress = 0; // 0 to 1 (incident), 1 to 2 (reflected / pass-through)
+    let isDraggingTorch = false;
+    let lastTimestamp = null;
+
+    // Logical canvas dimensions
+    let W = 640;
+    let H = 480;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      W = Math.max(320, rect.width);
+      H = Math.round(W * 0.78);
+      if (H < 360) H = 360;
+      if (H > 520) H = 520;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      draw();
+    });
+
+    function getGeometry() {
+      const ox = W * 0.5;
+      const oy = H * 0.75;
+      const mirrorHalfW = W * 0.42;
+      const normalTopY = H * 0.16;
+      const rayLen = Math.min(W * 0.38, oy - normalTopY - 12);
+      const rad = (angleDeg * Math.PI) / 180;
+
+      // Incident direction vector (from O toward torch)
+      const incUx = -Math.sin(rad);
+      const incUy = -Math.cos(rad);
+      const torchX = ox + incUx * rayLen;
+      const torchY = oy + incUy * rayLen;
+
+      // Reflected / grazing pass-through direction vector (from O outward)
+      const refUx = Math.sin(rad);
+      const refUy = angleDeg === 90 ? 0 : -Math.cos(rad);
+      const refEndX = ox + refUx * rayLen;
+      const refEndY = oy + refUy * rayLen;
+
+      return {
+        ox, oy, mirrorHalfW, normalTopY, rayLen, rad,
+        incUx, incUy, torchX, torchY,
+        refUx, refUy, refEndX, refEndY
+      };
+    }
+
+    function updateObservations() {
+      angleReadout.textContent = angleDeg + '°';
+      obsAngleI.textContent = angleDeg + '°';
+      obsGlancing.textContent = (90 - angleDeg) + '°';
+
+      if (!isEmitting && progress === 0) {
+        obsAngleR.textContent = '—';
+        if (angleDeg === 90) {
+          obsNote.innerHTML = '<strong>સમાંતર આપાત (i = 90°):</strong> લેસર ટોર્ચ અરીસાની સપાટીને સમાંતર છે. પ્રકાશ છોડતાં કિરણ અરીસાને અથડાયા વગર સમાંતર પસાર થઈ જશે.';
+        } else if (angleDeg === 0) {
+          obsNote.innerHTML = '<strong>લંબ આપાત (i = 0°):</strong> પ્રકાશનું કિરણ સપાટીને લંબરૂપે આપાત થશે.';
+        } else {
+          obsNote.innerHTML = `હાલ આપાતકોણ <strong>${angleDeg}°</strong> પસંદ કરેલ છે. પ્રકાશનું કિરણ છોડવા માટે <strong>"પ્રકાશ આપાત કરો"</strong> બટન દબાવો.`;
+        }
+        return;
+      }
+
+      if (angleDeg === 90) {
+        obsAngleR.textContent = 'પરાવર્તન નહીં';
+        obsNote.innerHTML = '<strong>સમાંતર પ્રસરણ (i = 90°):</strong> પ્રકાશનું કિરણ સમતલ અરીસાની સપાટીને બરાબર સમાંતર (90° ના આપાતકોણે) પસાર થાય છે, તેથી સપાટી સાથે અથડામણ કે પરાવર્તન થતું નથી.';
+      } else {
+        obsAngleR.textContent = progress >= 1 ? angleDeg + '°' : '...';
+        if (angleDeg === 0) {
+          obsNote.innerHTML = '<strong>લંબ આપાત (∠i = 0° ⇒ ∠r = 0°):</strong> સપાટીને લંબરૂપે આપાત થતું પ્રકાશનું કિરણ પરાવર્તન પામીને તે જ માર્ગે પાછું ફરે છે.';
+        } else {
+          obsNote.innerHTML = `પરાવર્તનના પહેલા નિયમ મુજબ આપાતકોણ (<strong>∠i = ${angleDeg}°</strong>) અને પરાવર્તન કોણ (<strong>∠r = ${angleDeg}°</strong>) બરાબર સમાન છે.`;
+        }
+      }
+    }
+
+    function drawArrowOnSegment(x1, y1, x2, y2, fraction, color) {
+      const ax = x1 + (x2 - x1) * fraction;
+      const ay = y1 + (y2 - y1) * fraction;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const size = 10;
+
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(size, 0);
+      ctx.lineTo(-size * 0.7, -size * 0.65);
+      ctx.lineTo(-size * 0.35, 0);
+      ctx.lineTo(-size * 0.7, size * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPillLabel(text, x, y, bgColor, borderColor, textColor = '#ffffff', targetX = null, targetY = null) {
+      ctx.save();
+      ctx.font = '600 12px "Noto Sans Gujarati", sans-serif';
+      const padX = 10;
+      const boxH = 26;
+      const textW = ctx.measureText(text).width;
+      const boxW = textW + padX * 2;
+
+      // Clamp inside canvas bounds
+      const clampedX = Math.max(boxW / 2 + 8, Math.min(W - boxW / 2 - 8, x));
+      const clampedY = Math.max(boxH / 2 + 8, Math.min(H - boxH / 2 - 8, y));
+
+      if (targetX !== null && targetY !== null) {
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(clampedX, clampedY);
+        ctx.lineTo(targetX, targetY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = borderColor;
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const rx = clampedX - boxW / 2;
+      const ry = clampedY - boxH / 2;
+      const radius = 8;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, boxW, boxH, radius);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, clampedX, clampedY + 0.5);
+      ctx.restore();
+    }
+
+    function drawBackgroundGrid() {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      const step = 28;
+      for (let x = step; x < W; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = step; y < H; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawProtractor(g) {
+      if (!chkProtractor.checked) return;
+      const r = Math.min(W * 0.34, g.oy - g.normalTopY - 24);
+      ctx.save();
+      ctx.translate(g.ox, g.oy);
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (let deg = 0; deg <= 180; deg += 5) {
+        const a = Math.PI + (deg * Math.PI) / 180;
+        const isMajor = deg % 10 === 0;
+        const innerR = r - (isMajor ? 10 : 5);
+        ctx.strokeStyle = deg === 90 ? '#fbbf24' : 'rgba(203, 213, 225, 0.55)';
+        ctx.lineWidth = deg === 90 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.stroke();
+
+        if (isMajor && deg % 30 === 0) {
+          const valFromNormal = Math.abs(90 - deg);
+          const tx = Math.cos(a) * (r - 21);
+          const ty = Math.sin(a) * (r - 21);
+          ctx.fillStyle = deg === 90 ? '#fbbf24' : '#cbd5e1';
+          ctx.font = '600 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(valFromNormal + '°', tx, ty);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawMirror(g) {
+      const x1 = g.ox - g.mirrorHalfW;
+      const x2 = g.ox + g.mirrorHalfW;
+      const y = g.oy;
+
+      // Reflective silver-blue surface
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+
+      // Hatching lines for opaque back coating
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      for (let hx = x1 + 6; hx <= x2 - 2; hx += 12) {
+        ctx.beginPath();
+        ctx.moveTo(hx, y + 2);
+        ctx.lineTo(hx - 8, y + 13);
+        ctx.stroke();
+      }
+
+      // M and M' markers
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 14px "Noto Sans Gujarati", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('M', x1 - 8, y + 2);
+      ctx.textAlign = 'left';
+      ctx.fillText("M'", x2 + 8, y + 2);
+
+      // Mirror label below hatching
+      drawPillLabel("સમતલ અરીસો (MM') — પરાવર્તક સપાટી", g.ox + 45, y + 36, '#1e293b', '#38bdf8', '#e0f2fe');
+      ctx.restore();
+    }
+
+    function drawTorch(g) {
+      const ang = Math.atan2(g.oy - g.torchY, g.ox - g.torchX);
+      ctx.save();
+      ctx.translate(g.torchX, g.torchY);
+      ctx.rotate(ang);
+
+      // Torch body
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-34, -11, 34, 22, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Grip stripes
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      for (let sx = -26; sx <= -14; sx += 6) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -8);
+        ctx.lineTo(sx, 8);
+        ctx.stroke();
+      }
+
+      // Nozzle
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(0, -8, 8, 16);
+
+      // Glowing lens
+      ctx.fillStyle = isEmitting ? '#fb7185' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(8, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const g = getGeometry();
+      drawBackgroundGrid();
+
+      // Top status pill
+      drawPillLabel('લેસર ટોર્ચ ખેંચીને ખૂણો બદલો', 112, 22, 'rgba(30,41,59,0.9)', '#475569', '#e2e8f0');
+      if (isSlowMo) {
+        drawPillLabel('🐢 સ્લો મોશન (0.2x)', W - 82, 22, '#065f46', '#10b981', '#ecfdf5');
+      }
+
+      drawProtractor(g);
+      drawMirror(g);
+
+      // 2. Normal (N)
+      if (chkNormal.checked) {
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(g.ox, g.oy);
+        ctx.lineTo(g.ox, g.normalTopY + 18);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 90° right-angle symbol at O
+        const sq = 13;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(g.ox, g.oy - sq, sq, sq);
+
+        drawPillLabel('લંબ (N)', g.ox, g.normalTopY, '#78350f', '#f59e0b', '#fef3c7');
+        ctx.restore();
+      }
+
+      // 3. Grey Dashed Guide Line (Incident Direction)
+      if (chkGuideDir.checked) {
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(g.torchX, g.torchY);
+        ctx.lineTo(g.ox, g.oy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const midGx = (g.torchX + g.ox) * 0.5;
+        const midGy = (g.torchY + g.oy) * 0.5;
+        const labelGx = Math.max(68, midGx - 78);
+        const labelGy = Math.min(g.oy - 44, midGy - 10);
+        drawPillLabel('આપાત દિશા', labelGx, labelGy, '#334155', '#94a3b8', '#f1f5f9', midGx, midGy);
+        ctx.restore();
+      }
+
+      // 6. Angle of Incidence Arc & Upper Open-Space Label
+      if (chkAngleI.checked) {
+        const arcR = 56;
+        ctx.save();
+        if (angleDeg > 0) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(g.ox, g.oy);
+          ctx.arc(g.ox, g.oy, arcR, -Math.PI / 2 - g.rad, -Math.PI / 2, false);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        const midAngI = -Math.PI / 2 - g.rad / 2;
+        const targetIx = g.ox + Math.cos(midAngI) * (arcR * 0.85);
+        const targetIy = g.oy + Math.sin(midAngI) * (arcR * 0.85);
+        drawPillLabel(
+          `આપાતકોણ i = ${angleDeg}°`,
+          g.ox - Math.min(125, W * 0.23),
+          g.normalTopY + 34,
+          '#881337',
+          '#fb7185',
+          '#ffe4e6',
+          targetIx,
+          targetIy
+        );
+        ctx.restore();
+      }
+
+      // 7. Angle of Reflection Arc & Upper Open-Space Label
+      if (chkAngleR.checked && angleDeg < 90) {
+        const arcR = 56;
+        ctx.save();
+        if (angleDeg > 0) {
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.22)';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(g.ox, g.oy);
+          ctx.arc(g.ox, g.oy, arcR, -Math.PI / 2, -Math.PI / 2 + g.rad, false);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        const midAngR = -Math.PI / 2 + g.rad / 2;
+        const targetRx = g.ox + Math.cos(midAngR) * (arcR * 0.85);
+        const targetRy = g.oy + Math.sin(midAngR) * (arcR * 0.85);
+        drawPillLabel(
+          `પરાવર્તન કોણ r = ${angleDeg}°`,
+          g.ox + Math.min(135, W * 0.25),
+          g.normalTopY + 34,
+          '#0c4a6e',
+          '#38bdf8',
+          '#e0f2fe',
+          targetRx,
+          targetRy
+        );
+        ctx.restore();
+      }
+
+      // Active Light Rays
+      if (isEmitting || progress > 0) {
+        const incFrac = Math.min(1, progress);
+        const curIncX = g.torchX + (g.ox - g.torchX) * incFrac;
+        const curIncY = g.torchY + (g.oy - g.torchY) * incFrac;
+
+        // Incident Ray
+        ctx.save();
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(g.torchX, g.torchY);
+        ctx.lineTo(curIncX, curIncY);
+        ctx.stroke();
+        ctx.restore();
+
+        if (incFrac > 0.45) {
+          drawArrowOnSegment(g.torchX, g.torchY, g.ox, g.oy, 0.55, '#f43f5e');
+        }
+
+        // Reflected or Grazing Pass-through Ray
+        if (progress > 1) {
+          const refFrac = Math.min(1, progress - 1);
+          const curRefX = g.ox + (g.refEndX - g.ox) * refFrac;
+          const curRefY = g.oy + (g.refEndY - g.oy) * refFrac;
+
+          ctx.save();
+          ctx.strokeStyle = angleDeg === 90 ? '#fb7185' : '#38bdf8';
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = angleDeg === 90 ? '#f43f5e' : '#0ea5e9';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(g.ox, g.oy);
+          ctx.lineTo(curRefX, curRefY);
+          ctx.stroke();
+          ctx.restore();
+
+          if (refFrac > 0.45) {
+            drawArrowOnSegment(
+              g.ox, g.oy, g.refEndX, g.refEndY, 0.55,
+              angleDeg === 90 ? '#f43f5e' : '#0ea5e9'
+            );
+          }
+
+          // Impact spark at O (except 90° grazing)
+          if (angleDeg < 90) {
+            ctx.save();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(g.ox, g.oy, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 4. Incident Ray Label
+      if (chkIncidentRay.checked) {
+        const midIx = (g.torchX + g.ox) * 0.5;
+        const midIy = (g.torchY + g.oy) * 0.5;
+        const lx = Math.max(66, midIx - 74);
+        const ly = Math.min(g.oy - 18, midIy + 26);
+        drawPillLabel('આપાતકિરણ', lx, ly, '#881337', '#fb7185', '#ffe4e6', midIx, midIy);
+      }
+
+      // 5. Reflected Ray Label
+      if (chkReflectedRay.checked && angleDeg < 90) {
+        const midRx = (g.ox + g.refEndX) * 0.5;
+        const midRy = (g.oy + g.refEndY) * 0.5;
+        const lx = Math.min(W - 74, midRx + 78);
+        const ly = Math.min(g.oy - 18, midRy + 22);
+        drawPillLabel('પરાવર્તિત કિરણ', lx, ly, '#0c4a6e', '#38bdf8', '#e0f2fe', midRx, midRy);
+      }
+
+      // 1. Point of Incidence (O)
+      if (chkPointO.checked) {
+        ctx.save();
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(g.ox, g.oy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        drawPillLabel('આપાતબિંદુ (O)', g.ox - 105, g.oy + 64, '#78350f', '#f59e0b', '#fef3c7', g.ox, g.oy + 4);
+      }
+
+      drawTorch(g);
+    }
+
+    function animate(timestamp) {
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (isEmitting && !isPaused) {
+        const speed = isSlowMo ? 0.32 : 1.5;
+        progress += dt * speed;
+        if (progress >= 2) {
+          progress = 2;
+          if (!chkContinuous.checked) {
+            isEmitting = false;
+            btnPause.disabled = true;
+          }
+        }
+        updateObservations();
+      }
+
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    function setAngle(newAngle) {
+      angleDeg = Math.max(0, Math.min(90, Math.round(newAngle)));
+      angleSlider.value = angleDeg;
+      if (chkContinuous.checked && isEmitting) {
+        progress = 2;
+      } else if (!isEmitting && progress >= 2) {
+        progress = 2;
+      }
+      updateObservations();
+      draw();
+    }
+
+    // Event Listeners
+    btnEmit.addEventListener('click', () => {
+      chkContinuous.checked = true;
+      isEmitting = true;
+      isPaused = false;
+      progress = 0;
+      btnPause.disabled = false;
+      pauseIcon.textContent = '⏸️';
+      pauseText.textContent = 'પોઝ (રોકો)';
+      updateObservations();
+    });
+
+    btnPause.addEventListener('click', () => {
+      if (!isEmitting) return;
+      isPaused = !isPaused;
+      pauseIcon.textContent = isPaused ? '▶️' : '⏸️';
+      pauseText.textContent = isPaused ? 'ચાલુ કરો' : 'પોઝ (રોકો)';
+    });
+
+    btnSlowMo.addEventListener('click', () => {
+      isSlowMo = !isSlowMo;
+      slowMoText.textContent = isSlowMo ? 'સ્લો મોશન: ચાલુ' : 'સ્લો મોશન: બંધ';
+      btnSlowMo.classList.toggle('bg-emerald-50', isSlowMo);
+      btnSlowMo.classList.toggle('text-emerald-800', isSlowMo);
+      btnSlowMo.classList.toggle('border-emerald-300', isSlowMo);
+    });
+
+    btnReset.addEventListener('click', () => {
+      isEmitting = false;
+      isPaused = false;
+      progress = 0;
+      btnPause.disabled = true;
+      pauseIcon.textContent = '⏸️';
+      pauseText.textContent = 'પોઝ (રોકો)';
+      chkContinuous.checked = false;
+      chkProtractor.checked = false;
+      document.querySelectorAll('.step-chk').forEach(cb => cb.checked = false);
+      btnToggleAllLabels.textContent = 'બધા લેબલ્સ બતાવો';
+      setAngle(45);
+    });
+
+    angleSlider.addEventListener('input', (e) => {
+      setAngle(Number(e.target.value));
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        setAngle(Number(btn.dataset.angle));
+      });
+    });
+
+    chkContinuous.addEventListener('change', () => {
+      if (!chkContinuous.checked && progress >= 2) {
+        isEmitting = false;
+        btnPause.disabled = true;
+      }
+    });
+
+    chkProtractor.addEventListener('change', draw);
+    document.querySelectorAll('.step-chk').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const allChecked = Array.from(document.querySelectorAll('.step-chk')).every(c => c.checked);
+        btnToggleAllLabels.textContent = allChecked ? 'બધા લેબલ્સ છુપાવો' : 'બધા લેબલ્સ બતાવો';
+        draw();
+      });
+    });
+
+    btnToggleAllLabels.addEventListener('click', () => {
+      const chks = Array.from(document.querySelectorAll('.step-chk'));
+      const allChecked = chks.every(c => c.checked);
+      chks.forEach(c => c.checked = !allChecked);
+      btnToggleAllLabels.textContent = !allChecked ? 'બધા લેબલ્સ છુપાવો' : 'બધા લેબલ્સ બતાવો';
+      draw();
+    });
+
+    // Interactive Torch Dragging on Canvas
+    function handlePointer(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const g = getGeometry();
+      const dx = px - g.ox;
+      const dy = g.oy - py;
+      if (dy < -10) return;
+      const clampedDy = Math.max(0, dy);
+      const clampedDx = Math.min(0, dx); // Keep on left side (0° to 90°)
+      const angRad = Math.atan2(-clampedDx, clampedDy);
+      setAngle((angRad * 180) / Math.PI);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const g = getGeometry();
+      const dist = Math.hypot(px - g.torchX, py - g.torchY);
+      if (dist < 55 || py < g.oy) {
+        isDraggingTorch = true;
+        canvas.setPointerCapture(e.pointerId);
+        handlePointer(e.clientX, e.clientY);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDraggingTorch) return;
+      handlePointer(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (isDraggingTorch) {
+        isDraggingTorch = false;
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    });
+
+    // Initialize
+    resizeCanvas();
+    updateObservations();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
