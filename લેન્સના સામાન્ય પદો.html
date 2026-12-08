@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>લેન્સના મુખ્ય પદો - ઇન્ટરેક્ટિવ સિમ્યુલેશન</title>
+  <title>લેન્સના મુખ્ય પદો</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,12 +31,12 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
     .app-container {
       width: 100%;
-      max-width: 720px;
+      max-width: 1240px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -47,10 +47,12 @@
       background: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .title-row {
@@ -60,8 +62,8 @@
     }
 
     .logo-box {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       background: linear-gradient(135deg, #0ea5e9, #06b6d4);
       display: flex;
@@ -84,74 +86,21 @@
       margin-top: 2px;
     }
 
-    /* Lens Type Toggle */
-    .lens-toggle {
+    /* Main Workspace: Left = Simulation, Right = All Controls */
+    .main-workspace {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #080f1c;
-      padding: 5px;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
-      gap: 6px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
     }
 
-    .lens-btn {
-      padding: 10px 12px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      line-height: 1.35;
+    @media (min-width: 900px) {
+      .main-workspace {
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      }
     }
 
-    .lens-btn.active {
-      background: linear-gradient(135deg, #06b6d4, #0284c7);
-      color: #04101d;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
-    }
-
-    /* Step Pills */
-    .steps-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .steps-scroll::-webkit-scrollbar {
-      display: none;
-    }
-
-    .step-pill {
-      white-space: nowrap;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .step-pill:hover {
-      border-color: var(--accent-cyan);
-      color: #fff;
-    }
-
-    .step-pill.active {
-      background: rgba(6, 182, 212, 0.16);
-      border-color: var(--accent-cyan);
-      color: #38bdf8;
-    }
-
-    /* Canvas Card */
+    /* Left: Canvas Card */
     .canvas-card {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -161,6 +110,7 @@
       flex-direction: column;
       gap: 12px;
       position: relative;
+      min-width: 0;
     }
 
     .canvas-top-bar {
@@ -217,20 +167,122 @@
 
     .canvas-wrapper {
       width: 100%;
+      min-width: 0;
+      flex: 1 1 auto;
       background: #050a12;
       border-radius: 14px;
       border: 1px solid #1b2a44;
       overflow: hidden;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     canvas {
       display: block;
-      width: 100%;
-      height: auto;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
     }
 
-    /* Interactive Controls */
+    /* Right: All Controls Card */
+    .controls-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* Lens Type Toggle */
+    .lens-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #080f1c;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      gap: 6px;
+    }
+
+    .lens-btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      line-height: 1.35;
+    }
+
+    .lens-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+      color: #04101d;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+    }
+
+    /* Step Pills Grid in Right Panel */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .step-pill {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #080f1c;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-pill.full-span {
+      grid-column: span 2;
+      text-align: center;
+    }
+
+    .step-pill:hover {
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .step-pill.active {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: var(--accent-cyan);
+      color: #38bdf8;
+    }
+
+    /* Interactive Sliders */
     .slider-panel {
       display: none;
       background: #080f1c;
@@ -249,9 +301,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: #e2e8f0;
+      gap: 8px;
     }
 
     .slider-val {
@@ -260,13 +313,14 @@
       padding: 2px 10px;
       border-radius: 6px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .slider-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
@@ -276,15 +330,50 @@
       cursor: pointer;
     }
 
-    /* Explanation Card */
+    /* Navigation Buttons */
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: #080f1c;
+      color: #f8fafc;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: #132036;
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+      color: #04101d;
+      border: none;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Bottom: Extra Information Card */
     .info-card {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 20px;
-      padding: 20px;
+      padding: 18px 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .info-meta {
@@ -310,20 +399,20 @@
     }
 
     .info-title {
-      font-size: 1.4rem;
+      font-size: 1.32rem;
       font-weight: 700;
       color: #ffffff;
     }
 
     .info-subtitle {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #38bdf8;
       font-weight: 600;
-      margin-top: -6px;
+      margin-top: -4px;
     }
 
     .info-desc {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       line-height: 1.65;
       color: #e2e8f0;
     }
@@ -332,49 +421,13 @@
       background: rgba(245, 158, 11, 0.08);
       border: 1px solid rgba(245, 158, 11, 0.28);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 0.9rem;
       line-height: 1.55;
       color: #fde68a;
       display: flex;
       gap: 10px;
       align-items: flex-start;
-    }
-
-    /* Bottom Navigation */
-    .nav-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 4px;
-    }
-
-    .nav-btn {
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: var(--card-bg);
-      color: #f8fafc;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .nav-btn:hover:not(:disabled) {
-      border-color: var(--accent-cyan);
-      background: #132036;
-    }
-
-    .nav-btn.primary {
-      background: linear-gradient(135deg, #06b6d4, #0284c7);
-      color: #04101d;
-      border: none;
-    }
-
-    .nav-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
   </style>
 </head>
@@ -394,64 +447,87 @@
           <p>સ્ટેપ-બાય-સ્ટેપ વિઝ્યુઅલ લર્નિંગ સિમ્યુલેશન</p>
         </div>
       </div>
+    </div>
 
-      <div class="lens-toggle">
-        <button class="lens-btn active" id="btnConvex" onclick="setLensType('convex')">
-          બહિર્ગોળ લેન્સ<br>(Convex)
-        </button>
-        <button class="lens-btn" id="btnConcave" onclick="setLensType('concave')">
-          અંતર્ગોળ લેન્સ<br>(Concave)
-        </button>
+    <!-- Main Split Workspace: Left = Simulation, Right = All Controls -->
+    <div class="main-workspace">
+      <!-- Left: Simulation Canvas Card -->
+      <div class="canvas-card">
+        <div class="canvas-top-bar">
+          <div class="badge-title">
+            <span class="badge-num" id="badgeNum">1</span>
+            <span id="badgeText">પ્રકાશીય કેન્દ્ર - O</span>
+          </div>
+          <button class="replay-btn" onclick="replayAnim()">
+            ↻ ફરીથી જુઓ
+          </button>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="simCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: All Controls Panel -->
+      <div class="controls-card">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- 1. Lens Type Toggle -->
+          <div class="control-section">
+            <span class="control-label">૧. લેન્સનો પ્રકાર પસંદ કરો:</span>
+            <div class="lens-toggle">
+              <button class="lens-btn active" id="btnConvex" onclick="setLensType('convex')">
+                બહિર્ગોળ લેન્સ<br>(Convex)
+              </button>
+              <button class="lens-btn" id="btnConcave" onclick="setLensType('concave')">
+                અંતર્ગોળ લેન્સ<br>(Concave)
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Step Tabs Grid -->
+          <div class="control-section">
+            <span class="control-label">૨. ક્રમબદ્ધ પદો પસંદ કરો (Steps):</span>
+            <div class="steps-grid" id="stepsScroll"></div>
+          </div>
+
+          <!-- 3. Dynamic Interactive Sliders (Steps 7 & 8) -->
+          <div class="slider-panel" id="paraxialSliderPanel">
+            <div class="slider-header">
+              <span>કિરણોની મુખ્ય અક્ષથી ઊંચાઈ (h):</span>
+              <span class="slider-val" id="paraxialVal">પેરેક્સિઅલ (નજીક)</span>
+            </div>
+            <div class="slider-row">
+              <span>નજીક (પેરેક્સિઅલ)</span>
+              <input type="range" id="paraxialRange" min="18" max="115" value="28" oninput="updateParaxial(this.value)">
+              <span>દૂર (માર્જિનલ)</span>
+            </div>
+          </div>
+
+          <div class="slider-panel" id="focalAnglePanel">
+            <div class="slider-header">
+              <span>કિરણોનો આપાત કોણ (θ):</span>
+              <span class="slider-val" id="angleVal">12°</span>
+            </div>
+            <div class="slider-row">
+              <span>-18°</span>
+              <input type="range" id="angleRange" min="-18" max="18" value="12" oninput="updateAngle(this.value)">
+              <span>+18°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Bottom Navigation inside Controls -->
+        <div class="control-section">
+          <span class="control-label">૩. ક્રમશઃ આગળ / પાછળ જાઓ:</span>
+          <div class="nav-row">
+            <button class="nav-btn" id="prevBtn" onclick="changeStep(-1)">← પાછળ</button>
+            <button class="nav-btn primary" id="nextBtn" onclick="changeStep(1)">આગળ →</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Step Tabs -->
-    <div class="steps-scroll" id="stepsScroll"></div>
-
-    <!-- Simulation Canvas Card -->
-    <div class="canvas-card">
-      <div class="canvas-top-bar">
-        <div class="badge-title">
-          <span class="badge-num" id="badgeNum">1</span>
-          <span id="badgeText">પ્રકાશીય કેન્દ્ર - O</span>
-        </div>
-        <button class="replay-btn" onclick="replayAnim()">
-          ↻ ફરીથી જુઓ
-        </button>
-      </div>
-
-      <div class="canvas-wrapper">
-        <canvas id="simCanvas"></canvas>
-      </div>
-
-      <!-- Slider for Step 7 (Paraxial Rays) -->
-      <div class="slider-panel" id="paraxialSliderPanel">
-        <div class="slider-header">
-          <span>કિરણોની મુખ્ય અક્ષથી ઊંચાઈ (h):</span>
-          <span class="slider-val" id="paraxialVal">પેરેક્સિઅલ (નજીક)</span>
-        </div>
-        <div class="slider-row">
-          <span>નજીક (પેરેક્સિઅલ)</span>
-          <input type="range" id="paraxialRange" min="18" max="115" value="28" oninput="updateParaxial(this.value)">
-          <span>દૂર (માર્જિનલ)</span>
-        </div>
-      </div>
-
-      <!-- Slider for Step 8 (Focal Plane) -->
-      <div class="slider-panel" id="focalAnglePanel">
-        <div class="slider-header">
-          <span>કિરણોનો આપાત કોણ (θ):</span>
-          <span class="slider-val" id="angleVal">12°</span>
-        </div>
-        <div class="slider-row">
-          <span>-18°</span>
-          <input type="range" id="angleRange" min="-18" max="18" value="12" oninput="updateAngle(this.value)">
-          <span>+18°</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Explanation Card -->
+    <!-- Bottom: Extra Explanation Information Card -->
     <div class="info-card">
       <div class="info-meta">
         <span class="step-counter" id="stepCounter">પદ 1 / 8</span>
@@ -461,11 +537,6 @@
       <div class="info-subtitle" id="infoSubtitle">Optical Centre</div>
       <div class="info-desc" id="infoDesc"></div>
       <div class="highlight-note" id="infoNote"></div>
-
-      <div class="nav-row">
-        <button class="nav-btn" id="prevBtn" onclick="changeStep(-1)">← પાછળ</button>
-        <button class="nav-btn primary" id="nextBtn" onclick="changeStep(1)">આગળ →</button>
-      </div>
     </div>
   </div>
 
@@ -480,14 +551,17 @@
 
     function setupCrispCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      const displayW = rect.width || LOGICAL_W;
+      const displayW = Math.max(260, Math.floor(rect.width || LOGICAL_W));
       const displayH = Math.round(displayW * (LOGICAL_H / LOGICAL_W));
       const dpr = Math.max(window.devicePixelRatio || 1, 2.5);
 
-      canvas.style.width = displayW + 'px';
-      canvas.style.height = displayH + 'px';
-      canvas.width = Math.round(LOGICAL_W * dpr);
-      canvas.height = Math.round(LOGICAL_H * dpr);
+      const targetW = Math.round(LOGICAL_W * dpr);
+      const targetH = Math.round(LOGICAL_H * dpr);
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
@@ -570,7 +644,7 @@
         symbol: 'નજીકના કિરણો',
         descConvex: 'મુખ્ય અક્ષની ખૂબ જ નજીક અને મુખ્ય અક્ષને સમાંતર (અથવા ખૂબ નાનો કોણ બનાવતા) આપાત થતા પ્રકાશના કિરણોને પેરેક્સિઅલ કિરણો કહે છે. આ કિરણો વક્રીભવન બાદ બરાબર મુખ્ય કેન્દ્ર F પર જ ભેગા થાય છે.',
         descConcave: 'મુખ્ય અક્ષની ખૂબ જ નજીક આપાત થતા સમાંતર કિરણોને પેરેક્સિઅલ કિરણો કહે છે. અંતર્ગોળ લેન્સમાંથી વક્રીભવન પામ્યા બાદ તે બરાબર F₁ માંથી આવતા હોય તેવો ભાસ થાય છે.',
-        note: 'ઉપરના સ્લાઇડર વડે કિરણોને મુખ્ય અક્ષથી દૂર (માર્જિનલ) લઈ જઈને જુઓ: કિનારી પાસેના કિરણો F કરતાં થોડા નજીક વળે છે (ગોળીય વિપથન).'
+        note: 'જમણી બાજુના સ્લાઇડર વડે કિરણોને મુખ્ય અક્ષથી દૂર (માર્જિનલ) લઈ જઈને જુઓ: કિનારી પાસેના કિરણો F કરતાં થોડા નજીક વળે છે (ગોળીય વિપથન).'
       },
       {
         tab: '૮. ફોકલ પ્લેન',
@@ -580,7 +654,7 @@
         symbol: 'લંબ સમતલ',
         descConvex: 'લેન્સના મુખ્ય કેન્દ્ર (F₂) માંથી પસાર થતા અને મુખ્ય અક્ષને લંબ એવા કાલ્પનિક સમતલને ફોકલ પ્લેન કહે છે. મુખ્ય અક્ષ સાથે કોઈ ખૂણે આવતા સમાંતર કિરણો વક્રીભવન પામી ફોકલ પ્લેન પરના બિંદુ F′ પર કેન્દ્રિત થાય છે.',
         descConcave: 'અંતર્ગોળ લેન્સના આભાસી મુખ્ય કેન્દ્ર (F₁) માંથી પસાર થતા અને મુખ્ય અક્ષને લંબ એવા કાલ્પનિક સમતલને ફોકલ પ્લેન કહે છે. ત્રાંસા સમાંતર કિરણો ફોકલ પ્લેન પરના બિંદુ F′ માંથી વિકેન્દ્રિત થતા હોય તેવો ભાસ થાય છે.',
-        note: 'સ્લાઇડર વડે આપાત કિરણોનો ખૂણો બદલીને જુઓ કે કેન્દ્રિત બિંદુ F′ હંમેશા ફોકલ પ્લેન પર જ રહે છે.'
+        note: 'જમણી બાજુના સ્લાઇડર વડે આપાત કિરણોનો ખૂણો બદલીને જુઓ કે કેન્દ્રિત બિંદુ F′ હંમેશા ફોકલ પ્લેન પર જ રહે છે.'
       },
       {
         tab: '★ સંપૂર્ણ આકૃતિ',
@@ -590,7 +664,7 @@
         symbol: 'O, C, F, R, f',
         descConvex: 'અહીં બહિર્ગોળ લેન્સના બધા જ મુખ્ય પદો (O, C₁, C₂, F₁, F₂, -R₁, +R₂, -f₁, +f₂ અને ફોકલ પ્લેન) એકસાથે દર્શાવ્યા છે.',
         descConcave: 'અહીં અંતર્ગોળ લેન્સના બધા જ મુખ્ય પદો (O, C₁, C₂, F₁, F₂, -R₁, +R₂, -f₁, +f₂ અને ફોકલ પ્લેન) એકસાથે દર્શાવ્યા છે.',
-        note: 'તમે ઉપરના કોઈપણ ટેબ પર ક્લિક કરીને ફરીથી તે ચોક્કસ પદનું એનિમેશન વિદ્યાર્થીઓને બતાવી શકો છો.'
+        note: 'તમે જમણી બાજુના કોઈપણ બટન પર ક્લિક કરીને ફરીથી તે ચોક્કસ પદનું એનિમેશન વિદ્યાર્થીઓને બતાવી શકો છો.'
       }
     ];
 
@@ -599,8 +673,9 @@
       container.innerHTML = '';
       stepsData.forEach((step, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'step-pill' + (idx === currentStep ? ' active' : '');
+        btn.className = 'step-pill' + (idx === currentStep ? ' active' : '') + (idx === stepsData.length - 1 ? ' full-span' : '');
         btn.textContent = step.tab;
+        btn.title = step.tab;
         btn.onclick = () => selectStep(idx);
         container.appendChild(btn);
       });
@@ -618,10 +693,6 @@
       currentStep = idx;
       updateUI();
       replayAnim();
-      const pills = document.querySelectorAll('.step-pill');
-      if (pills[idx]) {
-        pills[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
     }
 
     function changeStep(delta) {
