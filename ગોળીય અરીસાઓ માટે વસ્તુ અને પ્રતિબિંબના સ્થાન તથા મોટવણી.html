@@ -18,61 +18,64 @@
       font-family: 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background-color: #f1f5f9;
       color: #1e293b;
-      line-height: 1.4;
+      line-height: 1.32;
       -webkit-tap-highlight-color: transparent;
     }
 
     .container {
       width: 100%;
-      max-width: 1440px;
+      max-width: 1480px;
       margin: 0 auto;
-      padding: 8px 12px;
+      padding: 6px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
-    @media (min-width: 960px) {
+    /* Strict single-screen 100dvh lock on desktop/laptop/smartboard (>= 900px) */
+    @media (min-width: 900px) {
       html, body {
-        min-height: 100dvh;
+        height: 100dvh;
+        overflow: hidden;
       }
       .container {
-        min-height: 100dvh;
-        justify-content: space-between;
-        padding: 8px 14px;
-        gap: 8px;
+        height: 100dvh;
+        padding: 6px 12px;
+        gap: 6px;
+        overflow: hidden;
       }
     }
 
-    /* Header */
+    /* Compact Header */
     .header-card {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
-      border-radius: 10px;
-      padding: 8px 14px;
+      border-radius: 9px;
+      padding: 5px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      gap: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
     }
 
     .header-left {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 6px 12px;
+      gap: 4px 10px;
     }
 
     .header-title {
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #f8fafc;
     }
 
     .header-subtitle {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: #94a3b8;
     }
 
@@ -80,9 +83,9 @@
       background-color: #334155;
       color: #f8fafc;
       border: 1px solid #475569;
-      border-radius: 7px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -95,50 +98,67 @@
       background-color: #475569;
     }
 
-    /* Main Split Workspace: Left Simulation, Right Controls */
+    /* Main Split Workspace: Left Simulation + Bottom Calc, Right All Controls */
     .workspace-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 6px;
       align-items: stretch;
       flex: 1 1 auto;
+      min-height: 0;
     }
 
-    @media (min-width: 960px) {
+    @media (min-width: 900px) {
       .workspace-grid {
-        grid-template-columns: 7fr 5fr;
+        grid-template-columns: 7.3fr 4.7fr;
       }
     }
 
     .left-column {
       display: flex;
       flex-direction: column;
+      gap: 6px;
       min-width: 0;
+      min-height: 0;
     }
 
     .right-column {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
+      min-height: 0;
     }
 
     /* Card Wrapper */
     .card {
       background: #ffffff;
-      border-radius: 11px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 7px 9px;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
       width: 100%;
     }
 
-    .left-column .card {
-      height: 100%;
+    .sim-card {
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-height: 0;
+    }
+
+    .right-rays-card {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .right-pos-card {
+      flex-shrink: 0;
     }
 
     /* Mirror Type Toggle */
@@ -146,18 +166,18 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: #f1f5f9;
-      padding: 3px;
-      border-radius: 8px;
+      padding: 2.5px;
+      border-radius: 7px;
       gap: 4px;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
 
     .toggle-btn {
       border: none;
       background: transparent;
-      padding: 6px 6px;
-      border-radius: 6px;
-      font-size: 0.82rem;
+      padding: 4px 6px;
+      border-radius: 5px;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #475569;
       cursor: pointer;
@@ -168,7 +188,7 @@
     .toggle-btn.active {
       background: #2563eb;
       color: #ffffff;
-      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.28);
     }
 
     /* Toolbar */
@@ -177,8 +197,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 5px;
+      margin-bottom: 5px;
     }
 
     .btn-animate {
@@ -186,14 +206,14 @@
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 5px 13px;
-      font-size: 0.78rem;
+      padding: 4px 11px;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.25);
+      gap: 4px;
+      box-shadow: 0 1px 4px rgba(79, 70, 229, 0.25);
     }
 
     .btn-animate:active {
@@ -204,7 +224,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .pill-check {
@@ -213,9 +233,9 @@
       gap: 4px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 0.76rem;
+      border-radius: 6px;
+      padding: 2.5px 7px;
+      font-size: 0.72rem;
       font-weight: 600;
       color: #334155;
       cursor: pointer;
@@ -224,8 +244,8 @@
 
     .pill-check input[type="checkbox"] {
       accent-color: #2563eb;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       cursor: pointer;
     }
 
@@ -236,17 +256,17 @@
       flex: 1 1 auto;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
       touch-action: none;
-      min-height: 310px;
+      min-height: 220px;
     }
 
     canvas {
       display: block;
       width: 100%;
       height: 100%;
-      min-height: 310px;
+      min-height: 220px;
       cursor: grab;
     }
 
@@ -256,17 +276,17 @@
 
     .canvas-hint {
       position: absolute;
-      top: 7px;
+      top: 5px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.85);
       color: #f8fafc;
-      font-size: 0.71rem;
+      font-size: 0.68rem;
       font-weight: 600;
-      padding: 3px 11px;
+      padding: 2.5px 10px;
       border-radius: 999px;
       white-space: nowrap;
-      max-width: 95%;
+      max-width: 96%;
       overflow: hidden;
       text-overflow: ellipsis;
       pointer-events: none;
@@ -276,7 +296,7 @@
     .f-warning-banner {
       display: none;
       position: absolute;
-      top: 34px;
+      top: 28px;
       left: 50%;
       transform: translateX(-50%);
       width: 92%;
@@ -284,13 +304,13 @@
       background: #fef3c7;
       border: 1.5px solid #f59e0b;
       color: #92400e;
-      font-size: 0.73rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 7px;
+      padding: 3px 8px;
+      border-radius: 6px;
       text-align: center;
-      line-height: 1.3;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+      line-height: 1.25;
+      box-shadow: 0 2px 5px rgba(245, 158, 11, 0.2);
       z-index: 6;
       pointer-events: none;
     }
@@ -301,64 +321,65 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px 14px;
-      margin-top: 7px;
-      padding: 5px 8px;
+      gap: 6px 12px;
+      margin-top: 5px;
+      padding: 3.5px 6px;
       background: #f8fafc;
-      border-radius: 7px;
+      border-radius: 6px;
       border: 1px solid #e2e8f0;
-      font-size: 0.73rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: #475569;
+      flex-shrink: 0;
     }
 
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .swatch-box {
-      width: 10px;
-      height: 10px;
-      border-radius: 2.5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
       display: inline-block;
     }
 
     .swatch-line {
-      width: 16px;
-      height: 2.2px;
+      width: 14px;
+      height: 2px;
       background: #334155;
       display: inline-block;
     }
 
     .swatch-dashed {
-      width: 16px;
+      width: 14px;
       height: 0;
-      border-top: 2.2px dashed #64748b;
+      border-top: 2px dashed #64748b;
       display: inline-block;
     }
 
     /* Section Headings */
     .section-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
     }
 
     .btn-clear-rays {
       background: #fee2e2;
       color: #b91c1c;
       border: 1px solid #fecaca;
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 0.72rem;
+      border-radius: 5px;
+      padding: 2.5px 7px;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -368,10 +389,11 @@
     .rays-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 6px;
+      gap: 5px;
+      flex: 1 1 auto;
     }
 
-    @media (min-width: 600px) and (max-width: 959px) {
+    @media (min-width: 600px) and (max-width: 899px) {
       .rays-grid {
         grid-template-columns: 1fr 1fr;
       }
@@ -379,10 +401,10 @@
 
     .ray-card {
       display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 6px 9px;
-      border-radius: 8px;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 7px;
       border: 1.5px solid #e2e8f0;
       background: #f8fafc;
       cursor: pointer;
@@ -392,13 +414,12 @@
 
     .ray-card.checked {
       background: #ffffff;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
     }
 
     .ray-card input[type="checkbox"] {
-      margin-top: 2px;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
       cursor: pointer;
     }
@@ -411,40 +432,40 @@
     .ray-header {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
+      gap: 5px;
+      font-size: 0.76rem;
       font-weight: 700;
       color: #0f172a;
     }
 
     .ray-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     .ray-desc {
-      font-size: 0.71rem;
+      font-size: 0.68rem;
       color: #475569;
       margin-top: 1px;
-      line-height: 1.28;
+      line-height: 1.22;
     }
 
     /* Position Presets & Sliders */
     .presets-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      margin-bottom: 8px;
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
     .preset-btn {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 5px 4px;
-      font-size: 0.74rem;
+      border-radius: 6px;
+      padding: 4px 3px;
+      font-size: 0.71rem;
       font-weight: 700;
       color: #334155;
       cursor: pointer;
@@ -462,10 +483,10 @@
     .sliders-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 6px;
+      gap: 5px;
     }
 
-    @media (min-width: 600px) and (max-width: 959px) {
+    @media (min-width: 600px) and (max-width: 899px) {
       .sliders-grid {
         grid-template-columns: 1fr 1fr 1fr;
       }
@@ -474,24 +495,24 @@
     .slider-box {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 5px 9px;
+      border-radius: 7px;
+      padding: 4px 8px;
     }
 
     .slider-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.71rem;
       font-weight: 700;
       color: #334155;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .slider-val {
       color: #2563eb;
       font-family: monospace;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
 
@@ -499,16 +520,18 @@
       width: 100%;
       accent-color: #2563eb;
       cursor: pointer;
-      height: 14px;
+      height: 12px;
+      display: block;
     }
 
-    /* Bottom Calculations & Properties Section */
+    /* Compact Calculations & Properties Panel inside Left Column so it's always visible on 1 screen */
     .calc-card {
       background: #0f172a;
       color: #f8fafc;
-      border-radius: 11px;
-      padding: 9px 12px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+      border-radius: 10px;
+      padding: 7px 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
     }
 
     .calc-header {
@@ -516,14 +539,14 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 7px;
+      gap: 4px;
+      margin-bottom: 5px;
       border-bottom: 1px solid #1e293b;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
     }
 
     .calc-title {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #f8fafc;
     }
@@ -533,45 +556,37 @@
       border: 1px solid #334155;
       color: #93c5fd;
       font-family: monospace;
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .bottom-data-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    @media (min-width: 960px) {
-      .bottom-data-row {
-        grid-template-columns: 5.5fr 6.5fr;
-      }
+      font-size: 0.7rem;
+      padding: 1.5px 7px;
+      border-radius: 5px;
     }
 
     .props-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 5px;
+      margin-bottom: 5px;
     }
 
     .prop-box {
       background: #1e293b;
       border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      padding: 4px 7px;
     }
 
     .prop-label {
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       color: #94a3b8;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .prop-value {
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .text-amber { color: #fbbf24; }
@@ -581,21 +596,21 @@
 
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
     }
 
-    @media (min-width: 600px) {
+    @media (max-width: 520px) {
       .metrics-grid {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(2, 1fr);
       }
     }
 
     .metric-box {
       background: #1e293b;
       border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 6px 5px;
+      border-radius: 6px;
+      padding: 4px 4px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -603,13 +618,13 @@
     }
 
     .metric-name {
-      font-size: 0.68rem;
+      font-size: 0.63rem;
       color: #94a3b8;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .metric-val {
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       font-weight: 700;
       font-family: monospace;
       color: #f8fafc;
@@ -618,7 +633,7 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top Header -->
+    <!-- Top Compact Header -->
     <div class="header-card">
       <div class="header-left">
         <div class="header-title">ગોળીય અરીસાઓ માટે વસ્તુ અને પ્રતિબિંબના સ્થાન તથા મોટવણી</div>
@@ -627,11 +642,11 @@
       <button type="button" class="btn-reset" id="btnReset">↺ રીસેટ</button>
     </div>
 
-    <!-- Main Split Workspace: Left = Simulation, Right = Ray Checkboxes & Object Controls -->
+    <!-- Main Single-Screen Split Workspace -->
     <div class="workspace-grid">
-      <!-- LEFT COLUMN: Mirror & Canvas Card -->
+      <!-- LEFT COLUMN: Simulation Canvas + Live Calculations & Properties -->
       <div class="left-column">
-        <div class="card">
+        <div class="card sim-card">
           <div>
             <div class="mirror-toggle">
               <button type="button" class="toggle-btn active" id="btnConcave">અંતર્ગોળ અરીસો (Concave)</button>
@@ -672,12 +687,58 @@
             <span class="legend-item"><span class="swatch-dashed"></span> આભાસી લંબાવેલ કિરણ</span>
           </div>
         </div>
+
+        <!-- Calculations & Image Characteristics directly below Canvas inside Left Column -->
+        <div class="calc-card">
+          <div class="calc-header">
+            <div class="calc-title">પ્રતિબિંબની લાક્ષણિકતાઓ અને ગણતરી (કાર્તેઝિયન સંજ્ઞા પદ્ધતિ)</div>
+            <div class="formula-badge">1/f = 1/v + 1/u | m = h'/h = -v/u</div>
+          </div>
+
+          <div class="props-grid">
+            <div class="prop-box">
+              <div class="prop-label">૧. પ્રતિબિંબનું સ્થાન</div>
+              <div class="prop-value text-amber" id="propPos">વક્રતાકેન્દ્ર C પર</div>
+            </div>
+            <div class="prop-box">
+              <div class="prop-label">૨. પ્રતિબિંબનો પ્રકાર</div>
+              <div class="prop-value text-rose" id="propNature">વાસ્તવિક અને ઊલટું</div>
+            </div>
+            <div class="prop-box">
+              <div class="prop-label">૩. પ્રતિબિંબનું પરિમાણ</div>
+              <div class="prop-value text-emerald" id="propSize">વસ્તુ જેવડું જ</div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-name">વસ્તુ અંતર (u)</div>
+              <div class="metric-val" id="calcU">-20.0 cm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-name">પ્રતિબિંબ અંતર (v)</div>
+              <div class="metric-val text-sky" id="calcV">-20.0 cm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-name">વસ્તુ ઊંચાઈ (h)</div>
+              <div class="metric-val" id="calcH">+5.5 cm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-name">પ્રતિબિંબ ઊંચાઈ (h')</div>
+              <div class="metric-val text-rose" id="calcHPrime">-5.5 cm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-name">મોટવણી (m)</div>
+              <div class="metric-val text-amber" id="calcM">-1.00x</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- RIGHT COLUMN: Four Ray Checkboxes & Object Controls -->
+      <!-- RIGHT COLUMN: Four Ray Checkboxes + Object Positions & Sliders -->
       <div class="right-column">
-        <!-- Ray Selection Checkboxes (4 Distinct High-Contrast Colors) -->
-        <div class="card">
+        <!-- Ray Selection Checkboxes -->
+        <div class="card right-rays-card">
           <div class="section-title">
             <span>ચાર મુખ્ય કિરણો પસંદ કરો (વારાફરતી દર્શાવવા માટે)</span>
             <button type="button" class="btn-clear-rays" id="btnClearRays">બધા કિરણો બંધ કરો</button>
@@ -722,7 +783,7 @@
               <div class="ray-info">
                 <div class="ray-header">
                   <span class="ray-dot" style="background:#0d9488;"></span>
-                  <span>કિરણ ૪ : ધ્રુવ (P) પર આપાત (ઘેરો ટીલ/લીલો)</span>
+                  <span>કિરણ ૪ : ધ્રુવ (P) પર આપાત (ટીલ-લીલો)</span>
                 </div>
                 <div class="ray-desc" id="descRay4">ધ્રુવ P પર જેટલા ખૂણે આપાત થાય તેટલા જ ખૂણે પરાવર્તિત થાય છે.</div>
               </div>
@@ -731,7 +792,7 @@
         </div>
 
         <!-- Object Positions & Sliders Card -->
-        <div class="card">
+        <div class="card right-pos-card">
           <div class="section-title">
             <span>વસ્તુ (AB) નું સ્થાન અને પરિમાણ</span>
           </div>
@@ -764,54 +825,6 @@
               </div>
               <input type="range" id="sliderF" min="8" max="14" step="0.5" value="10" />
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Calculations & Image Characteristics Card -->
-    <div class="calc-card">
-      <div class="calc-header">
-        <div class="calc-title">પ્રતિબિંબની લાક્ષણિકતાઓ અને ગણતરી (કાર્તેઝિયન સંજ્ઞા પદ્ધતિ મુજબ)</div>
-        <div class="formula-badge">1/f = 1/v + 1/u | m = h'/h = -v/u</div>
-      </div>
-
-      <div class="bottom-data-row">
-        <div class="props-grid">
-          <div class="prop-box">
-            <div class="prop-label">૧. પ્રતિબિંબનું સ્થાન</div>
-            <div class="prop-value text-amber" id="propPos">વક્રતાકેન્દ્ર C પર</div>
-          </div>
-          <div class="prop-box">
-            <div class="prop-label">૨. પ્રતિબિંબનો પ્રકાર</div>
-            <div class="prop-value text-rose" id="propNature">વાસ્તવિક અને ઊલટું</div>
-          </div>
-          <div class="prop-box">
-            <div class="prop-label">૩. પ્રતિબિંબનું પરિમાણ</div>
-            <div class="prop-value text-emerald" id="propSize">વસ્તુ જેવડું જ</div>
-          </div>
-        </div>
-
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-name">વસ્તુ અંતર (u)</div>
-            <div class="metric-val" id="calcU">-20.0 cm</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-name">પ્રતિબિંબ અંતર (v)</div>
-            <div class="metric-val text-sky" id="calcV">-20.0 cm</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-name">વસ્તુની ઊંચાઈ (h)</div>
-            <div class="metric-val" id="calcH">+5.5 cm</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-name">પ્રતિબિંબ ઊંચાઈ (h')</div>
-            <div class="metric-val text-rose" id="calcHPrime">-5.5 cm</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-name">મોટવણી (m)</div>
-            <div class="metric-val text-amber" id="calcM">-1.00x</div>
           </div>
         </div>
       </div>
@@ -931,7 +944,7 @@
         const y0 = height * 0.52;
         const opt = computeOptics();
 
-        const basePxPerCm = Math.max(6.2, Math.min(13.0, width / 48));
+        const basePxPerCm = Math.max(5.5, Math.min(12.2, Math.min(width / 48, height / 24)));
         const pxPerCm = basePxPerCm;
 
         const poleX = state.mirrorType === 'concave' ? width * 0.76 : width * 0.52;
@@ -1166,16 +1179,16 @@
       function drawPillLabel(text, x, y, bgColor, textColor, borderColor) {
         if (!state.showLabels) return;
         ctx.save();
-        ctx.font = '700 11.5px sans-serif';
+        ctx.font = '700 11px sans-serif';
         const metrics = ctx.measureText(text);
         const padX = 5;
         const w = metrics.width + padX * 2;
-        const h = 17;
+        const h = 16;
         const rx = x - w / 2;
         const ry = y - h / 2;
 
         ctx.fillStyle = bgColor || 'rgba(255, 255, 255, 0.94)';
-        drawRoundedRectPath(rx, ry, w, h, 4.5);
+        drawRoundedRectPath(rx, ry, w, h, 4);
         ctx.fill();
 
         if (borderColor) {
@@ -1209,7 +1222,7 @@
       function drawSegmentWithArrow(x1, y1, x2, y2, color, dashed, arrowRatio) {
         ctx.save();
         ctx.strokeStyle = color;
-        ctx.lineWidth = 2.3;
+        ctx.lineWidth = 2.2;
         if (dashed) {
           ctx.setLineDash([5, 5]);
         } else {
@@ -1224,12 +1237,12 @@
           const ax = x1 + (x2 - x1) * arrowRatio;
           const ay = y1 + (y2 - y1) * arrowRatio;
           const angle = Math.atan2(y2 - y1, x2 - x1);
-          drawArrowHead(ax, ay, angle, color, 9.5);
+          drawArrowHead(ax, ay, angle, color, 9);
         }
         ctx.restore();
       }
 
-      // Draw Angle Arcs (∠i and ∠r) at Pole P when Ray 4 is active (Deep Teal #0d9488)
+      // Draw Angle Arcs (∠i and ∠r) at Pole P when Ray 4 is active
       function drawPoleAngleArcs(m, incStart, refEnd, progress) {
         if (progress < 0.45) return;
         const color = RAY_COLORS[3];
@@ -1238,12 +1251,12 @@
         const theta = Math.PI - Math.abs(incAngle);
         if (theta < 0.05) return;
 
-        const rInc = Math.min(44, Math.max(26, 22 / Math.max(0.4, theta)));
+        const rInc = Math.min(42, Math.max(24, 20 / Math.max(0.4, theta)));
         const rRef = rInc + 6;
 
         ctx.save();
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.5;
 
         ctx.beginPath();
         ctx.arc(m.poleX, m.y0, rInc, -Math.PI, incAngle, false);
@@ -1259,14 +1272,14 @@
 
         if (state.showLabels) {
           const midInc = (-Math.PI + incAngle) / 2;
-          const ix = m.poleX + (rInc + 13) * Math.cos(midInc);
-          const iy = m.y0 + (rInc + 13) * Math.sin(midInc);
+          const ix = m.poleX + (rInc + 12) * Math.cos(midInc);
+          const iy = m.y0 + (rInc + 12) * Math.sin(midInc);
           drawPillLabel('i', ix, iy, 'rgba(240,253,250,0.95)', '#0f766e', '#5eead4');
 
           if (p2 > 0.2) {
             const midRef = (refAngle + Math.PI) / 2;
-            const rx = m.poleX + (rRef + 13) * Math.cos(midRef);
-            const ry = m.y0 + (rRef + 13) * Math.sin(midRef);
+            const rx = m.poleX + (rRef + 12) * Math.cos(midRef);
+            const ry = m.y0 + (rRef + 12) * Math.sin(midRef);
             drawPillLabel('r', rx, ry, 'rgba(240,253,250,0.95)', '#0f766e', '#5eead4');
           }
         }
@@ -1284,7 +1297,7 @@
           ctx.save();
           ctx.fillStyle = color;
           ctx.beginPath();
-          ctx.arc(hitPt.x, hitPt.y, 4, 0, Math.PI * 2);
+          ctx.arc(hitPt.x, hitPt.y, 3.8, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 1.2;
@@ -1342,7 +1355,7 @@
         ctx.stroke();
         ctx.restore();
 
-        drawPillLabel('મુખ્ય અક્ષ', m.width - 40, m.y0 + 17, 'rgba(248,250,252,0.95)', '#334155', '#cbd5e1');
+        drawPillLabel('મુખ્ય અક્ષ', m.width - 38, m.y0 + 16, 'rgba(248,250,252,0.95)', '#334155', '#cbd5e1');
 
         // 3. Spherical Mirror Arc + Non-reflecting Hatching
         ctx.save();
@@ -1370,14 +1383,14 @@
         }
 
         ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 4.2;
+        ctx.lineWidth = 4;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.arc(m.centerX, m.y0, m.R, startAng, endAng);
         ctx.stroke();
 
         ctx.strokeStyle = '#bae6fd';
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.arc(m.centerX, m.y0, m.R - (state.mirrorType === 'concave' ? 1.5 : -1.5), startAng, endAng);
         ctx.stroke();
@@ -1386,8 +1399,8 @@
         const topTipAng = state.mirrorType === 'concave' ? -APERTURE_ANGLE : Math.PI + APERTURE_ANGLE;
         const tipX = m.centerX + m.R * Math.cos(topTipAng);
         const tipY = m.y0 + m.R * Math.sin(topTipAng);
-        const mirrorLabelX = Math.min(m.width - 54, tipX + 42);
-        const mirrorLabelY = Math.max(46, tipY + 4);
+        const mirrorLabelX = Math.min(m.width - 52, tipX + 42);
+        const mirrorLabelY = Math.max(40, tipY + 4);
         drawPillLabel(
           state.mirrorType === 'concave' ? 'અંતર્ગોળ અરીસો' : 'બહિર્ગોળ અરીસો',
           mirrorLabelX,
@@ -1399,16 +1412,16 @@
 
         // 4. Key Points: P, F, C
         const points = [
-          { x: m.poleX, label: 'P', color: '#0f172a', offsetX: state.mirrorType === 'concave' ? 14 : -14, offsetY: -15 },
-          { x: m.focusX, label: 'F', color: '#0284c7', offsetX: 0, offsetY: 17 },
-          { x: m.centerX, label: 'C', color: '#7c3aed', offsetX: 0, offsetY: 17 }
+          { x: m.poleX, label: 'P', color: '#0f172a', offsetX: state.mirrorType === 'concave' ? 14 : -14, offsetY: -14 },
+          { x: m.focusX, label: 'F', color: '#0284c7', offsetX: 0, offsetY: 16 },
+          { x: m.centerX, label: 'C', color: '#7c3aed', offsetX: 0, offsetY: 16 }
         ];
 
         points.forEach(pt => {
           ctx.save();
           ctx.fillStyle = pt.color;
           ctx.beginPath();
-          ctx.arc(pt.x, m.y0, 4, 0, Math.PI * 2);
+          ctx.arc(pt.x, m.y0, 3.8, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
           drawPillLabel(pt.label, pt.x + pt.offsetX, m.y0 + pt.offsetY, 'rgba(255,255,255,0.94)', pt.color, '#cbd5e1');
@@ -1419,7 +1432,6 @@
         const hasExactImage = !opt.isAtFocus && isFinite(opt.v);
 
         if (opt.isVeryFar) {
-          // Parallel rays coming from infinity (left edge of canvas)
           const startX = 12;
           const maxHitYOffset = m.R * Math.sin(APERTURE_ANGLE) * 0.78;
           const targetYOffsets = [
@@ -1456,7 +1468,6 @@
             }
           }
         } else {
-          // Finite object AB at (m.objX, m.objTopY)
           const A = { x: m.objX, y: m.objTopY };
           const imgPt = hasExactImage
             ? { x: m.poleX + opt.v * m.basePxPerCm, y: m.y0 - opt.hPrime * m.basePxPerCm }
@@ -1493,7 +1504,7 @@
             };
           }
 
-          // RAY 1: Parallel to Principal Axis (Crimson Red #dc2626)
+          // RAY 1: Parallel to Principal Axis
           if (state.rays[0] && state.rayProgress[0] > 0) {
             const hit1 = intersectMirrorArc(A.x, A.y, 1, 0, m);
             if (hit1) {
@@ -1504,7 +1515,7 @@
             }
           }
 
-          // RAY 2: Through / Towards Focus (F) (Royal Blue #0284c7)
+          // RAY 2: Through / Towards Focus (F)
           if (state.rays[1] && state.rayProgress[1] > 0 && !opt.isAtFocus) {
             const dirX = m.focusX - A.x;
             const dirY = m.y0 - A.y;
@@ -1515,7 +1526,7 @@
             }
           }
 
-          // RAY 3: Through / Towards Center of Curvature (C) (Deep Violet #7c3aed)
+          // RAY 3: Through / Towards Center of Curvature (C)
           if (state.rays[2] && state.rayProgress[2] > 0) {
             const dirX = m.centerX - A.x;
             const dirY = m.y0 - A.y;
@@ -1529,7 +1540,7 @@
             }
           }
 
-          // RAY 4: Incident at Pole (P) (Deep Teal #0d9488)
+          // RAY 4: Incident at Pole (P) with Angle Arcs (∠i and ∠r)
           if (state.rays[3] && state.rayProgress[3] > 0) {
             const hit4 = { x: m.poleX, y: m.y0 };
             const dx = A.x - m.poleX;
@@ -1542,29 +1553,29 @@
           // 6. Draw Object (AB)
           ctx.save();
           ctx.strokeStyle = '#16a34a';
-          ctx.lineWidth = 3.5;
+          ctx.lineWidth = 3.2;
           ctx.beginPath();
           ctx.moveTo(m.objX, m.y0);
           ctx.lineTo(m.objX, m.objTopY);
           ctx.stroke();
-          drawArrowHead(m.objX, m.objTopY, -Math.PI / 2, '#16a34a', 11.5);
+          drawArrowHead(m.objX, m.objTopY, -Math.PI / 2, '#16a34a', 10.5);
 
           ctx.fillStyle = '#16a34a';
           ctx.beginPath();
-          ctx.arc(m.objX, m.y0, 4.5, 0, Math.PI * 2);
+          ctx.arc(m.objX, m.y0, 4.2, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = '#16a34a';
-          ctx.lineWidth = 2.4;
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.arc(m.objX, m.objTopY, 6.5, 0, Math.PI * 2);
+          ctx.arc(m.objX, m.objTopY, 6, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
           ctx.restore();
 
-          drawPillLabel('A (વસ્તુ)', m.objX, m.objTopY - 19, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
-          drawPillLabel('B', m.objX, m.y0 + 17, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
+          drawPillLabel('A (વસ્તુ)', m.objX, m.objTopY - 18, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
+          drawPillLabel('B', m.objX, m.y0 + 16, 'rgba(240,253,244,0.96)', '#15803d', '#86efac');
         }
 
         // 7. Draw Image (A'B') when at least 2 rays have completed reflection
@@ -1574,13 +1585,13 @@
             ctx.save();
             ctx.fillStyle = '#e11d48';
             ctx.beginPath();
-            ctx.arc(m.focusX, m.y0, 6, 0, Math.PI * 2);
+            ctx.arc(m.focusX, m.y0, 5.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.6;
+            ctx.lineWidth = 1.5;
             ctx.stroke();
             ctx.restore();
-            drawPillLabel("A'B' (F પર બિંદુવત)", m.focusX, m.y0 - 21, 'rgba(255,241,242,0.96)', '#be123c', '#fda4af');
+            drawPillLabel("A'B' (F પર બિંદુવત)", m.focusX, m.y0 - 20, 'rgba(255,241,242,0.96)', '#be123c', '#fda4af');
           } else {
             const imgPt = { x: m.poleX + opt.v * m.basePxPerCm, y: m.y0 - opt.hPrime * m.basePxPerCm };
             const imgX = imgPt.x;
@@ -1589,7 +1600,7 @@
             if (imgX > -120 && imgX < m.width + 120) {
               ctx.save();
               ctx.strokeStyle = '#e11d48';
-              ctx.lineWidth = 3.3;
+              ctx.lineWidth = 3.2;
               if (opt.v > 0) {
                 ctx.setLineDash([4, 3]);
               }
@@ -1600,16 +1611,16 @@
               ctx.setLineDash([]);
 
               const arrowDir = opt.hPrime >= 0 ? -Math.PI / 2 : Math.PI / 2;
-              drawArrowHead(imgX, imgTopY, arrowDir, '#e11d48', 10.5);
+              drawArrowHead(imgX, imgTopY, arrowDir, '#e11d48', 10);
 
               ctx.fillStyle = '#e11d48';
               ctx.beginPath();
-              ctx.arc(imgX, m.y0, 3.8, 0, Math.PI * 2);
+              ctx.arc(imgX, m.y0, 3.6, 0, Math.PI * 2);
               ctx.fill();
               ctx.restore();
 
-              const aPrimeOffsetY = opt.hPrime >= 0 ? -17 : 17;
-              const bPrimeOffsetY = opt.hPrime >= 0 ? 17 : -17;
+              const aPrimeOffsetY = opt.hPrime >= 0 ? -16 : 16;
+              const bPrimeOffsetY = opt.hPrime >= 0 ? 16 : -16;
               drawPillLabel("A' (પ્રતિબિંબ)", imgX, imgTopY + aPrimeOffsetY, 'rgba(255,241,242,0.96)', '#be123c', '#fda4af');
               drawPillLabel("B'", imgX, m.y0 + bPrimeOffsetY, 'rgba(255,241,242,0.96)', '#be123c', '#fda4af');
             }
