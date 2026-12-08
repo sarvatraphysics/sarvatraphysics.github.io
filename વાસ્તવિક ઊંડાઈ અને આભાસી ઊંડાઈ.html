@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>આભાસી ઊંડાઈ સિમ્યુલેશન (Apparent Depth) - NCERT ધોરણ 12</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #e11d48;
+      --accent-soft: #ffe4e6;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --indigo: #4f46e5;
+      --indigo-soft: #e0e7ff;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Gujarati', 'Shruti', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 12px;
+      padding: 12px;
+      height: 100%;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* LEFT: Simulation Area */
+    .sim-column {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .sim-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+    .status-dot.busy {
+      background: var(--amber);
+      animation: pulse 1.1s infinite;
+    }
+    .status-dot.idle {
+      background: var(--primary);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    .hint-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      width: 100%;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+    .act-btn:active { transform: scale(0.96); }
+    .act-btn:hover { filter: brightness(0.96); }
+
+    .btn-ray1 { background: #0284c7; color: #fff; }
+    .btn-ray2 { background: #0369a1; color: #fff; }
+    .btn-img  { background: #e11d48; color: #fff; }
+    .btn-both { background: #4f46e5; color: #fff; }
+    .btn-pause { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-clear { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+
+    /* RIGHT: Control Panel */
+    .control-column {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-header {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-header h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .panel-header p {
+      font-size: 0.74rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .val-chip {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .val-chip.green {
+      color: #065f46;
+      background: var(--emerald-soft);
+    }
+
+    .btn-group-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .pill-btn:hover { background: #f1f5f9; }
+    .pill-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .pill-btn.active-green {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+    .pill-btn.active-indigo {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+    }
+
+    .slider-block {
+      margin-top: 8px;
+    }
+    .slider-block:first-child { margin-top: 0; }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-label input {
+      accent-color: var(--primary);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .metric-box {
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .metric-box.real { background: #eff6ff; border-color: #bfdbfe; }
+    .metric-box.app  { background: #fff1f2; border-color: #fecdd3; }
+    .metric-box.shift { background: #fefce8; border-color: #fde68a; }
+
+    .metric-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .metric-box.app .metric-val { color: #be123c; }
+    .metric-box.real .metric-val { color: #1d4ed8; }
+    .metric-box.shift .metric-val { color: #a16207; }
+
+    .formula-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 9px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    /* Portrait / Mobile / Narrow Tablets */
+    @media (max-width: 920px) {
+      body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .app-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+        padding: 8px;
+        gap: 10px;
+      }
+      .canvas-wrapper {
+        height: 48vh;
+        min-height: 310px;
+      }
+      .panel-scroll {
+        overflow-y: visible;
+      }
+      .sim-topbar {
+        padding: 8px 10px;
+      }
+      .status-pill {
+        font-size: 0.79rem;
+      }
+      .hint-pill {
+        font-size: 0.73rem;
+      }
+      .act-btn {
+        font-size: 0.78rem;
+        padding: 7px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- LEFT: Simulation Canvas -->
+    <section class="sim-column">
+      <div class="sim-topbar">
+        <div class="status-pill">
+          <span class="status-dot idle" id="statusDot"></span>
+          <span id="statusText">વસ્તુ O પર ક્લિક કરો અથવા નીચેના બટનથી કિરણ છોડો.</span>
+        </div>
+        <div class="hint-pill">👁️ આંખને ખેંચીને ખૂણો બદલો</div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrap">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <div class="action-bar">
+        <button class="act-btn btn-ray1" id="btnRay1">↗ કિરણ 1 છોડો</button>
+        <button class="act-btn btn-ray2" id="btnRay2">↗ કિરણ 2 છોડો</button>
+        <button class="act-btn btn-img" id="btnImage">✦ પ્રતિબિંબ O'</button>
+        <button class="act-btn btn-both" id="btnBoth">⚡ બંને એકસાથે</button>
+        <button class="act-btn btn-pause" id="btnPause">⏸ રોકો</button>
+        <button class="act-btn btn-clear" id="btnClear">✕ સાફ કરો</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Controls -->
+    <aside class="control-column">
+      <div class="panel-header">
+        <div>
+          <h1>આભાસી ઊંડાઈ (Apparent Depth)</h1>
+          <p>NCERT ધોરણ 12 • પ્રકરણ 9 • આકૃતિ 9.10</p>
+        </div>
+        <span class="badge">શિક્ષક મોડ</span>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Viewing Angle Presets & Slider -->
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-title">અવલોકનની સ્થિતિ (Presets)</span>
+            <span class="val-chip" id="angleVal">0°</span>
+          </div>
+          <div class="btn-group-3">
+            <button class="pill-btn active" data-angle="0">(a) લંબરૂપે 0°</button>
+            <button class="pill-btn" data-angle="45">(b) ત્રાંસી 45°</button>
+            <button class="pill-btn" data-angle="65">વધુ ત્રાંસી 65°</button>
+          </div>
+          <div class="slider-block">
+            <div class="card-title-row" style="margin-bottom:4px;">
+              <span class="card-title" style="font-size:0.75rem;">અવલોકનકારનો ખૂણો (θ)</span>
+            </div>
+            <input type="range" id="angleSlider" min="0" max="70" step="1" value="0" />
+          </div>
+        </div>
+
+        <!-- Depth & Ray Spread -->
+        <div class="card">
+          <div class="slider-block">
+            <div class="card-title-row">
+              <span class="card-title">વાસ્તવિક ઊંડાઈ (h₂)</span>
+              <span class="val-chip" id="depthVal">40 cm</span>
+            </div>
+            <input type="range" id="depthSlider" min="15" max="60" step="1" value="40" />
+          </div>
+
+          <div class="slider-block" style="margin-top:10px;">
+            <div class="card-title-row">
+              <span class="card-title">કિરણોનો ફેલાવો (Ray Spread)</span>
+              <span class="val-chip" id="spreadVal">16°</span>
+            </div>
+            <input type="range" id="spreadSlider" min="6" max="22" step="1" value="16" />
+          </div>
+        </div>
+
+        <!-- Medium & Refractive Index -->
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-title">માધ્યમ અને વક્રીભવનાંક (n)</span>
+            <span class="val-chip green" id="nVal">1.33 (પાણી)</span>
+          </div>
+          <div class="btn-group-3">
+            <button class="pill-btn active-green" data-n="1.33">પાણી (1.33)</button>
+            <button class="pill-btn" data-n="1.50">કાચ (1.50)</button>
+            <button class="pill-btn" data-n="2.42">હીરો (2.42)</button>
+          </div>
+          <div class="slider-block">
+            <input type="range" id="nSlider" min="1.10" max="2.50" step="0.01" value="1.33" />
+          </div>
+        </div>
+
+        <!-- Slow Motion Speed -->
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-title">કિરણની ઝડપ (સ્લો મોશન)</span>
+            <span class="val-chip" id="speedVal">0.5x</span>
+          </div>
+          <div class="btn-group-3">
+            <button class="pill-btn" data-speed="0.25">0.25x (અતિ ધીમું)</button>
+            <button class="pill-btn active-indigo" data-speed="0.5">0.5x (સ્લો)</button>
+            <button class="pill-btn" data-speed="1">1x (સામાન્ય)</button>
+          </div>
+        </div>
+
+        <!-- Visual Toggles -->
+        <div class="card">
+          <div class="card-title-row" style="margin-bottom:6px;">
+            <span class="card-title">દ્રશ્ય સહાયક વિકલ્પો</span>
+          </div>
+          <div class="checkbox-grid">
+            <label class="chk-label">
+              <input type="checkbox" id="chkNormal" checked /> લંબ (Normal)
+            </label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkAngles" /> ખૂણાઓ (i, r)
+            </label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkCaustic" /> O' નો માર્ગ
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Measurements -->
+        <div class="metrics-grid">
+          <div class="metric-box real">
+            <div class="metric-lbl">વાસ્તવિક (h₂)</div>
+            <div class="metric-val" id="mReal">40.0 cm</div>
+          </div>
+          <div class="metric-box app">
+            <div class="metric-lbl">આભાસી (h₁)</div>
+            <div class="metric-val" id="mApp">30.1 cm</div>
+          </div>
+          <div class="metric-box shift">
+            <div class="metric-lbl">ઊંચકાવ (Δh)</div>
+            <div class="metric-val" id="mShift">9.9 cm</div>
+          </div>
+        </div>
+
+        <div class="formula-note">
+          લંબરૂપ અવલોકન માટે: <b>h₁ = h₂ / n</b> &nbsp;|&nbsp; ત્રાંસી રીતે જોતાં <b>h₁</b> વધુ ઘટે છે અને પ્રતિબિંબ <b>O'</b> વધુ ઉપર તથા બાજુમાં ખસે છે.
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('simCanvas');
+      const wrap = document.getElementById('canvasWrap');
+      const ctx = canvas.getContext('2d');
+
+      // UI Elements
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const angleSlider = document.getElementById('angleSlider');
+      const depthSlider = document.getElementById('depthSlider');
+      const spreadSlider = document.getElementById('spreadSlider');
+      const nSlider = document.getElementById('nSlider');
+
+      const angleVal = document.getElementById('angleVal');
+      const depthVal = document.getElementById('depthVal');
+      const spreadVal = document.getElementById('spreadVal');
+      const nVal = document.getElementById('nVal');
+      const speedVal = document.getElementById('speedVal');
+
+      const chkNormal = document.getElementById('chkNormal');
+      const chkAngles = document.getElementById('chkAngles');
+      const chkCaustic = document.getElementById('chkCaustic');
+
+      const mReal = document.getElementById('mReal');
+      const mApp = document.getElementById('mApp');
+      const mShift = document.getElementById('mShift');
+
+      const btnRay1 = document.getElementById('btnRay1');
+      const btnRay2 = document.getElementById('btnRay2');
+      const btnImage = document.getElementById('btnImage');
+      const btnBoth = document.getElementById('btnBoth');
+      const btnPause = document.getElementById('btnPause');
+      const btnClear = document.getElementById('btnClear');
+
+      const anglePresetBtns = document.querySelectorAll('[data-angle]');
+      const nPresetBtns = document.querySelectorAll('[data-n]');
+      const speedBtns = document.querySelectorAll('[data-speed]');
+
+      // Simulation State
+      const state = {
+        angleDeg: 0,      // Viewing angle in air (0 to 70 deg)
+        h2: 40,           // Real depth in cm (15 to 60)
+        n: 1.33,          // Refractive index (1.10 to 2.50)
+        spreadDeg: 16,    // Angular spread between the two rays in air (6 to 22 deg)
+        speed: 0.5,       // Animation speed multiplier
+        paused: false,
+        showNormal: true,
+        showAngles: false,
+        showCaustic: false,
+
+        // Animation progress (0 = hidden, 0..1 = animating, 1 = complete)
+        ray1Prog: 0,
+        ray1Active: false,
+        ray2Prog: 0,
+        ray2Active: false,
+        virtProg: 0,
+        virtActive: false,
+        autoQueue: [],    // Sequential steps for "Both Together"
+
+        // Interactive dragging
+        draggingEye: false,
+        eyePos: { x: 0, y: 0 },
+        objPos: { x: 0, y: 0 }
+      };
+
+      let width = 800;
+      let height = 500;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let lastTime = performance.now();
+
+      function degToRad(d) { return (d * Math.PI) / 180; }
+      function radToDeg(r) { return (r * 180) / Math.PI; }
+
+      function getMediumName(n) {
+        if (Math.abs(n - 1.33) < 0.015) return 'પાણી';
+        if (Math.abs(n - 1.50) < 0.015) return 'કાચ';
+        if (Math.abs(n - 2.42) < 0.02) return 'હીરો';
+        return 'માધ્યમ';
+      }
+
+      function setStatus(text, mode) {
+        statusText.textContent = text;
+        statusDot.className = 'status-dot ' + (mode || 'idle');
+      }
+
+      // Compute exact optics geometry in cm (origin at surface directly above O; +y downward, +x right)
+      function computeOptics(angleDeg, h2, n, spreadDeg) {
+        const halfSpread = spreadDeg / 2;
+        let r1Deg = angleDeg - halfSpread;
+        let r2Deg = angleDeg + halfSpread;
+
+        // Clamp safely below 82 deg to avoid grazing infinity
+        const maxR = 82;
+        if (r2Deg > maxR) {
+          const shift = r2Deg - maxR;
+          r2Deg -= shift;
+          r1Deg -= shift;
+        }
+        if (r1Deg < -maxR) {
+          r1Deg = -maxR;
+        }
+
+        const r1 = degToRad(r1Deg);
+        const r2 = degToRad(r2Deg);
+
+        // Snell's Law: n * sin(i) = 1.00 * sin(r)
+        const i1 = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(r1) / n)));
+        const i2 = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(r2) / n)));
+
+        // Surface intersection x-coordinates (cm)
+        const x1 = h2 * Math.tan(i1);
+        const x2 = h2 * Math.tan(i2);
+
+        // Backward extension of refracted rays into medium (y > 0):
+        // x(y) = xk - y * tan(rk)
+        // Intersection O'(xImg, h1):
+        const denom = Math.tan(r2) - Math.tan(r1);
+        let h1, xImg;
+        if (Math.abs(denom) > 1e-6) {
+          h1 = (x2 - x1) / denom;
+          xImg = x1 - h1 * Math.tan(r1);
+        } else {
+          const th = degToRad(angleDeg);
+          const iTh = Math.asin(Math.sin(th) / n);
+          h1 = (h2 * Math.pow(Math.cos(th), 3)) / (n * Math.pow(Math.cos(iTh), 3));
+          xImg = h2 * Math.tan(iTh) - h1 * Math.tan(th);
+        }
+
+        h1 = Math.max(0.5, Math.min(h2, h1));
+        return { r1, r2, i1, i2, x1, x2, xImg, h1 };
+      }
+
+      // Compute layout mapping (cm -> canvas pixels)
+      function getLayout() {
+        const isNarrow = width < 520;
+        const padLeft = isNarrow ? 26 : 44;
+        const padRight = isNarrow ? 92 : 138; // Room for Real Depth h2 label outside tank
+        const padTop = isNarrow ? 34 : 42;
+        const padBottom = isNarrow ? 38 : 44;
+
+        const availW = Math.max(220, width - padLeft - padRight);
+        const availH = Math.max(200, height - padTop - padBottom);
+
+        // Tank occupies lower ~52% of available vertical space
+        const surfaceY = padTop + availH * 0.48;
+        const maxTankH = availH * 0.50;
+        const pxPerCm = Math.min(maxTankH / 60, availW / 110);
+
+        const tankH = state.h2 * pxPerCm;
+        const bottomY = surfaceY + tankH;
+
+        const tankLeft = padLeft;
+        const tankRight = width - padRight;
+        const tankW = tankRight - tankLeft;
+
+        // Place Object O slightly left of center so oblique rays to the right have plenty of room
+        const objX = tankLeft + tankW * 0.34;
+        const objY = bottomY;
+
+        return {
+          pxPerCm, surfaceY, bottomY, tankH,
+          tankLeft, tankRight, tankW,
+          objX, objY, padTop, isNarrow
+        };
+      }
+
+      function updateMetrics() {
+        const opt = computeOptics(state.angleDeg, state.h2, state.n, state.spreadDeg);
+        const shift = Math.max(0, state.h2 - opt.h1);
+
+        angleVal.textContent = state.angleDeg + '°';
+        depthVal.textContent = state.h2 + ' cm';
+        spreadVal.textContent = state.spreadDeg + '°';
+        nVal.textContent = state.n.toFixed(2) + ' (' + getMediumName(state.n) + ')';
+        speedVal.textContent = state.speed + 'x';
+
+        mReal.textContent = state.h2.toFixed(1) + ' cm';
+        mApp.textContent = opt.h1.toFixed(1) + ' cm';
+        mShift.textContent = shift.toFixed(1) + ' cm';
+      }
+
+      function syncPresetHighlights() {
+        anglePresetBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.angle) === state.angleDeg);
+        });
+        nPresetBtns.forEach(btn => {
+          btn.classList.toggle('active-green', Math.abs(Number(btn.dataset.n) - state.n) < 0.015);
+        });
+        speedBtns.forEach(btn => {
+          btn.classList.toggle('active-indigo', Number(btn.dataset.speed) === state.speed);
+        });
+      }
+
+      // Drawing helpers
+      function drawArrowHead(x, y, angle, size, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-size, -size * 0.52);
+        ctx.lineTo(-size * 0.78, 0);
+        ctx.lineTo(-size, size * 0.52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSegmentWithArrow(x1, y1, x2, y2, prog, color, lineWidth, showArrow) {
+        if (prog <= 0) return;
+        const p = Math.min(1, prog);
+        const cx = x1 + (x2 - x1) * p;
+        const cy = y1 + (y2 - y1) * p;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        if (showArrow && p > 0.35) {
+          const mx = x1 + (x2 - x1) * Math.min(0.55, p * 0.85);
+          const my = y1 + (y2 - y1) * Math.min(0.55, p * 0.85);
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          drawArrowHead(mx, my, ang, 9, color);
+        }
+        ctx.restore();
+      }
+
+      function drawDoubleArrowVertical(x, yTop, yBot, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.8;
+
+        // End caps
+        ctx.beginPath();
+        ctx.moveTo(x - 6, yTop);
+        ctx.lineTo(x + 6, yTop);
+        ctx.moveTo(x - 6, yBot);
+        ctx.lineTo(x + 6, yBot);
+        ctx.moveTo(x, yTop + 3);
+        ctx.lineTo(x, yBot - 3);
+        ctx.stroke();
+
+        // Top arrowhead
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(x - 4.5, yTop + 7);
+        ctx.lineTo(x + 4.5, yTop + 7);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bottom arrowhead
+        ctx.beginPath();
+        ctx.moveTo(x, yBot);
+        ctx.lineTo(x - 4.5, yBot - 7);
+        ctx.lineTo(x + 4.5, yBot - 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPillLabel(text, x, y, bg, borderColor, textColor, align, fontSize) {
+        ctx.save();
+        ctx.font = `700 ${fontSize || 12}px 'Noto Sans Gujarati', system-ui, sans-serif`;
+        const metrics = ctx.measureText(text);
+        const padX = 8;
+        const h = (fontSize || 12) + 10;
+        const w = metrics.width + padX * 2;
+
+        let bx = x - w / 2;
+        if (align === 'left') bx = x;
+        if (align === 'right') bx = x - w;
+        const by = y - h / 2;
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, w, h, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + w / 2, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawEye(ex, ey, lookAtX, lookAtY, isDragging) {
+        const ang = Math.atan2(lookAtY - ey, lookAtX - ex);
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(ang);
+
+        // Subtle drag halo
+        ctx.beginPath();
+        ctx.arc(0, 0, isDragging ? 26 : 22, 0, Math.PI * 2);
+        ctx.fillStyle = isDragging ? 'rgba(2, 132, 199, 0.16)' : 'rgba(2, 132, 199, 0.07)';
+        ctx.fill();
+
+        // Eyelashes (behind eye dome)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.4;
+        for (let a = -0.9; a <= 0.91; a += 0.36) {
+          const rIn = 15;
+          const rOut = 20;
+          ctx.beginPath();
+          ctx.moveTo(-Math.cos(a) * rIn, Math.sin(a) * rIn);
+          ctx.lineTo(-Math.cos(a) * rOut, Math.sin(a) * rOut);
+          ctx.stroke();
+        }
+
+        // Eye outline (side profile looking toward +x)
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.quadraticCurveTo(0, -14, 13, -7);
+        ctx.quadraticCurveTo(17, 0, 13, 7);
+        ctx.quadraticCurveTo(0, 14, -14, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Iris & Pupil
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.ellipse(9, 0, 3.6, 5.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(10.2, 0, 1.9, 3.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye glint
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(9.4, -1.8, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+
+        const lay = getLayout();
+        const opt = computeOptics(state.angleDeg, state.h2, state.n, state.spreadDeg);
+
+        // Convert optical coordinates (cm) to canvas pixels
+        const s1x = lay.objX + opt.x1 * lay.pxPerCm;
+        const s2x = lay.objX + opt.x2 * lay.pxPerCm;
+        const imgX = lay.objX + opt.xImg * lay.pxPerCm;
+        const imgY = lay.surfaceY + opt.h1 * lay.pxPerCm;
+
+        // Midpoint ray in air to place the observer's eye naturally
+        const midSurfX = (s1x + s2x) / 2;
+        const airAngle = degToRad(state.angleDeg);
+        const maxAirDistY = lay.surfaceY - lay.padTop - 16;
+        const maxAirDistX = lay.tankRight - midSurfX + 20;
+        let airLen = Math.min(maxAirDistY / Math.max(0.25, Math.cos(airAngle)), 195);
+        if (Math.sin(airAngle) > 0.05) {
+          airLen = Math.min(airLen, maxAirDistX / Math.sin(airAngle));
+        }
+        airLen = Math.max(78, airLen);
+
+        const eyeX = Math.max(lay.tankLeft + 26, Math.min(width - 42, midSurfX + airLen * Math.sin(airAngle)));
+        const eyeY = Math.max(lay.padTop + 14, lay.surfaceY - airLen * Math.cos(airAngle));
+
+        state.eyePos = { x: eyeX, y: eyeY };
+        state.objPos = { x: lay.objX, y: lay.objY };
+
+        // Extend each refracted ray in air up to the eye's vertical/distance level
+        const airTopDist1 = Math.max(60, (lay.surfaceY - eyeY + 10) / Math.max(0.18, Math.cos(opt.r1)));
+        const airTopDist2 = Math.max(60, (lay.surfaceY - eyeY + 10) / Math.max(0.18, Math.cos(opt.r2)));
+        const len1 = Math.min(airTopDist1, airLen + 26);
+        const len2 = Math.min(airTopDist2, airLen + 26);
+
+        const r1EndX = s1x + len1 * Math.sin(opt.r1);
+        const r1EndY = lay.surfaceY - len1 * Math.cos(opt.r1);
+        const r2EndX = s2x + len2 * Math.sin(opt.r2);
+        const r2EndY = lay.surfaceY - len2 * Math.cos(opt.r2);
+
+        // 1. Medium Tank Fill
+        const grad = ctx.createLinearGradient(0, lay.surfaceY, 0, lay.bottomY);
+        if (Math.abs(state.n - 1.50) < 0.02) {
+          grad.addColorStop(0, 'rgba(186, 230, 253, 0.42)');
+          grad.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        } else if (Math.abs(state.n - 2.42) < 0.03) {
+          grad.addColorStop(0, 'rgba(224, 231, 255, 0.50)');
+          grad.addColorStop(1, 'rgba(199, 210, 254, 0.45)');
+        } else {
+          grad.addColorStop(0, 'rgba(186, 230, 253, 0.46)');
+          grad.addColorStop(1, 'rgba(125, 211, 252, 0.34)');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(lay.tankLeft, lay.surfaceY, lay.tankW, lay.tankH);
+
+        // Water surface highlight line
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(lay.tankLeft, lay.surfaceY);
+        ctx.lineTo(lay.tankRight, lay.surfaceY);
+        ctx.stroke();
+
+        // Tank walls & bottom
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lay.tankLeft, lay.surfaceY);
+        ctx.lineTo(lay.tankLeft, lay.bottomY);
+        ctx.lineTo(lay.tankRight, lay.bottomY);
+        ctx.lineTo(lay.tankRight, lay.surfaceY);
+        ctx.stroke();
+
+        // Air & Medium Labels
+        drawPillLabel('હવા (n = 1.00)', lay.tankLeft + 6, lay.padTop - 10, '#ffffff', '#cbd5e1', '#334155', 'left', 11.5);
+        drawPillLabel(
+          `${getMediumName(state.n)} (n = ${state.n.toFixed(2)})`,
+          lay.tankLeft + 10,
+          lay.bottomY - 18,
+          'rgba(255,255,255,0.88)',
+          '#94a3b8',
+          '#0f172a',
+          'left',
+          11.5
+        );
+
+        // 2. Caustic path of O' (optional)
+        if (state.showCaustic) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          for (let a = 0; a <= 70; a += 2) {
+            const c = computeOptics(a, state.h2, state.n, state.spreadDeg);
+            const px = lay.objX + c.xImg * lay.pxPerCm;
+            const py = lay.surfaceY + c.h1 * lay.pxPerCm;
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Normal lines (optional)
+        if (state.showNormal) {
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([5, 5]);
+
+          if (state.ray1Prog > 0.45) {
+            ctx.beginPath();
+            ctx.moveTo(s1x, lay.surfaceY - 46);
+            ctx.lineTo(s1x, lay.surfaceY + 46);
+            ctx.stroke();
+          }
+          if (state.ray2Prog > 0.45) {
+            ctx.beginPath();
+            ctx.moveTo(s2x, lay.surfaceY - 46);
+            ctx.lineTo(s2x, lay.surfaceY + 46);
+            ctx.stroke();
+          }
+          if (state.angleDeg === 0) {
+            // Central normal from O through surface
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(lay.objX, lay.surfaceY - 56);
+            ctx.lineTo(lay.objX, lay.bottomY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 4. Ray 1 (0..0.5 in medium, 0.5..1 in air)
+        if (state.ray1Prog > 0) {
+          const pMed = Math.min(1, state.ray1Prog * 2);
+          const pAir = Math.max(0, (state.ray1Prog - 0.5) * 2);
+          drawSegmentWithArrow(lay.objX, lay.objY, s1x, lay.surfaceY, pMed, '#0284c7', 2.4, true);
+          if (pAir > 0) {
+            drawSegmentWithArrow(s1x, lay.surfaceY, r1EndX, r1EndY, pAir, '#0284c7', 2.4, true);
+          }
+        }
+
+        // 5. Ray 2 (0..0.5 in medium, 0.5..1 in air)
+        if (state.ray2Prog > 0) {
+          const pMed = Math.min(1, state.ray2Prog * 2);
+          const pAir = Math.max(0, (state.ray2Prog - 0.5) * 2);
+          drawSegmentWithArrow(lay.objX, lay.objY, s2x, lay.surfaceY, pMed, '#0369a1', 2.4, true);
+          if (pAir > 0) {
+            drawSegmentWithArrow(s2x, lay.surfaceY, r2EndX, r2EndY, pAir, '#0369a1', 2.4, true);
+          }
+        }
+
+        // 6. Angles i and r (optional)
+        if (state.showAngles && state.ray2Prog >= 0.95) {
+          ctx.save();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1.6;
+          const rArc = 26;
+          // Angle r (in air from upward normal)
+          ctx.beginPath();
+          if (opt.r2 >= 0) {
+            ctx.arc(s2x, lay.surfaceY, rArc, -Math.PI / 2, -Math.PI / 2 + opt.r2);
+          } else {
+            ctx.arc(s2x, lay.surfaceY, rArc, -Math.PI / 2 + opt.r2, -Math.PI / 2);
+          }
+          ctx.stroke();
+
+          // Angle i (in medium from downward normal)
+          ctx.strokeStyle = '#059669';
+          ctx.beginPath();
+          if (opt.i2 >= 0) {
+            ctx.arc(s2x, lay.surfaceY, rArc, Math.PI / 2, Math.PI / 2 + opt.i2);
+          } else {
+            ctx.arc(s2x, lay.surfaceY, rArc, Math.PI / 2 + opt.i2, Math.PI / 2);
+          }
+          ctx.stroke();
+
+          ctx.font = '700 11px system-ui, sans-serif';
+          ctx.fillStyle = '#b45309';
+          ctx.fillText(`r=${Math.abs(radToDeg(opt.r2)).toFixed(0)}°`, s2x + 10, lay.surfaceY - 30);
+          ctx.fillStyle = '#047857';
+          ctx.fillText(`i=${Math.abs(radToDeg(opt.i2)).toFixed(0)}°`, s2x - 36, lay.surfaceY + 34);
+          ctx.restore();
+        }
+
+        // 7. Virtual Rays & Virtual Image O'
+        if (state.virtProg > 0) {
+          const vp = Math.min(1, state.virtProg);
+          ctx.save();
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([6, 5]);
+
+          ctx.beginPath();
+          ctx.moveTo(s1x, lay.surfaceY);
+          ctx.lineTo(s1x + (imgX - s1x) * vp, lay.surfaceY + (imgY - lay.surfaceY) * vp);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(s2x, lay.surfaceY);
+          ctx.lineTo(s2x + (imgX - s2x) * vp, lay.surfaceY + (imgY - lay.surfaceY) * vp);
+          ctx.stroke();
+          ctx.restore();
+
+          if (vp >= 0.98) {
+            // Horizontal guide line from O' to apparent depth arrow
+            const h1ArrowX = lay.tankRight - (lay.isNarrow ? 34 : 52);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)';
+            ctx.lineWidth = 1.3;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(imgX + 8, imgY);
+            ctx.lineTo(h1ArrowX, imgY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Apparent Depth (h1) double arrow & label inside tank
+            drawDoubleArrowVertical(h1ArrowX, lay.surfaceY + 2, imgY, '#be123c');
+            const h1MidY = (lay.surfaceY + imgY) / 2;
+            const h1LabelX = h1ArrowX - 10;
+            drawPillLabel(
+              `આભાસી ઊંડાઈ`,
+              h1LabelX,
+              Math.max(lay.surfaceY + 18, h1MidY - 11),
+              'rgba(255, 241, 242, 0.96)',
+              '#fda4af',
+              '#be123c',
+              'right',
+              lay.isNarrow ? 10.5 : 11.5
+            );
+            drawPillLabel(
+              `h₁ = ${opt.h1.toFixed(1)} cm`,
+              h1LabelX,
+              Math.max(lay.surfaceY + 38, h1MidY + 11),
+              'rgba(255, 241, 242, 0.96)',
+              '#fda4af',
+              '#9f1239',
+              'right',
+              lay.isNarrow ? 10.5 : 11.5
+            );
+
+            // Virtual image dot O'
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(imgX, imgY, 10, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(225, 29, 72, 0.22)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(imgX, imgY, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.restore();
+
+            // Leader-line label for O' on the left side (never overlaps rays)
+            const lblX = Math.max(lay.tankLeft + 88, imgX - 36);
+            ctx.save();
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(imgX - 7, imgY);
+            ctx.lineTo(lblX, imgY);
+            ctx.stroke();
+            ctx.restore();
+
+            drawPillLabel(
+              "O' (પ્રતિબિંબ)",
+              lblX - 2,
+              imgY,
+              '#ffffff',
+              '#fb7185',
+              '#be123c',
+              'right',
+              11.5
+            );
+          }
+        }
+
+        // 8. Real Depth (h2) double arrow & label outside right of tank (always visible)
+        const h2ArrowX = lay.tankRight + 16;
+        drawDoubleArrowVertical(h2ArrowX, lay.surfaceY, lay.bottomY, '#1d4ed8');
+        const h2MidY = (lay.surfaceY + lay.bottomY) / 2;
+        drawPillLabel(
+          'વાસ્તવિક ઊંડાઈ',
+          h2ArrowX + 8,
+          h2MidY - 12,
+          '#eff6ff',
+          '#93c5fd',
+          '#1e40af',
+          'left',
+          lay.isNarrow ? 10 : 11.5
+        );
+        drawPillLabel(
+          `h₂ = ${state.h2} cm`,
+          h2ArrowX + 8,
+          h2MidY + 11,
+          '#eff6ff',
+          '#93c5fd',
+          '#1d4ed8',
+          'left',
+          lay.isNarrow ? 10 : 11.5
+        );
+
+        // 9. Object O at bottom of tank
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lay.objX, lay.objY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(lay.objX, lay.objY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+
+        drawPillLabel(
+          'O (વસ્તુ)',
+          lay.objX,
+          lay.bottomY + 21,
+          '#ffffff',
+          '#94a3b8',
+          '#0f172a',
+          'center',
+          12
+        );
+
+        // 10. Observer Eye
+        drawEye(eyeX, eyeY, midSurfX, lay.surfaceY, state.draggingEye);
+
+        const eyeLblSide = eyeX > width - 140 ? 'right' : 'left';
+        const eyeLblX = eyeLblSide === 'left' ? eyeX + 24 : eyeX - 24;
+        drawPillLabel(
+          'અવલોકનકાર',
+          eyeLblX,
+          eyeY,
+          '#ffffff',
+          '#bae6fd',
+          '#0369a1',
+          eyeLblSide,
+          11.5
+        );
+      }
+
+      // Animation Loop
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (!state.paused) {
+          const rate = 0.72 * state.speed;
+          let changed = false;
+
+          if (state.ray1Active && state.ray1Prog < 1) {
+            state.ray1Prog = Math.min(1, state.ray1Prog + dt * rate);
+            changed = true;
+            if (state.ray1Prog >= 1) {
+              state.ray1Active = false;
+              if (state.autoQueue.length === 0) {
+                setStatus('કિરણ 1 આંખ સુધી પહોંચ્યું. હવે કિરણ 2 છોડો.', 'idle');
+              }
+            }
+          }
+
+          if (state.ray2Active && state.ray2Prog < 1) {
+            state.ray2Prog = Math.min(1, state.ray2Prog + dt * rate);
+            changed = true;
+            if (state.ray2Prog >= 1) {
+              state.ray2Active = false;
+              if (state.autoQueue.length === 0) {
+                setStatus("બંને કિરણો તૈયાર છે. હવે 'પ્રતિબિંબ O'' બટન દબાવો.", 'idle');
+              }
+            }
+          }
+
+          if (state.virtActive && state.virtProg < 1) {
+            state.virtProg = Math.min(1, state.virtProg + dt * rate * 1.1);
+            changed = true;
+            if (state.virtProg >= 1) {
+              state.virtActive = false;
+              setStatus("આભાસી પ્રતિબિંબ O' તૈયાર છે! હવે આંખને ખેંચીને O' નું સ્થાન બદલાતું જુઓ.", 'done');
+            }
+          }
+
+          // Process autoQueue when current step finishes
+          if (!state.ray1Active && !state.ray2Active && !state.virtActive && state.autoQueue.length > 0) {
+            const nextStep = state.autoQueue.shift();
+            if (nextStep === 'ray2') startRay2(false);
+            else if (nextStep === 'virt') startVirtual(false);
+          }
+
+          if (changed) render();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Command Triggers
+      function startRay1(clearQueue = true) {
+        if (clearQueue) state.autoQueue = [];
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        state.ray1Prog = 0.001;
+        state.ray1Active = true;
+        setStatus('કિરણ 1 વસ્તુ O માંથી નીકળી વક્રીભવન પામી રહ્યું છે...', 'busy');
+        render();
+      }
+
+      function startRay2(clearQueue = true) {
+        if (clearQueue) state.autoQueue = [];
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        state.ray2Prog = 0.001;
+        state.ray2Active = true;
+        setStatus('કિરણ 2 વસ્તુ O માંથી નીકળી વક્રીભવન પામી રહ્યું છે...', 'busy');
+        render();
+      }
+
+      function startVirtual(clearQueue = true) {
+        if (clearQueue) state.autoQueue = [];
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        if (state.ray1Prog < 1) state.ray1Prog = 1;
+        if (state.ray2Prog < 1) state.ray2Prog = 1;
+        state.ray1Active = false;
+        state.ray2Active = false;
+        state.virtProg = 0.001;
+        state.virtActive = true;
+        setStatus("વક્રીભૂત કિરણોને પાછળ લંબાવતાં આભાસી પ્રતિબિંબ O' રચાઈ રહ્યું છે...", 'busy');
+        render();
+      }
+
+      function startBothSequential() {
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        state.ray1Prog = 0.001;
+        state.ray2Prog = 0;
+        state.virtProg = 0;
+        state.ray1Active = true;
+        state.ray2Active = false;
+        state.virtActive = false;
+        state.autoQueue = ['ray2', 'virt'];
+        setStatus('તબક્કો 1: કિરણ 1 નીકળી રહ્યું છે...', 'busy');
+        render();
+      }
+
+      function clearRays() {
+        state.autoQueue = [];
+        state.ray1Prog = 0;
+        state.ray2Prog = 0;
+        state.virtProg = 0;
+        state.ray1Active = false;
+        state.ray2Active = false;
+        state.virtActive = false;
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        setStatus('વસ્તુ O પર ક્લિક કરો અથવા નીચેના બટનથી કિરણ છોડો.', 'idle');
+        render();
+      }
+
+      // Event Listeners: Buttons
+      btnRay1.addEventListener('click', () => startRay1(true));
+      btnRay2.addEventListener('click', () => startRay2(true));
+      btnImage.addEventListener('click', () => startVirtual(true));
+      btnBoth.addEventListener('click', startBothSequential);
+      btnClear.addEventListener('click', clearRays);
+
+      btnPause.addEventListener('click', () => {
+        state.paused = !state.paused;
+        btnPause.textContent = state.paused ? '▶ ચાલુ કરો' : '⏸ રોકો';
+      });
+
+      // Sliders & Presets
+      angleSlider.addEventListener('input', () => {
+        state.angleDeg = Number(angleSlider.value);
+        updateMetrics();
+        syncPresetHighlights();
+        render();
+      });
+
+      depthSlider.addEventListener('input', () => {
+        state.h2 = Number(depthSlider.value);
+        updateMetrics();
+        render();
+      });
+
+      spreadSlider.addEventListener('input', () => {
+        state.spreadDeg = Number(spreadSlider.value);
+        updateMetrics();
+        render();
+      });
+
+      nSlider.addEventListener('input', () => {
+        state.n = Number(nSlider.value);
+        updateMetrics();
+        syncPresetHighlights();
+        render();
+      });
+
+      anglePresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.angleDeg = Number(btn.dataset.angle);
+          angleSlider.value = state.angleDeg;
+          updateMetrics();
+          syncPresetHighlights();
+          render();
+        });
+      });
+
+      nPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.n = Number(btn.dataset.n);
+          nSlider.value = state.n;
+          updateMetrics();
+          syncPresetHighlights();
+          render();
+        });
+      });
+
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed);
+          updateMetrics();
+          syncPresetHighlights();
+        });
+      });
+
+      chkNormal.addEventListener('change', () => { state.showNormal = chkNormal.checked; render(); });
+      chkAngles.addEventListener('change', () => { state.showAngles = chkAngles.checked; render(); });
+      chkCaustic.addEventListener('change', () => { state.showCaustic = chkCaustic.checked; render(); });
+
+      // Pointer Interaction on Canvas (Drag Eye or Tap Object O)
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        const distEye = Math.hypot(pt.x - state.eyePos.x, pt.y - state.eyePos.y);
+        const distObj = Math.hypot(pt.x - state.objPos.x, pt.y - state.objPos.y);
+
+        if (distEye <= 36) {
+          state.draggingEye = true;
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+          render();
+        } else if (distObj <= 30) {
+          // Clicking Object O steps through Ray 1 -> Ray 2 -> Image O'
+          if (state.ray1Prog < 0.99 && !state.ray1Active) {
+            startRay1(true);
+          } else if (state.ray2Prog < 0.99 && !state.ray2Active) {
+            startRay2(true);
+          } else if (state.virtProg < 0.99 && !state.virtActive) {
+            startVirtual(true);
+          } else {
+            clearRays();
+            startRay1(true);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasPoint(e);
+        if (state.draggingEye) {
+          const lay = getLayout();
+          const dx = pt.x - lay.objX;
+          const dy = Math.max(15, lay.surfaceY - pt.y);
+          let deg = Math.round(radToDeg(Math.atan2(dx, dy)));
+          deg = Math.max(0, Math.min(70, deg));
+          if (deg !== state.angleDeg) {
+            state.angleDeg = deg;
+            angleSlider.value = deg;
+            updateMetrics();
+            syncPresetHighlights();
+            render();
+          }
+        } else {
+          const distEye = Math.hypot(pt.x - state.eyePos.x, pt.y - state.eyePos.y);
+          const distObj = Math.hypot(pt.x - state.objPos.x, pt.y - state.objPos.y);
+          canvas.style.cursor = distEye <= 36 ? 'grab' : (distObj <= 30 ? 'pointer' : 'default');
+        }
+      });
+
+      function endDrag(e) {
+        if (state.draggingEye) {
+          state.draggingEye = false;
+          canvas.style.cursor = 'default';
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          render();
+        }
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // Safe ResizeObserver for crisp HiDPI rendering
+      function resizeCanvas() {
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(wrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      // Initialize
+      updateMetrics();
+      syncPresetHighlights();
+      resizeCanvas();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

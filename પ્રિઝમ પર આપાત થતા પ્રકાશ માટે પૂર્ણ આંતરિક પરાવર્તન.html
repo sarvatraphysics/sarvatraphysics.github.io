@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>પૂર્ણ આંતરિક પરાવર્તન - પ્રિઝમ સિમ્યુલેશન (NCERT 9.13)</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --panel: #0e172a;
+    --card: #131f37;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --indigo: #818cf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Noto Sans Gujarati", "Shruti", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #0f1b33 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 1fr 415px;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1500px;
+    margin: 0 auto;
+    min-height: 100vh;
+    align-items: start;
+  }
+
+  /* Left Simulation Column */
+  .sim-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .sim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .main-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  .live-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    flex-shrink: 0;
+  }
+
+  .sub-title {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .medium-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+
+  .medium-bar label {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .medium-bar select {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .ic-badge {
+    color: var(--emerald);
+    font-weight: 700;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 720 / 500;
+    background: #060b16;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    overflow: hidden;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch-line {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  .swatch-box {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  /* Right Controls Column */
+  .ctrl-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  .pill-tag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-weight: 700;
+  }
+
+  .pill-amber {
+    background: rgba(251, 191, 36, 0.14);
+    color: var(--amber);
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+
+  .prism-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .prism-btn {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    color: #cbd5e1;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .prism-btn strong {
+    font-size: 0.82rem;
+  }
+
+  .prism-btn span {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .prism-btn.active {
+    background: rgba(14, 116, 144, 0.32);
+    border-color: var(--cyan);
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+  }
+
+  .prism-btn.active span {
+    color: #bae6fd;
+  }
+
+  .ray-btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.12s ease, opacity 0.18s ease;
+  }
+
+  .ray-btn:active {
+    transform: scale(0.985);
+  }
+
+  .ray-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .ray-btn-1 {
+    background: linear-gradient(90deg, #0284c7, #0ea5e9);
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+  }
+
+  .ray-btn-2 {
+    background: linear-gradient(90deg, #d97706, #f59e0b);
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+  }
+
+  .ray-badge {
+    font-size: 0.72rem;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-weight: 700;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.9fr;
+    gap: 7px;
+  }
+
+  .act-btn {
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+
+  .btn-both {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+
+  .btn-pause {
+    background: rgba(99, 102, 241, 0.2);
+    color: #c7d2fe;
+    border-color: rgba(129, 140, 248, 0.45);
+  }
+
+  .btn-pause.paused-highlight {
+    background: linear-gradient(90deg, #059669, #10b981);
+    color: #ffffff;
+    border-color: #34d399;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
+    animation: pulseGlow 1.3s infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.45); }
+    50% { box-shadow: 0 0 18px rgba(52, 211, 153, 0.85); }
+  }
+
+  .btn-reset {
+    background: rgba(244, 63, 94, 0.16);
+    color: #fda4af;
+    border-color: rgba(244, 63, 94, 0.4);
+  }
+
+  .status-box {
+    background: rgba(15, 23, 42, 0.88);
+    border-left: 3px solid var(--cyan);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.79rem;
+    line-height: 1.45;
+    color: #e2e8f0;
+  }
+
+  .status-box.pause-alert {
+    border-left-color: var(--emerald);
+    background: rgba(6, 78, 59, 0.35);
+    color: #d1fae5;
+  }
+
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .toggle-btn {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 9px;
+    padding: 7px 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .toggle-btn.on {
+    background: rgba(99, 102, 241, 0.22);
+    border-color: rgba(129, 140, 248, 0.6);
+    color: #e0e7ff;
+  }
+
+  .toggle-btn.on-amber {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(251, 191, 36, 0.6);
+    color: #fef3c7;
+  }
+
+  .toggle-btn.full-span {
+    grid-column: span 2;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  .obs-table {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .obs-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+  }
+
+  .obs-row:last-child {
+    border-bottom: none;
+  }
+
+  .obs-key {
+    color: var(--muted);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .obs-val {
+    color: #f8fafc;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .obs-prompt {
+    font-size: 0.78rem;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px dashed rgba(251, 191, 36, 0.4);
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.45;
+  }
+
+  .theory-text {
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+
+  @media (max-width: 1020px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+      padding: 10px 10px 85px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- LEFT: SIMULATION -->
+  <section class="sim-panel">
+    <div class="sim-header">
+      <div class="title-block">
+        <div class="main-title">
+          <span class="live-dot"></span>
+          <span>NCERT આકૃતિ 9.13 : પ્રિઝમમાં પૂર્ણ આંતરિક પરાવર્તન (TIR)</span>
+        </div>
+        <div class="sub-title" id="simSubtitle">(a) પ્રકાશના કિરણોને 90° ના કોણે વાંકા વાળતો કાટકોણ પ્રિઝમ</div>
+      </div>
+
+      <div class="medium-bar">
+        <label for="mediumSelect">માધ્યમ (n):</label>
+        <select id="mediumSelect">
+          <option value="1.50" selected>1.50 (કાચ - Glass)</option>
+          <option value="1.33">1.33 (પાણી - Water)</option>
+        </select>
+        <span>ક્રાંતિકોણ (i<sub>c</sub>): <span class="ic-badge" id="icDisplay">41.8°</span></span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="simCanvas"></canvas>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-item"><span class="swatch-line" style="background:#38bdf8;"></span><span>કિરણ 1 (B માંથી)</span></div>
+      <div class="legend-item"><span class="swatch-line" style="background:#fbbf24;"></span><span>કિરણ 2 (A માંથી)</span></div>
+      <div class="legend-item"><span class="swatch-box" style="background:#34d399;"></span><span>વસ્તુ (AB)</span></div>
+      <div class="legend-item"><span class="swatch-box" style="background:#fb7185;"></span><span>પ્રતિબિંબ (A'B')</span></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: CONTROLS -->
+  <aside class="ctrl-panel">
+    <!-- Prism Selector -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span>૧. પ્રિઝમનો પ્રકાર પસંદ કરો:</span>
+        <span class="pill-tag">ધોરણ 12 NCERT</span>
+      </div>
+      <div class="prism-grid">
+        <button class="prism-btn active" data-prism="a">
+          <strong>આકૃતિ (a)</strong>
+          <span>90° વળાંક</span>
+        </button>
+        <button class="prism-btn" data-prism="b">
+          <strong>આકૃતિ (b)</strong>
+          <span>180° વળાંક</span>
+        </button>
+        <button class="prism-btn" data-prism="c">
+          <strong>આકૃતિ (c)</strong>
+          <span>ઉલટું પ્રતિબિંબ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sequential Ray Firing -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span>૨. વારાફરતી પ્રકાશનું કિરણ આપાત કરો:</span>
+        <span class="pill-tag pill-amber" id="stepBadge">પગલું 0 / 2</span>
+      </div>
+
+      <button class="ray-btn ray-btn-1" id="btnRay1">
+        <span>① કિરણ 1 આપાત કરો (B માંથી)</span>
+        <span class="ray-badge">B → B'</span>
+      </button>
+
+      <button class="ray-btn ray-btn-2" id="btnRay2">
+        <span>② કિરણ 2 આપાત કરો (A માંથી)</span>
+        <span class="ray-badge">A → A'</span>
+      </button>
+
+      <div class="action-row">
+        <button class="act-btn btn-both" id="btnBoth">⚡ બંને સાથે</button>
+        <button class="act-btn btn-pause" id="btnPause">⏸ થોભો</button>
+        <button class="act-btn btn-reset" id="btnReset">↺ રીસેટ</button>
+      </div>
+
+      <div class="status-box" id="statusBox">
+        કિરણ 1 આપાત કરવા ઉપરનું વાદળી બટન દબાવો.
+      </div>
+    </div>
+
+    <!-- Classroom Options & Slider -->
+    <div class="section-card">
+      <div class="toggle-grid">
+        <button class="toggle-btn on" id="btnNormals">✓ લંબ અને ખૂણા</button>
+        <button class="toggle-btn" id="btnSlow">🐢 ધીમી ગતિ: બંધ</button>
+        <button class="toggle-btn on-amber full-span" id="btnAutoPause">🛑 સપાટી પર આપમેળે અટકો: ચાલુ</button>
+      </div>
+      <div class="slider-row">
+        <label for="objSlider">વસ્તુ AB નું સ્થાન:</label>
+        <input type="range" id="objSlider" min="-18" max="18" value="0" step="1" />
+      </div>
+    </div>
+
+    <!-- NCERT Image Observation Box -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span>પ્રતિબિંબનું અવલોકન (NCERT 9.13)</span>
+        <span class="pill-tag" id="obsStatusPill">અનુમાન કરો</span>
+      </div>
+      <div id="obsContent"></div>
+    </div>
+
+    <!-- Theory Box -->
+    <div class="section-card">
+      <div class="sec-head">
+        <span id="theoryTitle">સિદ્ધાંત અને અવલોકન (આકૃતિ 9.13 a)</span>
+        <span class="pill-tag" id="condBadge">i = 45° > i_c</span>
+      </div>
+      <div class="theory-text" id="theoryText"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function() {
+  const LOGICAL_W = 720;
+  const LOGICAL_H = 500;
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // UI Elements
+  const simSubtitle = document.getElementById('simSubtitle');
+  const mediumSelect = document.getElementById('mediumSelect');
+  const icDisplay = document.getElementById('icDisplay');
+  const stepBadge = document.getElementById('stepBadge');
+  const btnRay1 = document.getElementById('btnRay1');
+  const btnRay2 = document.getElementById('btnRay2');
+  const btnBoth = document.getElementById('btnBoth');
+  const btnPause = document.getElementById('btnPause');
+  const btnReset = document.getElementById('btnReset');
+  const statusBox = document.getElementById('statusBox');
+  const btnNormals = document.getElementById('btnNormals');
+  const btnSlow = document.getElementById('btnSlow');
+  const btnAutoPause = document.getElementById('btnAutoPause');
+  const objSlider = document.getElementById('objSlider');
+  const obsStatusPill = document.getElementById('obsStatusPill');
+  const obsContent = document.getElementById('obsContent');
+  const theoryTitle = document.getElementById('theoryTitle');
+  const condBadge = document.getElementById('condBadge');
+  const theoryText = document.getElementById('theoryText');
+  const prismBtns = document.querySelectorAll('.prism-btn');
+
+  // Simulation State
+  const state = {
+    prism: 'a',          // 'a', 'b', 'c'
+    n: 1.50,             // 1.50 Glass, 1.33 Water
+    showNormals: true,
+    slowMotion: false,
+    autoPause: true,
+    paused: false,
+    pauseReason: '',
+    objOffset: 0,        // safe slider offset
+    rays: [
+      { active: false, progress: 0, done: false, pauseIdx: 0 }, // Ray 1 (from B)
+      { active: false, progress: 0, done: false, pauseIdx: 0 }  // Ray 2 (from A)
+    ]
+  };
+
+  function getIcDeg() {
+    return Math.asin(1 / state.n) * RAD;
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = LOGICAL_W * dpr;
+    canvas.height = LOGICAL_H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // Geometry & Ray Physics Calculation
+  function computeScene() {
+    const n = state.n;
+    const ic = getIcDeg();
+    const off = state.objOffset;
+
+    if (state.prism === 'a') {
+      // Right-angle 45-90-45 prism: 90° bend
+      // Vertices: Top-Left (270, 80), Bottom-Left (270, 340), Bottom-Right (530, 340)
+      const V0 = { x: 270, y: 80 };
+      const V1 = { x: 270, y: 340 };
+      const V2 = { x: 530, y: 340 };
+      const objX = 140;
+      const yB = 165 + off;
+      const yA = 235 + off;
+
+      const buildRay = (yStart, color, name) => {
+        const pts = [{ x: objX, y: yStart }];
+        const events = [];
+        // Hit left vertical face at x = 270 (normal incidence)
+        // Hit hypotenuse x - 270 = y - 80 => x = 270 + (yStart - 80)
+        const hitX = 270 + (yStart - 80);
+        const hitY = yStart;
+        pts.push({ x: hitX, y: hitY });
+
+        // Normal to hypotenuse points inward (-1, 1)/sqrt(2) and outward (1, -1)/sqrt(2)
+        // Incident vector: (1, 0), inward normal: (-cos45, sin45) -> angle = 135 deg
+        const isTIR = 45 > ic;
+        let endPt;
+        if (isTIR) {
+          events.push({
+            pt: { x: hitX, y: hitY },
+            segIndex: 1,
+            normalAngle: 135 * DEG, // inward normal
+            incAngleVec: 180 * DEG, // pointing back toward source
+            outAngleVec: 90 * DEG,  // pointing down
+            iDeg: 45,
+            rDeg: 45,
+            isTIR: true,
+            label: 'સપાટી પર આપાતકોણ i = 45° > ic છે. હવે કિરણ કઈ બાજુ જશે?'
+          });
+          // Exits bottom face at y = 340, continues to y = 435
+          endPt = { x: hitX, y: 435 };
+          pts.push(endPt);
+        } else {
+          // Refracts out into air: sin(r) = n * sin(45)
+          const sinR = Math.min(0.999, n * Math.sin(45 * DEG));
+          const rDeg = Math.asin(sinR) * RAD;
+          // Outward normal angle is -45 deg (315 deg)
+          // Incident goes right (0 deg), which is +45 deg from outward normal (-45 deg)
+          // Refracted ray is at -45 deg + rDeg
+          const outAng = (-45 + rDeg) * DEG;
+          events.push({
+            pt: { x: hitX, y: hitY },
+            segIndex: 1,
+            normalAngle: 135 * DEG,
+            incAngleVec: 180 * DEG,
+            outAngleVec: outAng,
+            iDeg: 45,
+            rDeg: rDeg,
+            isTIR: false,
+            label: 'પાણી માટે i = 45° < ic (48.8°) છે. શું પૂર્ણ આંતરિક પરાવર્તન થશે?'
+          });
+          endPt = { x: hitX + Math.cos(outAng) * 145, y: hitY + Math.sin(outAng) * 145 };
+          pts.push(endPt);
+        }
+
+        return { pts, events, color, name, isTIR, endPt };
+      };
+
+      const ray1 = buildRay(yB, '#38bdf8', 'B');
+      const ray2 = buildRay(yA, '#fbbf24', 'A');
+      return {
+        vertices: [V0, V1, V2],
+        corners: [
+          { v: V0, prev: V2, next: V1, deg: 45, isRight: false },
+          { v: V1, prev: V0, next: V2, deg: 90, isRight: true },
+          { v: V2, prev: V1, next: V0, deg: 45, isRight: false }
+        ],
+        obj: { A: { x: objX, y: yA }, B: { x: objX, y: yB } },
+        rays: [ray1, ray2],
+        imageValid: 45 > ic,
+        img: { A: ray2.endPt, B: ray1.endPt }
+      };
+    }
+
+    if (state.prism === 'b') {
+      // 180° bending prism: vertical hypotenuse on left, 90° vertex on right
+      const V0 = { x: 380, y: 75 };   // top 45°
+      const V1 = { x: 555, y: 250 };  // right 90°
+      const V2 = { x: 380, y: 425 };  // bottom 45°
+      const objX = 165;
+      const yB = 138 + off * 0.7;
+      const yA = 198 + off * 0.7;
+
+      const buildRay = (yStart, color, name) => {
+        const pts = [{ x: objX, y: yStart }];
+        const events = [];
+        // Top-right face: from (380, 75) to (555, 250) => x = 380 + (y - 75)
+        const h1x = 380 + (yStart - 75);
+        const h1y = yStart;
+        pts.push({ x: h1x, y: h1y });
+
+        const isTIR = 45 > ic;
+        if (isTIR) {
+          events.push({
+            pt: { x: h1x, y: h1y },
+            segIndex: 1,
+            normalAngle: 135 * DEG,
+            incAngleVec: 180 * DEG,
+            outAngleVec: 90 * DEG,
+            iDeg: 45,
+            rDeg: 45,
+            isTIR: true,
+            label: 'પ્રથમ સપાટી પર i = 45° > ic છે. હવે કિરણ કઈ દિશામાં વળશે?'
+          });
+          // Travels straight down to bottom-right face: from (555, 250) to (380, 425)
+          // y = 425 - (x - 380)
+          const h2x = h1x;
+          const h2y = 425 - (h1x - 380);
+          pts.push({ x: h2x, y: h2y });
+
+          events.push({
+            pt: { x: h2x, y: h2y },
+            segIndex: 2,
+            normalAngle: 225 * DEG, // inward normal points up-left
+            incAngleVec: 270 * DEG, // back up
+            outAngleVec: 180 * DEG, // exits left
+            iDeg: 45,
+            rDeg: 45,
+            isTIR: true,
+            label: 'બીજી સપાટી પર પણ i = 45° > ic છે. હવે કિરણ કઈ બાજુ પાછું ફરશે?'
+          });
+
+          const endPt = { x: objX, y: h2y };
+          pts.push(endPt);
+          return { pts, events, color, name, isTIR: true, endPt };
+        } else {
+          const sinR = Math.min(0.999, n * Math.sin(45 * DEG));
+          const rDeg = Math.asin(sinR) * RAD;
+          const outAng = (-45 + rDeg) * DEG;
+          events.push({
+            pt: { x: h1x, y: h1y },
+            segIndex: 1,
+            normalAngle: 135 * DEG,
+            incAngleVec: 180 * DEG,
+            outAngleVec: outAng,
+            iDeg: 45,
+            rDeg: rDeg,
+            isTIR: false,
+            label: 'પાણી માટે i = 45° < ic (48.8°) છે. કિરણ બહાર વક્રીભવન પામશે!'
+          });
+          const endPt = { x: h1x + Math.cos(outAng) * 125, y: h1y + Math.sin(outAng) * 125 };
+          pts.push(endPt);
+          return { pts, events, color, name, isTIR: false, endPt };
+        }
+      };
+
+      const ray1 = buildRay(yB, '#38bdf8', 'B');
+      const ray2 = buildRay(yA, '#fbbf24', 'A');
+      return {
+        vertices: [V0, V1, V2],
+        corners: [
+          { v: V0, prev: V2, next: V1, deg: 45, isRight: false },
+          { v: V1, prev: V0, next: V2, deg: 90, isRight: true },
+          { v: V2, prev: V1, next: V0, deg: 45, isRight: false }
+        ],
+        obj: { A: { x: objX, y: yA }, B: { x: objX, y: yB } },
+        rays: [ray1, ray2],
+        imageValid: 45 > ic,
+        img: { A: ray2.endPt, B: ray1.endPt }
+      };
+    }
+
+    // Figure (c): Inverting Trapezoidal Prism (45° base angles)
+    // Base y = 335, Top y = 185, Height = 150
+    // Left base V3=(175, 335), Left top V0=(325, 185), Right top V1=(425, 185), Right base V2=(575, 335)
+    // Wait: let's make sure rays entering horizontally refract to base and hit right face cleanly!
+    const baseY = 335;
+    const topY = 185;
+    const V3 = { x: 165, y: baseY };
+    const V0 = { x: 315, y: topY };
+    const V1 = { x: 405, y: topY };
+    const V2 = { x: 555, y: baseY };
+    const objX = 72;
+    const yB = 248 + off * 0.55;
+    const yA = 294 + off * 0.55;
+
+    const buildRayC = (yStart, color, name) => {
+      const pts = [{ x: objX, y: yStart }];
+      const events = [];
+
+      // Left face: from V3(165, 335) to V0(315, 185) => x = 165 + (335 - y)
+      const h1x = 165 + (baseY - yStart);
+      const h1y = yStart;
+      pts.push({ x: h1x, y: h1y });
+
+      // Incident horizontally right (0 deg).
+      // Left face outward normal points up-left (-135 deg = 225 deg). Inward normal points down-right (45 deg).
+      // i1 = 45 deg. Snell's law: sin(r1) = sin(45) / n
+      const r1Deg = Math.asin(Math.sin(45 * DEG) / n) * RAD;
+      // Refracted direction inside prism: 45 deg - r1Deg (below horizontal, i.e. positive y in canvas!)
+      const dir1Ang = (45 - r1Deg) * DEG;
+
+      events.push({
+        pt: { x: h1x, y: h1y },
+        segIndex: 1,
+        normalAngle: 225 * DEG, // outward normal (for i1)
+        inwardNormal: 45 * DEG,
+        incAngleVec: 180 * DEG,
+        outAngleVec: dir1Ang,
+        iDeg: 45,
+        rDeg: r1Deg,
+        isTIR: false,
+        isRefractIn: true,
+        label: 'સપાટી ૧ (હવા → કાચ): આપાતકોણ i₁ = 45° છે. કિરણ લંબ તરફ કઈ બાજુ વળશે?'
+      });
+
+      // Intersect with base y = baseY
+      const dx1 = (baseY - h1y) / Math.tan(dir1Ang);
+      const h2x = h1x + dx1;
+      const h2y = baseY;
+      pts.push({ x: h2x, y: h2y });
+
+      // At base (horizontal), inward normal points UP (-90 deg = 270 deg).
+      // Incident ray comes at angle dir1Ang below horizontal => angle with vertical normal is 90 - (45 - r1) = 45 + r1
+      const i2Deg = 45 + r1Deg;
+      const isTIR2 = i2Deg > ic;
+      const dir2Ang = -dir1Ang; // reflected upward-right symmetrically
+
+      events.push({
+        pt: { x: h2x, y: h2y },
+        segIndex: 2,
+        normalAngle: 270 * DEG, // inward normal (up)
+        incAngleVec: Math.PI + dir1Ang, // back toward h1
+        outAngleVec: dir2Ang,
+        iDeg: i2Deg,
+        rDeg: i2Deg,
+        isTIR: isTIR2,
+        label: `સપાટી ૨ (તળિયું): આપાતકોણ i₂ = ${i2Deg.toFixed(1)}° > ic (${ic.toFixed(1)}°) છે. હવે શું થશે?`
+      });
+
+      // Intersect reflected ray from (h2x, baseY) at angle dir2Ang (negative) with right face
+      // Right face goes from V1(405, 185) to V2(555, 335): x - 405 = y - 185 => x - y = 220
+      // Ray: x = h2x + t*cos(dir2Ang), y = baseY + t*sin(dir2Ang)
+      // (h2x + t*c) - (baseY + t*s) = 220 => t*(c - s) = 220 - h2x + baseY
+      const c2 = Math.cos(dir2Ang);
+      const s2 = Math.sin(dir2Ang);
+      const t3 = (220 - h2x + baseY) / (c2 - s2);
+      const h3x = h2x + t3 * c2;
+      const h3y = baseY + t3 * s2;
+      pts.push({ x: h3x, y: h3y });
+
+      // At right face, outward normal points up-right (-45 deg = 315 deg), inward normal points down-left (135 deg)
+      // Angle of incidence inside glass is i3 = r1Deg, refracts out horizontally at r3 = 45 deg!
+      events.push({
+        pt: { x: h3x, y: h3y },
+        segIndex: 3,
+        normalAngle: 135 * DEG, // inward normal
+        outwardNormal: 315 * DEG,
+        incAngleVec: Math.PI + dir2Ang,
+        outAngleVec: 0, // exits horizontally right!
+        iDeg: r1Deg,
+        rDeg: 45,
+        isTIR: false,
+        isRefractOut: true,
+        label: `સપાટી ૩ (કાચ → હવા): આપાતકોણ i₃ = ${r1Deg.toFixed(1)}° છે. હવે કિરણ બહાર કઈ દિશામાં નીકળશે?`
+      });
+
+      const endPt = { x: 648, y: h3y };
+      pts.push(endPt);
+
+      return { pts, events, color, name, isTIR: isTIR2, endPt };
+    };
+
+    const ray1 = buildRayC(yB, '#38bdf8', 'B');
+    const ray2 = buildRayC(yA, '#fbbf24', 'A');
+    return {
+      vertices: [V0, V1, V2, V3],
+      corners: [
+        { v: V3, prev: V0, next: V2, deg: 45, isRight: false },
+        { v: V2, prev: V3, next: V1, deg: 45, isRight: false }
+      ],
+      obj: { A: { x: objX, y: yA }, B: { x: objX, y: yB } },
+      rays: [ray1, ray2],
+      imageValid: true,
+      img: { A: ray2.endPt, B: ray1.endPt }
+    };
+  }
+
+  // Segment lengths helper
+  function getPathMetrics(pts) {
+    const segLens = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      segLens.push(len);
+      total += len;
+    }
+    const cum = [0];
+    for (let i = 0; i < segLens.length; i++) cum.push(cum[i] + segLens[i]);
+    return { segLens, cum, total };
+  }
+
+  // Drawing Helpers
+  function drawGrid() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+    ctx.lineWidth = 1;
+    const step = 28;
+    for (let x = 0; x <= LOGICAL_W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, LOGICAL_H); ctx.stroke();
+    }
+    for (let y = 0; y <= LOGICAL_H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LOGICAL_W, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPrism(scene) {
+    const verts = scene.vertices;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(verts[0].x, verts[0].y);
+    for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(verts[0].x, verts[0].y, verts[verts.length - 1].x, verts[verts.length - 1].y);
+    if (state.n > 1.4) {
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+      grad.addColorStop(1, 'rgba(14, 165, 233, 0.07)');
+    } else {
+      grad.addColorStop(0, 'rgba(45, 212, 191, 0.16)');
+      grad.addColorStop(1, 'rgba(20, 184, 166, 0.07)');
+    }
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.strokeStyle = state.n > 1.4 ? 'rgba(125, 211, 252, 0.85)' : 'rgba(94, 234, 212, 0.85)';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Draw corner arcs / right-angle symbols
+    scene.corners.forEach(c => {
+      const a1 = Math.atan2(c.prev.y - c.v.y, c.prev.x - c.v.x);
+      const a2 = Math.atan2(c.next.y - c.v.y, c.next.x - c.v.x);
+      let diff = a2 - a1;
+      while (diff <= -Math.PI) diff += 2 * Math.PI;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+
+      const u1 = { x: Math.cos(a1), y: Math.sin(a1) };
+      const u2 = { x: Math.cos(a2), y: Math.sin(a2) };
+      const midAngle = a1 + diff / 2;
+
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.65)';
+      ctx.lineWidth = 1.4;
+
+      if (c.isRight) {
+        const s = 14;
+        ctx.beginPath();
+        ctx.moveTo(c.v.x + u1.x * s, c.v.y + u1.y * s);
+        ctx.lineTo(c.v.x + (u1.x + u2.x) * s, c.v.y + (u1.y + u2.y) * s);
+        ctx.lineTo(c.v.x + u2.x * s, c.v.y + u2.y * s);
+        ctx.stroke();
+        drawPillLabel(c.v.x + Math.cos(midAngle) * 32, c.v.y + Math.sin(midAngle) * 32, '90°', '#cbd5e1', 'rgba(15,23,42,0.75)');
+      } else {
+        const r = 24;
+        ctx.beginPath();
+        ctx.arc(c.v.x, c.v.y, r, a1, a2, diff < 0);
+        ctx.stroke();
+        drawPillLabel(c.v.x + Math.cos(midAngle) * 44, c.v.y + Math.sin(midAngle) * 44, '45°', '#cbd5e1', 'rgba(15,23,42,0.75)');
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawPillLabel(x, y, text, color, bg = 'rgba(7, 13, 25, 0.88)', border = 'rgba(148,163,184,0.3)') {
+    ctx.save();
+    ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+    const w = ctx.measureText(text).width + 10;
+    const h = 18;
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  function drawArrowVector(p1, p2, color, labelStart, labelEnd, heightText, isHorizontal = false) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+
+    // Arrowhead at p2
+    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    const head = 10;
+    ctx.beginPath();
+    ctx.moveTo(p2.x, p2.y);
+    ctx.lineTo(p2.x - head * Math.cos(ang - 0.42), p2.y - head * Math.sin(ang - 0.42));
+    ctx.lineTo(p2.x - head * Math.cos(ang + 0.42), p2.y - head * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+
+    // Base dot at p1
+    ctx.beginPath();
+    ctx.arc(p1.x, p1.y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Labels
+    if (!isHorizontal) {
+      const dir = p2.y < p1.y ? -1 : 1;
+      drawPillLabel(p1.x, p1.y - dir * 16, labelStart, color);
+      drawPillLabel(p2.x, p2.y + dir * 16, labelEnd, color);
+      if (heightText) {
+        const midY = (p1.y + p2.y) / 2;
+        const sideX = p1.x < 350 ? p1.x - 42 : p1.x + 42;
+        drawPillLabel(sideX, midY, heightText, color, 'rgba(15,23,42,0.9)', color);
+      }
+    } else {
+      // Horizontal image (Figure a)
+      drawPillLabel(p1.x + 18, p1.y, labelStart, color);
+      drawPillLabel(p2.x - 18, p2.y, labelEnd, color);
+      if (heightText) {
+        drawPillLabel((p1.x + p2.x) / 2, p1.y + 22, heightText, color, 'rgba(15,23,42,0.9)', color);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawAngleArc(cx, cy, a1, a2, radius, color, labelText, labelDist) {
+    let diff = a2 - a1;
+    while (diff <= -Math.PI) diff += 2 * Math.PI;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, a1, a2, diff < 0);
+    ctx.stroke();
+
+    const mid = a1 + diff / 2;
+    const lx = cx + Math.cos(mid) * labelDist;
+    const ly = cy + Math.sin(mid) * labelDist;
+    drawPillLabel(lx, ly, labelText, color, 'rgba(7,13,25,0.92)', color);
+    ctx.restore();
+  }
+
+  function drawChevron(x, y, ang, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(5, 0);
+    ctx.lineTo(-4, -3.8);
+    ctx.lineTo(-2, 0);
+    ctx.lineTo(-4, 3.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRayAndEvents(rayData, rayState, rayIdx) {
+    if (!rayState.active) return;
+
+    const { pts, events, color } = rayData;
+    const { cum, total } = getPathMetrics(pts);
+    const curDist = rayState.progress * total;
+
+    // 1. Draw continuous sleek optical beam up to curDist
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const tracePath = () => {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (curDist >= cum[i + 1]) {
+          ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+        } else if (curDist > cum[i]) {
+          const frac = (curDist - cum[i]) / (cum[i + 1] - cum[i]);
+          const nx = pts[i].x + (pts[i + 1].x - pts[i].x) * frac;
+          const ny = pts[i].y + (pts[i + 1].y - pts[i].y) * frac;
+          ctx.lineTo(nx, ny);
+          break;
+        }
+      }
+    };
+
+    // Soft outer glow
+    tracePath();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 6.5;
+    ctx.stroke();
+
+    // Crisp laser core
+    tracePath();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+
+    // Directional chevrons on completed/active segments
+    for (let i = 0; i < pts.length - 1; i++) {
+      const segLen = cum[i + 1] - cum[i];
+      const drawnLen = Math.min(segLen, Math.max(0, curDist - cum[i]));
+      if (drawnLen > 24) {
+        const ang = Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x);
+        const midFrac = (drawnLen * 0.52) / segLen;
+        const mx = pts[i].x + (pts[i + 1].x - pts[i].x) * midFrac;
+        const my = pts[i].y + (pts[i + 1].y - pts[i].y) * midFrac;
+        drawChevron(mx, my, ang, color);
+      }
+    }
+    ctx.restore();
+
+    // 2. Draw impact-triggered normals & angle arcs
+    if (state.showNormals) {
+      events.forEach((ev) => {
+        const eventDist = cum[ev.segIndex];
+        if (curDist < eventDist - 0.5) return; // Not reached yet!
+
+        const passed = curDist > eventDist + 6; // Has continued past the surface
+
+        // Draw dashed normal through ev.pt
+        const nAng = ev.normalAngle;
+        const lenIn = 46;
+        const lenOut = 42;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ev.pt.x - Math.cos(nAng) * lenOut, ev.pt.y - Math.sin(nAng) * lenOut);
+        ctx.lineTo(ev.pt.x + Math.cos(nAng) * lenIn, ev.pt.y + Math.sin(nAng) * lenIn);
+        ctx.stroke();
+        ctx.restore();
+
+        // Label 'લંબ' on Ray 1's first event only to avoid clutter
+        if (rayIdx === 0 && ev.segIndex === 1) {
+          const lx = ev.pt.x - Math.cos(nAng) * (lenOut + 14);
+          const ly = ev.pt.y - Math.sin(nAng) * (lenOut + 14);
+          drawPillLabel(lx, ly, 'લંબ', '#e2e8f0', 'rgba(15,23,42,0.85)');
+        }
+
+        // Incidence angle arc (always shown upon impact)
+        const arcR = rayIdx === 0 ? 18 : 15;
+        const lblD = rayIdx === 0 ? 39 : 35;
+        const iLabel = `i=${ev.iDeg.toFixed(ev.iDeg % 1 === 0 ? 0 : 1)}°`;
+        drawAngleArc(ev.pt.x, ev.pt.y, nAng, ev.incAngleVec, arcR, color, iLabel, lblD);
+
+        // Reflection / Refraction angle arc (shown ONLY after ray continues past surface)
+        if (passed) {
+          let refNormal = nAng;
+          if (ev.isRefractIn) refNormal = ev.inwardNormal;
+          else if (ev.isRefractOut) refNormal = ev.outwardNormal;
+          else if (!ev.isTIR) refNormal = nAng + Math.PI; // outward normal for refracted ray in (a)/(b)
+
+          const rLabel = `r=${ev.rDeg.toFixed(ev.rDeg % 1 === 0 ? 0 : 1)}°`;
+          drawAngleArc(ev.pt.x, ev.pt.y, refNormal, ev.outAngleVec, arcR, color, rLabel, lblD);
+        }
+      });
+    }
+
+    // Endpoint dot when ray finishes
+    if (rayState.done && rayData.isTIR) {
+      ctx.save();
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(rayData.endPt.x, rayData.endPt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      // If only Ray 1 finished, show B'
+      if (rayIdx === 0 && !state.rays[1].done) {
+        drawPillLabel(rayData.endPt.x - 18, rayData.endPt.y, "B'", '#fb7185');
+      } else if (rayIdx === 1 && !state.rays[0].done) {
+        drawPillLabel(rayData.endPt.x + 18, rayData.endPt.y, "A'", '#fb7185');
+      }
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    const scene = computeScene();
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+    drawGrid();
+    drawPrism(scene);
+
+    // Draw Object AB
+    drawArrowVector(scene.obj.A, scene.obj.B, '#34d399', 'A', 'B', 'h = 4.0 cm', false);
+
+    // Draw Rays
+    drawRayAndEvents(scene.rays[0], state.rays[0], 0);
+    drawRayAndEvents(scene.rays[1], state.rays[1], 1);
+
+    // Draw full Image A'B' only when both rays finish and TIR formed an image
+    if (state.rays[0].done && state.rays[1].done && scene.imageValid) {
+      const isHoriz = state.prism === 'a';
+      drawArrowVector(scene.img.A, scene.img.B, '#fb7185', "A'", "B'", "h' = 4.0 cm", isHoriz);
+    }
+  }
+
+  // UI Synchronization
+  function updateUI() {
+    const ic = getIcDeg();
+    icDisplay.textContent = `${ic.toFixed(1)}°`;
+
+    const subtitles = {
+      a: '(a) પ્રકાશના કિરણોને 90° ના કોણે વાંકા વાળતો કાટકોણ પ્રિઝમ',
+      b: '(b) પ્રકાશના કિરણોને 180° ના કોણે પાછા વાળતો પ્રિઝમ',
+      c: '(c) સાઈઝ બદલ્યા વિના પ્રતિબિંબ ઉલટું કરતો સમલંબ પ્રિઝમ'
+    };
+    simSubtitle.textContent = subtitles[state.prism];
+
+    const doneCount = (state.rays[0].done ? 1 : 0) + (state.rays[1].done ? 1 : 0);
+    stepBadge.textContent = `પગલું ${doneCount} / 2`;
+
+    // Pause button state
+    if (state.paused) {
+      btnPause.textContent = '▶ સ્ટાર્ટ';
+      btnPause.classList.add('paused-highlight');
+    } else {
+      btnPause.textContent = '⏸ થોભો';
+      btnPause.classList.remove('paused-highlight');
+    }
+
+    // Status box
+    if (state.paused && state.pauseReason) {
+      statusBox.className = 'status-box pause-alert';
+      statusBox.textContent = `🛑 ${state.pauseReason} (આગળ વધવા '▶ સ્ટાર્ટ' અથવા Space દબાવો)`;
+    } else {
+      statusBox.className = 'status-box';
+      if (doneCount === 0 && !state.rays[0].active && !state.rays[1].active) {
+        statusBox.textContent = 'કિરણ 1 આપાત કરવા ઉપરનું વાદળી બટન દબાવો.';
+      } else if (doneCount === 1) {
+        statusBox.textContent = state.rays[0].done
+          ? "કિરણ 1 દ્વારા B' બિંદુ મળ્યું — હવે કિરણ 2 આપાત કરો."
+          : "કિરણ 2 દ્વારા A' બિંદુ મળ્યું — હવે કિરણ 1 આપાત કરો.";
+      } else if (doneCount === 2) {
+        statusBox.textContent = (state.prism !== 'c' && state.n < 1.42)
+          ? 'પાણી માટે i < ic હોવાથી પૂર્ણ આંતરિક પરાવર્તન થતું નથી; કિરણો બહાર વક્રીભવન પામ્યા!'
+          : "પૂર્ણ: બંને કિરણો દ્વારા સંપૂર્ણ પ્રતિબિંબ A'B' રચાયું!";
+      } else {
+        statusBox.textContent = 'પ્રકાશનું કિરણ પ્રિઝમ તરફ આગળ વધી રહ્યું છે...';
+      }
+    }
+
+    // Observation Box (NCERT 9.13)
+    const isWaterNoTIR = (state.prism !== 'c' && state.n < 1.42);
+    if (doneCount < 2) {
+      obsStatusPill.textContent = 'અનુમાન કરો';
+      obsContent.innerHTML = `<div class="obs-prompt">💡 બંને કિરણો આપાત થાય તે પહેલાં વિદ્યાર્થીઓને પૂછો: <strong>પ્રતિબિંબની ઊંચાઈ (h') અને પ્રકાર કેવો મળશે?</strong></div>`;
+    } else if (isWaterNoTIR) {
+      obsStatusPill.textContent = 'TIR નથી';
+      obsContent.innerHTML = `
+        <div class="obs-table">
+          <div class="obs-row"><span class="obs-key">સ્થિતિ:</span><span class="obs-val" style="color:#fda4af;">i = 45° &lt; i<sub>c</sub> (${ic.toFixed(1)}°)</span></div>
+          <div class="obs-row"><span class="obs-key">પરિણામ:</span><span class="obs-val">પૂર્ણ આંતરિક પરાવર્તન થતું નથી — પ્રતિબિંબ રચાતું નથી</span></div>
+        </div>`;
+    } else {
+      obsStatusPill.textContent = 'NCERT 9.13';
+      const dataMap = {
+        a: {
+          ray: 'કિરણો 90° ના કોણે વાંકા વળે છે',
+          img: 'મૂળ સાઈઝ જેટલું જ, 90° ના કોણે વળેલું પ્રતિબિંબ'
+        },
+        b: {
+          ray: 'કિરણો 180° ના કોણે પાછા વળે છે',
+          img: 'મૂળ સાઈઝ જેટલું જ અને ઉલટું (Inverted) પ્રતિબિંબ'
+        },
+        c: {
+          ray: 'કિરણોની દિશા બદલાતી નથી (વિચલન 0°)',
+          img: 'સાઈઝ બદલ્યા વિના માત્ર ઉલટું (Inverted) પ્રતિબિંબ'
+        }
+      };
+      const d = dataMap[state.prism];
+      obsContent.innerHTML = `
+        <div class="obs-table">
+          <div class="obs-row"><span class="obs-key">વસ્તુની ઊંચાઈ (h):</span><span class="obs-val" style="color:#34d399;">4.0 cm</span></div>
+          <div class="obs-row"><span class="obs-key">પ્રતિબિંબની ઊંચાઈ (h'):</span><span class="obs-val" style="color:#fb7185;">4.0 cm (h' = h)</span></div>
+          <div class="obs-row"><span class="obs-key">કિરણમાં ફેરફાર:</span><span class="obs-val">${d.ray}</span></div>
+          <div class="obs-row"><span class="obs-key">પ્રતિબિંબનો પ્રકાર:</span><span class="obs-val" style="color:#bae6fd;">${d.img}</span></div>
+        </div>`;
+    }
+
+    // Theory Box
+    theoryTitle.textContent = `સિદ્ધાંત અને અવલોકન (આકૃતિ 9.13 ${state.prism})`;
+    if (state.prism === 'a') {
+      condBadge.textContent = 45 > ic ? `i = 45° > ic (${ic.toFixed(1)}°)` : `i = 45° < ic (${ic.toFixed(1)}°)`;
+      theoryText.textContent = 'કાટકોણ સમદ્વિબાજુ પ્રિઝમ (45°-90°-45°) ની ઊભી સપાટી પર વસ્તુ AB માંથી કિરણો લંબરૂપે આપાત થતાં વિચલન પામ્યા વિના અંદર પ્રવેશે છે. અંદરની કર્ણ સપાટી પર આપાતકોણ 45° થાય છે, જે કાચના ક્રાંતિકોણ (41.8°) કરતાં મોટો હોવાથી પૂર્ણ આંતરિક પરાવર્તન (TIR) થઈ કિરણો 90° ના કોણે વળી બહાર નીકળે છે.';
+    } else if (state.prism === 'b') {
+      condBadge.textContent = 45 > ic ? `i = 45° > ic (${ic.toFixed(1)}°)` : `i = 45° < ic (${ic.toFixed(1)}°)`;
+      theoryText.textContent = 'જ્યારે પ્રકાશના કિરણો કર્ણ સપાટી પર લંબરૂપે આપાત થાય છે, ત્યારે વિચલન પામ્યા વિના અંદર પ્રવેશી બંને કાટખૂણો બનાવતી બાજુઓ પર વારાફરતી 45° ના આપાતકોણે અથડાય છે. બે વખત પૂર્ણ આંતરિક પરાવર્તન થઈ કિરણો 180° ના કોણે પાછા ફરે છે (દૂરબીનમાં ઉપયોગી).';
+    } else {
+      const r1 = Math.asin(Math.sin(45 * DEG) / state.n) * RAD;
+      const i2 = 45 + r1;
+      condBadge.textContent = `i₂ = ${i2.toFixed(1)}° > ic (${ic.toFixed(1)}°)`;
+      theoryText.textContent = 'સમલંબ પ્રિઝમ (Inverting Prism) ની ડાબી ઢળતી સપાટી પર સમાંતર કિરણો વક્રીભવન પામી તળિયાની આંતરિક સપાટી પર ક્રાંતિકોણ કરતાં મોટા ખૂણે આપાત થાય છે. તળિયેથી પૂર્ણ આંતરિક પરાવર્તન પામી જમણી સપાટીથી બહાર નીકળતાં પ્રતિબિંબની સાઈઝ બદલ્યા વિના તે ઉલટું બની જાય છે.';
+    }
+  }
+
+  // Animation Loop
+  let lastTime = performance.now();
+  function tick(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    if (!state.paused) {
+      const scene = computeScene();
+      const speed = state.slowMotion ? 0.17 : 0.42;
+
+      for (let idx = 0; idx < 2; idx++) {
+        const rs = state.rays[idx];
+        if (!rs.active || rs.done) continue;
+
+        const rd = scene.rays[idx];
+        const { cum, total } = getPathMetrics(rd.pts);
+        const prevProg = rs.progress;
+        let nextProg = Math.min(1, prevProg + speed * dt);
+
+        // Check Auto-Pause at surface events
+        if (state.autoPause && rs.pauseIdx < rd.events.length) {
+          const ev = rd.events[rs.pauseIdx];
+          const evProg = cum[ev.segIndex] / total;
+          if (prevProg < evProg && nextProg >= evProg) {
+            rs.progress = evProg;
+            rs.pauseIdx++;
+            state.paused = true;
+            state.pauseReason = ev.label;
+            updateUI();
+            break;
+          }
+        }
+
+        rs.progress = nextProg;
+        if (rs.progress >= 1) {
+          rs.progress = 1;
+          rs.done = true;
+          updateUI();
+        }
+      }
+    }
+
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  // Actions
+  function resetRays() {
+    state.paused = false;
+    state.pauseReason = '';
+    state.rays.forEach(r => {
+      r.active = false;
+      r.progress = 0;
+      r.done = false;
+      r.pauseIdx = 0;
+    });
+    updateUI();
+  }
+
+  function fireRay(idx) {
+    const r = state.rays[idx];
+    r.active = true;
+    r.progress = 0;
+    r.done = false;
+    r.pauseIdx = 0;
+    state.paused = false;
+    state.pauseReason = '';
+    updateUI();
+  }
+
+  function togglePause() {
+    const anyRunning = state.rays.some(r => r.active && !r.done);
+    if (!anyRunning && !state.paused) return;
+    state.paused = !state.paused;
+    if (!state.paused) state.pauseReason = '';
+    updateUI();
+  }
+
+  // Event Listeners
+  prismBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      prismBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.prism = btn.dataset.prism;
+      objSlider.value = 0;
+      state.objOffset = 0;
+      resetRays();
+    });
+  });
+
+  mediumSelect.addEventListener('change', () => {
+    state.n = parseFloat(mediumSelect.value);
+    resetRays();
+  });
+
+  btnRay1.addEventListener('click', () => fireRay(0));
+  btnRay2.addEventListener('click', () => fireRay(1));
+  btnBoth.addEventListener('click', () => {
+    fireRay(0);
+    fireRay(1);
+  });
+  btnPause.addEventListener('click', togglePause);
+  btnReset.addEventListener('click', resetRays);
+
+  btnNormals.addEventListener('click', () => {
+    state.showNormals = !state.showNormals;
+    btnNormals.classList.toggle('on', state.showNormals);
+    btnNormals.textContent = state.showNormals ? '✓ લંબ અને ખૂણા' : '✕ લંબ અને ખૂણા';
+  });
+
+  btnSlow.addEventListener('click', () => {
+    state.slowMotion = !state.slowMotion;
+    btnSlow.classList.toggle('on', state.slowMotion);
+    btnSlow.textContent = state.slowMotion ? '🐢 ધીમી ગતિ: ચાલુ' : '🐢 ધીમી ગતિ: બંધ';
+  });
+
+  btnAutoPause.addEventListener('click', () => {
+    state.autoPause = !state.autoPause;
+    btnAutoPause.classList.toggle('on-amber', state.autoPause);
+    btnAutoPause.textContent = state.autoPause
+      ? '🛑 સપાટી પર આપમેળે અટકો: ચાલુ'
+      : '🛑 સપાટી પર આપમેળે અટકો: બંધ';
+  });
+
+  objSlider.addEventListener('input', () => {
+    state.objOffset = parseInt(objSlider.value, 10);
+    render();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && document.activeElement.tagName !== 'SELECT') {
+      e.preventDefault();
+      togglePause();
+    }
+  });
+
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
