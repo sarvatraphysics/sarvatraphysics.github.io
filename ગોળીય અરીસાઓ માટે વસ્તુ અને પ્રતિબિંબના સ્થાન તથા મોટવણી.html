@@ -32,17 +32,12 @@
       gap: 6px;
     }
 
-    /* Strict single-screen 100dvh lock on desktop/laptop/smartboard (>= 900px) */
+    /* Single-screen fit for simulation controls & calculation (>= 900px); header may scroll above if needed */
     @media (min-width: 900px) {
-      html, body {
-        height: 100dvh;
-        overflow: hidden;
-      }
       .container {
-        height: 100dvh;
+        min-height: 100dvh;
         padding: 6px 12px;
         gap: 6px;
-        overflow: hidden;
       }
     }
 
@@ -227,14 +222,47 @@
       transform: scale(0.98);
     }
 
+    .btn-proceed {
+      background: #d97706;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 1px 5px rgba(217, 119, 6, 0.35);
+      animation: pulseProceed 1.35s infinite;
+    }
+
+    .btn-proceed:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+      animation: none;
+    }
+
+    .btn-proceed:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    @keyframes pulseProceed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(217, 119, 6, 0); }
+    }
+
     /* Cartesian Sign Convention Toggle Button */
     .btn-cartesian {
       background: #f8fafc;
       color: #0f172a;
       border: 1.5px solid #94a3b8;
       border-radius: 999px;
-      padding: 3.5px 10px;
-      font-size: 0.73rem;
+      padding: 3.5px 9px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -270,6 +298,13 @@
       color: #334155;
       cursor: pointer;
       user-select: none;
+    }
+
+    .pill-check.pause-active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      font-weight: 700;
     }
 
     .pill-check input[type="checkbox"] {
@@ -323,10 +358,32 @@
       z-index: 5;
     }
 
-    .f-warning-banner {
+    .surface-hold-banner {
       display: none;
       position: absolute;
       top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 460px;
+      background: #fffbeb;
+      border: 1.5px solid #d97706;
+      color: #92400e;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3.5px 9px;
+      border-radius: 6px;
+      text-align: center;
+      line-height: 1.25;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.22);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .f-warning-banner {
+      display: none;
+      position: absolute;
+      top: 52px;
       left: 50%;
       transform: translateX(-50%);
       width: 92%;
@@ -554,7 +611,7 @@
       display: block;
     }
 
-    /* Compact Calculations & Properties Panel inside Left Column so it's always visible on 1 screen */
+    /* Compact Calculations & Properties Panel inside Left Column */
     .calc-card {
       background: #0f172a;
       color: #f8fafc;
@@ -663,7 +720,7 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top Compact Header -->
+    <!-- Header Card (can scroll above viewport if needed) -->
     <div class="header-card">
       <div class="header-left">
         <div class="header-title">ગોળીય અરીસાઓ માટે વસ્તુ અને પ્રતિબિંબના સ્થાન તથા મોટવણી</div>
@@ -672,7 +729,7 @@
       <button type="button" class="btn-reset" id="btnReset">↺ રીસેટ</button>
     </div>
 
-    <!-- Main Single-Screen Split Workspace -->
+    <!-- Single-Screen Split Workspace: Simulation + Controls + Calculation -->
     <div class="workspace-grid">
       <!-- LEFT COLUMN: Simulation Canvas + Live Calculations & Properties -->
       <div class="left-column">
@@ -686,9 +743,14 @@
             <div class="toolbar">
               <div class="toolbar-left">
                 <button type="button" class="btn-animate" id="btnAnimate">▶ કિરણો એનિમેટ કરો</button>
+                <button type="button" class="btn-proceed" id="btnProceed" disabled>➔ આગળ વધો</button>
                 <button type="button" class="btn-cartesian" id="btnCartesian">⊕ કાર્તેઝિયન સંજ્ઞા પદ્ધતિ</button>
               </div>
               <div class="toolbar-checks">
+                <label class="pill-check" id="pillPauseSurface">
+                  <input type="checkbox" id="chkPauseSurface" />
+                  <span>સપાટી પર થોભો</span>
+                </label>
                 <label class="pill-check">
                   <input type="checkbox" id="chkSlowMo" />
                   <span>સ્લો મોશન</span>
@@ -707,6 +769,9 @@
 
           <div class="canvas-wrapper" id="canvasWrapper">
             <div class="canvas-hint" id="canvasHint">● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો</div>
+            <div class="surface-hold-banner" id="surfaceHoldBanner">
+              ⏸ કિરણ અરીસાની સપાટી પર થોભ્યું છે — પરાવર્તન જોવા માટે <strong>'આગળ વધો'</strong> બટન દબાવો.
+            </div>
             <div class="f-warning-banner" id="fWarningBanner">
               વસ્તુ F પર હોવાથી F માંથી જતું કિરણ મુખ્ય અક્ષને સમાંતર રહે છે અને અરીસા પર આપાત થતું નથી.
             </div>
@@ -873,10 +938,13 @@
       const btnConcave = document.getElementById('btnConcave');
       const btnConvex = document.getElementById('btnConvex');
       const btnAnimate = document.getElementById('btnAnimate');
+      const btnProceed = document.getElementById('btnProceed');
       const btnCartesian = document.getElementById('btnCartesian');
       const btnReset = document.getElementById('btnReset');
       const btnClearRays = document.getElementById('btnClearRays');
 
+      const chkPauseSurface = document.getElementById('chkPauseSurface');
+      const pillPauseSurface = document.getElementById('pillPauseSurface');
       const chkSlowMo = document.getElementById('chkSlowMo');
       const chkLabels = document.getElementById('chkLabels');
       const chkGrid = document.getElementById('chkGrid');
@@ -913,6 +981,7 @@
       const calcM = document.getElementById('calcM');
 
       const presetsContainer = document.getElementById('presetsContainer');
+      const surfaceHoldBanner = document.getElementById('surfaceHoldBanner');
       const fWarningBanner = document.getElementById('fWarningBanner');
       const canvasHint = document.getElementById('canvasHint');
 
@@ -920,6 +989,7 @@
       const RAY_COLORS = ['#dc2626', '#0284c7', '#7c3aed', '#0d9488'];
 
       // Simulation State
+      // rayProgress: 0 = not started, 0..0.45 = incident phase, 0.45 = paused on mirror surface when pauseAtSurface is ON, 0.45..1.0 = reflected phase
       let state = {
         mirrorType: 'concave', // 'concave' or 'convex'
         uAbs: 20.0,            // positive distance in cm (default at C)
@@ -928,10 +998,12 @@
         rays: [false, false, false, false], // Initially ZERO rays
         rayProgress: [0, 0, 0, 0],
         animatingRays: [false, false, false, false],
+        heldAtSurface: [false, false, false, false],
+        pauseAtSurface: false,
         showLabels: true,
         showGrid: true,
         slowMo: false,
-        showCartesian: false,  // Cartesian Sign Convention X-Y Axes at Pole P
+        showCartesian: false,
         draggingMode: null,
         dragOffsetX: 0,
         activePointerId: null
@@ -982,7 +1054,6 @@
         const basePxPerCm = Math.max(5.5, Math.min(12.2, Math.min(width / 48, height / 24)));
         const pxPerCm = basePxPerCm;
 
-        // When Cartesian mode is ON, shift concave pole slightly left (0.68) so +X axis has plenty of room on the right
         const poleX = state.mirrorType === 'concave'
           ? (state.showCartesian ? width * 0.67 : width * 0.76)
           : width * 0.50;
@@ -1048,6 +1119,12 @@
           }
         }
         return bestHit;
+      }
+
+      function updateProceedButton() {
+        const anyHeld = state.rays.some((active, idx) => active && state.heldAtSurface[idx]);
+        btnProceed.disabled = !anyHeld;
+        surfaceHoldBanner.style.display = anyHeld ? 'block' : 'none';
       }
 
       function updateUI() {
@@ -1138,6 +1215,8 @@
             btn.classList.remove('active');
           }
         });
+
+        updateProceedButton();
       }
 
       function buildPresets() {
@@ -1182,6 +1261,7 @@
             const nowVeryFar = state.uAbs >= VERY_FAR_THRESHOLD;
 
             for (let i = 0; i < 4; i++) {
+              state.heldAtSurface[i] = false;
               if (state.rays[i]) {
                 if (!wasVeryFar && nowVeryFar) {
                   state.rayProgress[i] = 0.01;
@@ -1287,29 +1367,22 @@
       function drawCartesianAxes(m) {
         if (!state.showCartesian) return;
 
-        const stepCm = 5; // tick every 5 cm
-        const stepPx = stepCm * m.basePxPerCm;
+        const stepCm = 5;
         const axisColor = '#0f766e';
         const negColor = '#dc2626';
         const posColor = '#15803d';
 
         ctx.save();
 
-        // Subtle quadrant tinting
-        // Top-Left (-X, +Y)
         ctx.fillStyle = 'rgba(254, 226, 226, 0.16)';
         ctx.fillRect(0, 0, m.poleX, m.y0);
-        // Top-Right (+X, +Y)
         ctx.fillStyle = 'rgba(220, 252, 231, 0.22)';
         ctx.fillRect(m.poleX, 0, m.width - m.poleX, m.y0);
-        // Bottom-Left (-X, -Y)
         ctx.fillStyle = 'rgba(254, 226, 226, 0.22)';
         ctx.fillRect(0, m.y0, m.poleX, m.height - m.y0);
-        // Bottom-Right (+X, -Y)
         ctx.fillStyle = 'rgba(254, 249, 195, 0.20)';
         ctx.fillRect(m.poleX, m.y0, m.width - m.poleX, m.height - m.y0);
 
-        // X-Axis line (through Pole P)
         ctx.strokeStyle = axisColor;
         ctx.lineWidth = 2.0;
         ctx.setLineDash([]);
@@ -1318,11 +1391,9 @@
         ctx.lineTo(m.width - 12, m.y0);
         ctx.stroke();
 
-        // Arrows at ends of X-axis
         drawArrowHead(12, m.y0, Math.PI, negColor, 9);
         drawArrowHead(m.width - 12, m.y0, 0, posColor, 9);
 
-        // Y-Axis vertical line passing directly through Pole P(0,0)
         const yTop = 30;
         const yBottom = m.height - 14;
         ctx.strokeStyle = axisColor;
@@ -1332,7 +1403,6 @@
         ctx.lineTo(m.poleX, yTop);
         ctx.stroke();
 
-        // Arrows at ends of Y-axis
         drawArrowHead(m.poleX, yTop, -Math.PI / 2, posColor, 9);
         drawArrowHead(m.poleX, yBottom, Math.PI / 2, negColor, 9);
 
@@ -1340,7 +1410,6 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
 
-        // Negative X ticks (-5, -10, -15, ...) to the LEFT of Pole P
         for (let cm = stepCm; m.poleX - cm * m.basePxPerCm > 34; cm += stepCm) {
           const tx = m.poleX - cm * m.basePxPerCm;
           ctx.strokeStyle = negColor;
@@ -1350,14 +1419,12 @@
           ctx.lineTo(tx, m.y0 + 4);
           ctx.stroke();
 
-          // Avoid colliding directly with F or C labels by placing numbers slightly below or with crisp pill
           ctx.fillStyle = 'rgba(255,255,255,0.88)';
           ctx.fillRect(tx - 13, m.y0 + 27, 26, 13);
           ctx.fillStyle = negColor;
           ctx.fillText('-' + cm, tx, m.y0 + 28);
         }
 
-        // Positive X ticks (+5, +10, +15, ...) to the RIGHT of Pole P
         for (let cm = stepCm; m.poleX + cm * m.basePxPerCm < m.width - 34; cm += stepCm) {
           const tx = m.poleX + cm * m.basePxPerCm;
           ctx.strokeStyle = posColor;
@@ -1373,7 +1440,6 @@
           ctx.fillText('+' + cm, tx, m.y0 + 28);
         }
 
-        // Positive Y ticks (+5, +10) ABOVE Pole P
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         for (let cm = stepCm; m.y0 - cm * m.basePxPerCm > yTop + 16; cm += stepCm) {
@@ -1391,7 +1457,6 @@
           ctx.fillText('+' + cm, m.poleX + 7, ty);
         }
 
-        // Negative Y ticks (-5, -10) BELOW Pole P
         for (let cm = stepCm; m.y0 + cm * m.basePxPerCm < yBottom - 16; cm += stepCm) {
           const ty = m.y0 + cm * m.basePxPerCm;
           ctx.strokeStyle = negColor;
@@ -1409,7 +1474,6 @@
 
         ctx.restore();
 
-        // Axis Endpoint Sign Badges (-X, +X, +Y, -Y) and Origin P(0,0)
         drawPillLabel('-X (ઋણ)', 34, m.y0 - 15, 'rgba(254,242,242,0.96)', '#b91c1c', '#fca5a5', true);
         drawPillLabel('+X (ધન)', m.width - 34, m.y0 - 15, 'rgba(240,253,244,0.96)', '#15803d', '#86efac', true);
         drawPillLabel('+Y (ધન)', m.poleX + 34, yTop + 6, 'rgba(240,253,244,0.96)', '#15803d', '#86efac', true);
@@ -1460,7 +1524,7 @@
         }
       }
 
-      function drawAnimatedRay(incStart, hitPt, refEnd, virtEnd, color, progress) {
+      function drawAnimatedRay(incStart, hitPt, refEnd, virtEnd, color, progress, isHeld) {
         if (progress <= 0) return;
 
         const p1 = Math.min(1, progress / 0.45);
@@ -1470,9 +1534,16 @@
 
         if (p1 >= 0.98) {
           ctx.save();
+          if (isHeld) {
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(hitPt.x, hitPt.y, 7.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.fillStyle = color;
           ctx.beginPath();
-          ctx.arc(hitPt.x, hitPt.y, 3.8, 0, Math.PI * 2);
+          ctx.arc(hitPt.x, hitPt.y, 4.2, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 1.2;
@@ -1598,7 +1669,6 @@
         if (!state.showCartesian) {
           points.unshift({ x: m.poleX, label: 'P', color: '#0f172a', offsetX: state.mirrorType === 'concave' ? 14 : -14, offsetY: -14 });
         } else {
-          // Draw origin dot at Pole P
           ctx.save();
           ctx.fillStyle = '#0f766e';
           ctx.beginPath();
@@ -1654,7 +1724,7 @@
                 refEnd = { x: actualHit.x + (dx / len) * maxSpan, y: actualHit.y + (dy / len) * maxSpan };
                 virtEnd = { x: m.focusX, y: m.y0 };
               }
-              drawAnimatedRay(incStart, actualHit, refEnd, virtEnd, RAY_COLORS[idx], state.rayProgress[idx]);
+              drawAnimatedRay(incStart, actualHit, refEnd, virtEnd, RAY_COLORS[idx], state.rayProgress[idx], state.heldAtSurface[idx]);
             }
           }
         } else {
@@ -1701,7 +1771,7 @@
               const fbX = state.mirrorType === 'concave' ? (m.focusX - hit1.x) : (hit1.x - m.focusX);
               const fbY = state.mirrorType === 'concave' ? (m.y0 - hit1.y) : (hit1.y - m.y0);
               const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit1, fbX, fbY);
-              drawAnimatedRay(A, hit1, refEnd, virtEnd, RAY_COLORS[0], state.rayProgress[0]);
+              drawAnimatedRay(A, hit1, refEnd, virtEnd, RAY_COLORS[0], state.rayProgress[0], state.heldAtSurface[0]);
             }
           }
 
@@ -1712,7 +1782,7 @@
             const hit2 = intersectMirrorArc(A.x, A.y, dirX, dirY, m);
             if (hit2) {
               const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit2, -1, 0);
-              drawAnimatedRay(A, hit2, refEnd, virtEnd, RAY_COLORS[1], state.rayProgress[1]);
+              drawAnimatedRay(A, hit2, refEnd, virtEnd, RAY_COLORS[1], state.rayProgress[1], state.heldAtSurface[1]);
             }
           }
 
@@ -1726,7 +1796,7 @@
               const backY = A.y - hit3.y;
               const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit3, backX, backY);
               const finalVirt = (state.mirrorType === 'convex' || opt.v > 0) ? { x: m.centerX, y: m.y0 } : virtEnd;
-              drawAnimatedRay(A, hit3, refEnd, finalVirt, RAY_COLORS[2], state.rayProgress[2]);
+              drawAnimatedRay(A, hit3, refEnd, finalVirt, RAY_COLORS[2], state.rayProgress[2], state.heldAtSurface[2]);
             }
           }
 
@@ -1736,7 +1806,7 @@
             const dx = A.x - m.poleX;
             const dy = m.y0 - A.y;
             const { refEnd, virtEnd } = getConsistentReflectedEndpoints(hit4, dx, dy);
-            drawAnimatedRay(A, hit4, refEnd, virtEnd, RAY_COLORS[3], state.rayProgress[3]);
+            drawAnimatedRay(A, hit4, refEnd, virtEnd, RAY_COLORS[3], state.rayProgress[3], state.heldAtSurface[3]);
             drawPoleAngleArcs(m, A, refEnd, state.rayProgress[3]);
           }
 
@@ -1818,7 +1888,7 @@
         }
       }
 
-      // Animation Loop
+      // Animation Loop with Surface Stop Support
       function animationLoop(timestamp) {
         if (!lastTimestamp) lastTimestamp = timestamp;
         const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
@@ -1828,12 +1898,23 @@
         let anyAnimating = false;
 
         for (let i = 0; i < 4; i++) {
-          if (state.animatingRays[i]) {
-            state.rayProgress[i] += dt / duration;
-            if (state.rayProgress[i] >= 1) {
+          if (state.animatingRays[i] && !state.heldAtSurface[i]) {
+            const prevProg = state.rayProgress[i];
+            let nextProg = prevProg + dt / duration;
+
+            // Stop right on the mirror surface (progress = 0.45) when 'સપાટી પર થોભો' is checked
+            if (state.pauseAtSurface && prevProg < 0.45 && nextProg >= 0.45) {
+              nextProg = 0.45;
+              state.rayProgress[i] = 0.45;
+              state.heldAtSurface[i] = true;
+              state.animatingRays[i] = false;
+              updateProceedButton();
+            } else if (nextProg >= 1) {
               state.rayProgress[i] = 1;
               state.animatingRays[i] = false;
+              state.heldAtSurface[i] = false;
             } else {
+              state.rayProgress[i] = nextProg;
               anyAnimating = true;
             }
           }
@@ -1856,6 +1937,48 @@
         }
       }
 
+      // 'આગળ વધો' Button: Resume reflection from mirror surface for all rays currently held on surface
+      btnProceed.addEventListener('click', () => {
+        let resumedAny = false;
+        for (let i = 0; i < 4; i++) {
+          if (state.rays[i] && state.heldAtSurface[i]) {
+            state.heldAtSurface[i] = false;
+            if (state.rayProgress[i] < 0.46) {
+              state.rayProgress[i] = 0.46;
+            }
+            state.animatingRays[i] = true;
+            resumedAny = true;
+          }
+        }
+        updateProceedButton();
+        if (resumedAny) {
+          triggerAnimationLoop();
+        }
+      });
+
+      // 'સપાટી પર થોભો' Checkbox
+      chkPauseSurface.addEventListener('change', () => {
+        state.pauseAtSurface = chkPauseSurface.checked;
+        pillPauseSurface.classList.toggle('pause-active', state.pauseAtSurface);
+
+        if (!state.pauseAtSurface) {
+          // If unchecked while rays are held on surface, release them into reflection
+          let released = false;
+          for (let i = 0; i < 4; i++) {
+            if (state.heldAtSurface[i]) {
+              state.heldAtSurface[i] = false;
+              if (state.rays[i]) {
+                state.rayProgress[i] = Math.max(0.46, state.rayProgress[i]);
+                state.animatingRays[i] = true;
+                released = true;
+              }
+            }
+          }
+          updateProceedButton();
+          if (released) triggerAnimationLoop();
+        }
+      });
+
       // Cartesian Sign Convention Toggle Button
       btnCartesian.addEventListener('click', () => {
         state.showCartesian = !state.showCartesian;
@@ -1871,11 +1994,13 @@
           if (chk.checked) {
             rayCards[idx].classList.add('checked');
             state.rayProgress[idx] = 0.01;
+            state.heldAtSurface[idx] = false;
             state.animatingRays[idx] = true;
             triggerAnimationLoop();
           } else {
             rayCards[idx].classList.remove('checked');
             state.rayProgress[idx] = 0;
+            state.heldAtSurface[idx] = false;
             state.animatingRays[idx] = false;
             draw();
           }
@@ -1889,6 +2014,7 @@
           if (state.rays[i]) {
             hasChecked = true;
             state.rayProgress[i] = 0.01;
+            state.heldAtSurface[i] = false;
             state.animatingRays[i] = true;
           }
         }
@@ -1897,6 +2023,7 @@
           rayCheckboxes[0].checked = true;
           rayCards[0].classList.add('checked');
           state.rayProgress[0] = 0.01;
+          state.heldAtSurface[0] = false;
           state.animatingRays[0] = true;
           updateUI();
         }
@@ -1907,6 +2034,7 @@
         for (let i = 0; i < 4; i++) {
           state.rays[i] = false;
           state.rayProgress[i] = 0;
+          state.heldAtSurface[i] = false;
           state.animatingRays[i] = false;
           rayCheckboxes[i].checked = false;
           rayCards[i].classList.remove('checked');
@@ -1953,6 +2081,9 @@
         const wasVeryFar = state.uAbs >= VERY_FAR_THRESHOLD;
         state.uAbs = parseFloat(sliderU.value);
         const nowVeryFar = state.uAbs >= VERY_FAR_THRESHOLD;
+        for (let i = 0; i < 4; i++) {
+          state.heldAtSurface[i] = false;
+        }
         if (!wasVeryFar && nowVeryFar) {
           for (let i = 0; i < 4; i++) {
             if (state.rays[i]) {
@@ -1988,6 +2119,9 @@
         state.uAbs = 20.0;
         state.h = 5.5;
         state.fAbs = 10.0;
+        state.pauseAtSurface = false;
+        chkPauseSurface.checked = false;
+        pillPauseSurface.classList.remove('pause-active');
         sliderU.value = 20.0;
         sliderH.value = 5.5;
         sliderF.value = 10.0;
@@ -1995,6 +2129,7 @@
         for (let i = 0; i < 4; i++) {
           state.rays[i] = false;
           state.rayProgress[i] = 0;
+          state.heldAtSurface[i] = false;
           state.animatingRays[i] = false;
           rayCheckboxes[i].checked = false;
           rayCards[i].classList.remove('checked');
@@ -2057,6 +2192,7 @@
         }
 
         for (let i = 0; i < 4; i++) {
+          state.heldAtSurface[i] = false;
           if (state.rays[i]) {
             state.rayProgress[i] = 1;
             state.animatingRays[i] = false;
