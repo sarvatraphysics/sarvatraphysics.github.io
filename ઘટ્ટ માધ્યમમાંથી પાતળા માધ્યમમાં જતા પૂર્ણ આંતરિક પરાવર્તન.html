@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>પૂર્ણ આંતરિક પરાવર્તન સિમ્યુલેશન (આકૃતિ 9.11)</title>
+  <title>પૂર્ણ આંતરિક પરાવર્તન સિમ્યુલેશન</title>
   <style>
     :root {
       --bg-app: #eef2f7;
@@ -849,15 +849,15 @@
           id: 1,
           label: "કિરણ 1: લંબ આપાત (i = 0°)",
           angleDeg: 0.0,
-          hitKey: "O1",
-          endPointLabel: "B",
+          hitKey: "O0",
+          endPointLabel: "",
           incSymbol: "i = 0°",
           refSymbol: "r = 0°",
           hasPartialReflection: false,
           isCritical: false,
           isTIR: false,
-          heading: "કિરણ 1: બિંદુ O₁ પર લંબ આપાત (i = 0°, r = 0°)",
-          text: "જ્યારે પ્રકાશનું કિરણ પાણી-હવાની આંતર સપાટી પર લંબરૂપે (0° ખૂણે) આપાત થાય છે, ત્યારે તે વિચલન પામ્યા વિના સીધું B દિશામાં પાતળા માધ્યમ (હવા) માં પસાર થાય છે."
+          heading: "કિરણ 1: સપાટીને લંબરૂપે આપાત (i = 0°, r = 0°)",
+          text: "જ્યારે પ્રકાશનું કિરણ બિંદુ A માંથી પાણી-હવાની આંતર સપાટી પર લંબરૂપે (0° ખૂણે) આપાત થાય છે, ત્યારે તે વિચલન પામ્યા વિના સીધું પાતળા માધ્યમ (હવા) માં પસાર થાય છે."
         },
         {
           id: 2,
@@ -1000,7 +1000,7 @@
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
-      // Helper for rich math text with subscript (e.g., "i_c", "O_1", "i > i_c")
+      // Render Gujarati text intact (without splitting syllables/matras) and handle subscripts like "i_c", "O_1"
       function drawMathText(text, x, y, options = {}) {
         const {
           size = 15,
@@ -1016,24 +1016,31 @@
         ctx.textBaseline = baseline;
 
         const weightStr = bold ? "700" : "500";
-        const baseFont = `${weightStr} ${size}px "Noto Sans Gujarati", "Shruti", system-ui, sans-serif`;
-        const subFont = `${weightStr} ${Math.max(10, Math.round(size * 0.72))}px "Noto Sans Gujarati", "Shruti", system-ui, sans-serif`;
+        const baseFont = `${weightStr} ${size}px "Noto Sans Gujarati", "Shruti", "Kohinoor Gujarati", system-ui, sans-serif`;
+        const subFont = `${weightStr} ${Math.max(10, Math.round(size * 0.72))}px "Noto Sans Gujarati", "Shruti", "Kohinoor Gujarati", system-ui, sans-serif`;
 
-        // Parse tokens like "i_c", "O_3", "i > i_c"
+        // Group whole normal segments together so Gujarati conjuncts & matras never break
         const tokens = [];
+        let normBuf = "";
         let i = 0;
         while (i < text.length) {
-          if (text[i] === "_") {
-            const subChar = text[i + 1] || "";
-            tokens.push({ type: "sub", val: subChar });
+          if (text[i] === "_" && i + 1 < text.length) {
+            if (normBuf) {
+              tokens.push({ type: "norm", val: normBuf });
+              normBuf = "";
+            }
+            tokens.push({ type: "sub", val: text[i + 1] });
             i += 2;
           } else {
-            tokens.push({ type: "norm", val: text[i] });
+            normBuf += text[i];
             i += 1;
           }
         }
+        if (normBuf) {
+          tokens.push({ type: "norm", val: normBuf });
+        }
 
-        // Measure total width
+        // Measure total width of intact chunks
         let totalW = 0;
         for (const t of tokens) {
           ctx.font = t.type === "sub" ? subFont : baseFont;
@@ -1070,12 +1077,15 @@
         };
 
         const usableW = viewW - padLeft - padRight;
-        const xO1 = Math.round(sourceA.x + usableW * 0.15);
-        const xO2 = Math.round(sourceA.x + usableW * 0.36);
-        const xO3 = Math.round(sourceA.x + usableW * 0.57);
+        // O0 is directly above source A (x = sourceA.x) for the true perpendicular ray (i = 0°)
+        const xO0 = sourceA.x;
+        const xO1 = Math.round(sourceA.x + usableW * 0.16);
+        const xO2 = Math.round(sourceA.x + usableW * 0.37);
+        const xO3 = Math.round(sourceA.x + usableW * 0.58);
         const xO4 = Math.round(sourceA.x + usableW * 0.78);
 
         const hits = {
+          O0: { x: xO0, y: interfaceY, label: "" },
           O1: { x: xO1, y: interfaceY, label: "O_1" },
           O2: { x: xO2, y: interfaceY, label: "O_2" },
           O3: { x: xO3, y: interfaceY, label: "O_3" },
@@ -1088,6 +1098,7 @@
           interfaceY,
           sourceA,
           hits,
+          xO0,
           xO1,
           xO2,
           xO3,
@@ -1187,7 +1198,6 @@
 
       // Draw angle arc and label strictly without overlapping rays or normals
       function drawAngleMark(cx, cy, startAngleCanvas, endAngleCanvas, radius, symbolText, degValue, color, labelOffsetDist = 18, showDeg = false) {
-        // Note: In canvas coordinates, y is down. Angle 0 is +x, PI/2 is +y (down), -PI/2 is -y (up).
         let a1 = startAngleCanvas;
         let a2 = endAngleCanvas;
         let diff = a2 - a1;
@@ -1241,18 +1251,12 @@
         const incStart = { x: sourceA.x, y: sourceA.y };
         const incEnd = { x: hitPt.x, y: hitPt.y };
 
-        // Normal direction in dense medium is straight down (+PI/2)
-        // Incident ray comes from bottom-left to top-right
-        // Angle of ray vector (from A to hitPt) in canvas coords:
         const rayIncAngle = Math.atan2(hitPt.y - sourceA.y, hitPt.x - sourceA.x);
 
-        // Angle of incidence i with respect to upward normal (-PI/2):
-        // Note: vector from hitPt towards A is (-dx, -dy). Upward normal is (0, -1).
         const vecToAX = sourceA.x - hitPt.x;
         const vecToAY = sourceA.y - hitPt.y;
-        const angleToA = Math.atan2(vecToAY, vecToAX); // around +PI/2 to +PI*0.85
+        const angleToA = Math.atan2(vecToAY, vecToAX);
 
-        // Refracted / Reflected / Critical rays
         let refractedEnd = null;
         let criticalEnd = null;
         let reflectedEnd = null;
@@ -1266,11 +1270,9 @@
         if (Math.abs(iDeg - critDeg) < 0.12 || (rayMeta && rayMeta.isCritical)) {
           isCritical = true;
           rDeg = 90.0;
-          // Grazing along interface to the right
           const maxRight = Math.min(viewW - 45, (rayMeta && rayMeta.hitKey === "O3") ? hitPt.x + 88 : viewW - 55);
           criticalEnd = { x: Math.max(hitPt.x + 50, maxRight), y: interfaceY };
           if (rayMeta && rayMeta.hasPartialReflection) {
-            // Partial reflection back into dense medium: angle with downward normal (+PI/2) is i_c to the right
             const reflAngle = Math.PI / 2 - iRad;
             const lenRefl = Math.min(130, (viewH - interfaceY) * 0.72);
             reflectedEnd = {
@@ -1281,8 +1283,6 @@
         } else if (sinR <= 1.0 && iDeg < critDeg) {
           const rRad = Math.asin(sinR);
           rDeg = (rRad * 180) / Math.PI;
-          // Refracted ray in air: upward normal is -PI/2, tilted to the right by +rRad
-          const refrAngle = -Math.PI / 2 + rRad;
           const topLimit = 28;
           const rightLimit = viewW - 35;
           const dyToTop = hitPt.y - topLimit;
@@ -1306,8 +1306,6 @@
           // Total Internal Reflection (i > i_c)
           isTIR = true;
           rDeg = null;
-          // Reflected ray in dense medium: downward normal is +PI/2, tilted to the right by -iRad
-          const reflAngle = Math.PI / 2 - iRad;
           const botLimit = viewH - 28;
           const rightLimit = viewW - 32;
           const dyToBot = botLimit - hitPt.y;
@@ -1343,6 +1341,7 @@
         const partialReflColor = "#0369a1";
         const tirColor = "#e11d48";
         const critColor = "#d97706";
+        const isNormalRay = geom.iDeg <= 0.1 && meta.hitKey === "O0";
 
         // Phase 0..0.55: incident ray travels from A to hitPt
         const incFrac = Math.min(1, phase / 0.55);
@@ -1365,35 +1364,42 @@
         }
         ctx.restore();
 
-        // Once incident ray reaches interface (incFrac >= 1), show interface point O_k, normal N, and incidence angle
+        // Once incident ray reaches interface (incFrac >= 1)
         const reachedInterface = incFrac >= 0.999;
         if (!reachedInterface) return;
 
-        // Draw interface point O_k
+        // Draw interface point dot (and label O_1, O_2, O_3, O_4 for oblique rays)
         ctx.save();
-        ctx.fillStyle = meta.isTIR ? tirColor : (meta.isCritical ? critColor : "#0f172a");
+        ctx.fillStyle = meta.isTIR ? tirColor : (meta.isCritical ? critColor : "#0284c7");
         ctx.beginPath();
-        ctx.arc(geom.incEnd.x, geom.incEnd.y, 4, 0, Math.PI * 2);
+        ctx.arc(geom.incEnd.x, geom.incEnd.y, isNormalRay ? 3.5 : 4, 0, Math.PI * 2);
         ctx.fill();
 
-        const oLabelPos = {
-          O1: { x: geom.incEnd.x - 16, y: interfaceY - 12 },
-          O2: { x: geom.incEnd.x - 14, y: interfaceY - 12 },
-          O3: { x: geom.incEnd.x - 14, y: interfaceY - 12 },
-          O4: { x: geom.incEnd.x - 6, y: interfaceY - 12 }
-        }[meta.hitKey] || { x: geom.incEnd.x - 12, y: interfaceY - 12 };
+        if (!isNormalRay && meta.hitKey) {
+          const oLabelPos = {
+            O1: { x: geom.incEnd.x - 16, y: interfaceY - 12 },
+            O2: { x: geom.incEnd.x - 14, y: interfaceY - 12 },
+            O3: { x: geom.incEnd.x - 14, y: interfaceY - 12 },
+            O4: { x: geom.incEnd.x - 6, y: interfaceY - 12 }
+          }[meta.hitKey];
 
-        drawMathText(meta.hitKey === "O1" ? "O_1" : meta.hitKey === "O2" ? "O_2" : meta.hitKey === "O3" ? "O_3" : "O_4", oLabelPos.x, oLabelPos.y, {
-          size: 14,
-          color: "#0f172a",
-          align: "center"
-        });
+          if (oLabelPos) {
+            const oText = meta.hitKey === "O1" ? "O_1" : meta.hitKey === "O2" ? "O_2" : meta.hitKey === "O3" ? "O_3" : "O_4";
+            drawMathText(oText, oLabelPos.x, oLabelPos.y, {
+              size: 14,
+              color: "#0f172a",
+              align: "center"
+            });
+          }
+        }
         ctx.restore();
 
-        // Draw Normal line N
-        const hasOutTop = Boolean(geom.refractedEnd || geom.criticalEnd);
-        const hasOutBot = Boolean(geom.reflectedEnd);
-        drawNormalLine(geom.incEnd.x, interfaceY, hasOutTop, true, !hasOutBot);
+        // Draw Normal line N ONLY for oblique rays (normal ray itself coincides with normal)
+        if (!isNormalRay) {
+          const hasOutTop = Boolean(geom.refractedEnd || geom.criticalEnd);
+          const hasOutBot = Boolean(geom.reflectedEnd);
+          drawNormalLine(geom.incEnd.x, interfaceY, hasOutTop, true, !hasOutBot);
+        }
 
         // Draw incidence angle arc & label (strictly AFTER ray reaches interface)
         if (geom.iDeg > 0.5) {
@@ -1592,7 +1598,6 @@
         const boxY = Math.max(38, Math.round(geo.interfaceY * 0.36));
 
         ctx.save();
-        // Subtle leader line from O3 to the open callout
         ctx.strokeStyle = "rgba(217, 119, 6, 0.45)";
         ctx.lineWidth = 1.1;
         ctx.setLineDash([3, 3]);
@@ -1642,7 +1647,7 @@
         ctx.stroke();
         ctx.restore();
 
-        // 4. Medium & Interface Labels (Clean, background-free, zero-overlap)
+        // 4. Medium & Interface Labels (Intact Gujarati words, background-free, zero-overlap)
         const leftLabelX = Math.max(14, Math.min(68, geo.padLeft * 0.42));
 
         drawMathText("(2)", leftLabelX, interfaceY * 0.34, { size: 15, color: "#0f172a", align: "center" });
@@ -1676,7 +1681,6 @@
         // 6. Render Rays according to Mode
         if (state.mode === "step") {
           if (state.currentStep === 0) {
-            // શરૂઆતમાં એક પણ પ્રકાશનું કિરણ દેખવું ન જોઈએ.
             return;
           }
 
@@ -1698,7 +1702,7 @@
 
           // Show critical angle callout from step 4 onwards once arrived
           const showCritCallout = state.currentStep >= 4 && state.animPhase >= 0.65;
-          drawCriticalAngleCallout(curGeom, showCritCallout);
+          drawCriticalAngleCallout(geo, showCritCallout);
         } else {
           // Free Angle Mode
           const critDeg = getCriticalAngleDeg(nDense);
@@ -1706,10 +1710,10 @@
           const isCritNow = Math.abs(iDeg - critDeg) < 0.25;
           const isTirNow = iDeg > critDeg + 0.25;
 
-          const freeHit = { x: hits.O2.x, y: interfaceY };
+          const freeHit = iDeg <= 0.1 ? { x: sourceA.x, y: interfaceY } : { x: hits.O2.x, y: interfaceY };
           const freeMeta = {
             id: 99,
-            hitKey: "O2",
+            hitKey: iDeg <= 0.1 ? "O0" : "O2",
             endPointLabel: "",
             incSymbol: isTirNow ? "i > i_c" : (isCritNow ? "i_c" : "i"),
             refSymbol: isCritNow ? "90°" : "r",
@@ -1721,8 +1725,7 @@
           const freeGeom = buildRayGeometry(sourceA, freeHit, iDeg, interfaceY, freeMeta);
           renderRayItem(freeGeom, freeMeta, state.animPhase, true, geo);
 
-          // In free mode, show critical angle callout clearly in open upper-right space
-          drawCriticalAngleCallout(freeGeom, true);
+          drawCriticalAngleCallout(geo, true);
         }
       }
 
@@ -1731,7 +1734,6 @@
         const critDeg = getCriticalAngleDeg(nDense);
         valCritical.textContent = `${critDeg.toFixed(2)}°`;
 
-        // Slow-motion badge & readout
         const spd = state.speedMultiplier;
         const speedLabels = {
           0.2: "અતિ ધીમું (0.2x)",
@@ -2064,7 +2066,6 @@
             state.mode === "free";
 
           if (hasActiveRay && state.animPhase < 1.0) {
-            // Base duration ~1.15s at 1.0x speed, slowed smoothly at 0.4x / 0.2x
             state.animPhase = Math.min(1.0, state.animPhase + effectiveDt * 0.88);
           }
         }
