@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>પૂર્ણ આંતરિક પરાવર્તન સિમ્યુલેશન</title>
+  <title>પૂર્ણ આંતરિક પરાવર્તન સિમ્યુલેશન (આકૃતિ 9.11)</title>
   <style>
     :root {
       --bg-app: #eef2f7;
@@ -21,15 +21,13 @@
       --tir-soft: #ffe4e6;
       --crit-color: #d97706;
       --crit-soft: #fef3c7;
-      --water-top: #e2eff8;
-      --water-bot: #cfe4f5;
-      --air-top: #ffffff;
-      --air-bot: #f6faff;
-      --radius-lg: 16px;
-      --radius-md: 12px;
+      --go-color: #16a34a;
+      --go-dark: #15803d;
+      --radius-lg: 14px;
+      --radius-md: 10px;
       --radius-sm: 8px;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
     }
 
     * {
@@ -43,58 +41,57 @@
       background: var(--bg-app);
       color: var(--ink-main);
       min-height: 100vh;
-      line-height: 1.45;
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
     }
 
     .app-shell {
-      max-width: 1480px;
+      max-width: 1500px;
       margin: 0 auto;
-      padding: 12px 16px 18px;
+      padding: 10px 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* Header */
+    /* Compact Header */
     .top-bar {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0369a1 100%);
       color: #ffffff;
-      padding: 12px 20px;
+      padding: 10px 16px;
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-md);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .badge-ncert {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
       white-space: nowrap;
     }
 
     .title-main {
-      font-size: 1.22rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.2px;
     }
 
     .title-sub {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: #bae6fd;
       font-weight: 500;
     }
@@ -103,18 +100,19 @@
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.25);
       color: #fff;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      white-space: nowrap;
     }
 
     .status-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #38bdf8;
       box-shadow: 0 0 8px #38bdf8;
@@ -130,12 +128,17 @@
       box-shadow: 0 0 10px #fbbf24;
     }
 
-    /* Main Split Layout: Left Simulation (62%), Right Controls (38%) */
+    .status-dot.paused-hit {
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+    }
+
+    /* Main Layout: Left Simulation (62%), Right All Controls (38%), Bottom Extra Info */
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.58fr) minmax(350px, 1fr);
-      gap: 14px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr);
+      gap: 12px;
+      align-items: stretch;
     }
 
     /* Left Canvas Card */
@@ -152,8 +155,9 @@
     .canvas-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10.6;
+      flex: 1;
       min-height: 410px;
+      max-height: 68vh;
       background: #ffffff;
     }
 
@@ -166,50 +170,70 @@
 
     .slowmo-badge {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(254, 243, 199, 0.94);
+      top: 10px;
+      right: 10px;
+      background: rgba(254, 243, 199, 0.95);
       color: #92400e;
       border: 1px solid #f59e0b;
-      padding: 4px 11px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       box-shadow: var(--shadow-sm);
       pointer-events: none;
       display: none;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .slowmo-badge.active {
       display: inline-flex;
     }
 
+    .surface-pause-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22, 163, 74, 0.95);
+      color: #ffffff;
+      border: 1px solid #15803d;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    .surface-pause-banner.active {
+      display: inline-flex;
+    }
+
     .figure-caption-bar {
       background: #f1f5f9;
       border-top: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 8px 14px;
       text-align: center;
     }
 
     .fig-title {
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 800;
       color: #0c4a6e;
     }
 
-    .fig-desc {
-      font-size: 0.85rem;
-      color: #334155;
-      margin-top: 2px;
-    }
-
-    /* Right Control Panel */
+    /* Right Control Column */
     .controls-column {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      justify-content: space-between;
     }
 
     .panel-card {
@@ -217,19 +241,19 @@
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
       border: 1px solid var(--border);
-      padding: 13px 15px;
+      padding: 11px 13px;
     }
 
     .card-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       gap: 8px;
     }
 
     .card-title {
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--ink-main);
       display: flex;
@@ -238,48 +262,17 @@
     }
 
     .card-meta {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--accent-dark);
     }
 
-    /* Mode Switcher */
-    .mode-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--bg-subtle);
-      padding: 4px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
-    }
-
-    /* Step Controls */
+    /* Ray Step Controls */
     .step-nav-grid {
       display: grid;
-      grid-template-columns: 0.9fr 1.45fr auto;
-      gap: 8px;
-      margin-bottom: 10px;
+      grid-template-columns: 0.85fr 1.45fr auto;
+      gap: 7px;
+      margin-bottom: 9px;
     }
 
     .btn {
@@ -288,15 +281,16 @@
       background: #ffffff;
       color: var(--ink-main);
       border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      font-size: 0.86rem;
+      padding: 8px 10px;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
 
     .btn:hover:not(:disabled) {
@@ -319,6 +313,35 @@
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-dark);
       border-color: var(--accent-dark);
+    }
+
+    /* Prominent Continue / આગળ વધો Button */
+    .btn-continue {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    .btn-continue.ready {
+      background: var(--go-color);
+      border-color: var(--go-dark);
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(22, 163, 74, 0.35);
+      animation: pulseGo 1.4s infinite;
+    }
+
+    .btn-continue.ready:hover:not(:disabled) {
+      background: var(--go-dark);
+      border-color: var(--go-dark);
+    }
+
+    @keyframes pulseGo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
     }
 
     .ray-pills-row {
@@ -371,90 +394,22 @@
       color: #ffffff;
     }
 
-    /* Free Angle Controls */
-    .free-controls {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .free-controls.active {
-      display: flex;
-    }
-
-    .step-controls.hidden {
-      display: none;
-    }
-
-    .medium-select-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .med-btn {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-subtle);
-      color: var(--ink-main);
-      border-radius: var(--radius-sm);
-      padding: 6px 6px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .med-btn.active {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
-    }
-
-    .slider-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
+    /* Surface Stop Controls */
+    .surface-stop-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
       border-radius: var(--radius-md);
       padding: 9px 11px;
-    }
-
-    .slider-top {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .surface-stop-row {
+      display: flex;
       align-items: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .quick-angle-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 7px;
-    }
-
-    .mini-chip {
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
-      color: var(--ink-main);
-      border-radius: 6px;
-      padding: 4px 6px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mini-chip:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      justify-content: space-between;
+      gap: 8px;
     }
 
     /* Slow Motion Controls */
@@ -470,7 +425,7 @@
       background: var(--bg-subtle);
       color: var(--ink-main);
       border-radius: var(--radius-sm);
-      padding: 6px 4px;
+      padding: 5px 4px;
       font-family: inherit;
       cursor: pointer;
       display: flex;
@@ -481,12 +436,12 @@
     }
 
     .speed-val {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 800;
     }
 
     .speed-lbl {
-      font-size: 0.69rem;
+      font-size: 0.67rem;
       font-weight: 600;
       color: var(--ink-muted);
     }
@@ -504,10 +459,56 @@
     .action-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
     }
 
-    /* Telemetry Box */
+    /* Toggles & Shortcuts */
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 10px;
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chk-label.stop-chk input {
+      accent-color: var(--go-color);
+    }
+
+    .shortcut-hint {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.71rem;
+      color: var(--ink-light);
+      text-align: center;
+    }
+
+    /* Bottom Extra Info Section (Full Width Below Simulation & Controls) */
+    .bottom-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -549,17 +550,20 @@
     .intensity-bar-wrap {
       display: flex;
       justify-content: space-between;
-      font-size: 0.76rem;
+      font-size: 0.77rem;
       font-weight: 700;
       color: var(--ink-muted);
     }
 
-    /* Explanation Box */
     .explanation-box {
       background: #f0f9ff;
       border-left: 4px solid var(--accent);
       border-radius: var(--radius-sm);
-      padding: 9px 12px;
+      padding: 10px 13px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .explanation-box.crit {
@@ -573,10 +577,10 @@
     }
 
     .exp-heading {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #0c4a6e;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .explanation-box.crit .exp-heading {
@@ -588,70 +592,35 @@
     }
 
     .exp-text {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: #1e293b;
-      line-height: 1.48;
+      line-height: 1.5;
     }
 
-    /* Toggles & Shortcuts */
-    .toggles-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 14px;
-      align-items: center;
-      justify-content: space-between;
+    /* Keep Left Simulation & Right Controls side-by-side even on tablet/landscape screens */
+    @media (max-width: 820px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(275px, 1fr);
+        gap: 10px;
+      }
+      .canvas-stage {
+        min-height: 340px;
+      }
+      .bottom-info-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .chk-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .chk-label input {
-      accent-color: var(--accent);
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    .shortcut-hint {
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.72rem;
-      color: var(--ink-light);
-      text-align: center;
-    }
-
-    @media (max-width: 1024px) {
+    @media (max-width: 640px) {
       .main-grid {
         grid-template-columns: 1fr;
       }
       .canvas-stage {
-        aspect-ratio: 4 / 3.3;
-        min-height: 360px;
+        aspect-ratio: 4 / 3.2;
+        min-height: 300px;
       }
-    }
-
-    @media (max-width: 560px) {
-      .app-shell {
-        padding: 8px 10px 14px;
-      }
-      .title-main {
-        font-size: 1.04rem;
-      }
-      .canvas-stage {
-        aspect-ratio: 1 / 1.05;
-        min-height: 330px;
-      }
-      .step-nav-grid {
-        grid-template-columns: 1fr 1.3fr auto;
+      .bottom-info-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -673,72 +642,67 @@
       </div>
     </header>
 
-    <!-- Main Two-Column Grid -->
+    <!-- Top Main Row: Left Simulation + Right All Controls -->
     <main class="main-grid">
       <!-- Left: Simulation Canvas -->
       <section class="sim-card" aria-label="સિમ્યુલેશન આકૃતિ">
         <div class="canvas-stage">
           <canvas id="simCanvas"></canvas>
+          <div class="surface-pause-banner" id="surfacePauseBanner">
+            <span>🛑 કિરણ સપાટી પર થોભ્યું છે — 'આગળ વધો ▶' દબાવો</span>
+          </div>
           <div class="slowmo-badge" id="slowmoBadge">
-            <span>🐢 સ્લો મોશન ચાલુ</span>
+            <span>🐢 સ્લો મોશન</span>
             <span id="slowmoBadgeVal">(0.4x)</span>
           </div>
         </div>
         <div class="figure-caption-bar">
           <div class="fig-title">આકૃતિ 9.11 ઘટ્ટ માધ્યમ (પાણી)માં રાખેલ બિંદુ Aમાંથી પાતળા માધ્યમ (હવાની) સપાટીએ જુદા-જુદા કોણે આપાત થતાં કિરણોનું પરાવર્તન અને પૂર્ણ આંતરિક પરાવર્તન</div>
-          <div class="fig-desc" id="liveCaptionSub">શરૂઆતમાં કોઈ કિરણ આપાત થયેલ નથી. 'આગળનું કિરણ ▶' અથવા '1' બટન દબાવીને પ્રથમ કિરણ આપાત કરો.</div>
         </div>
       </section>
 
-      <!-- Right: Controls & Telemetry -->
+      <!-- Right: All Controls -->
       <aside class="controls-column" aria-label="નિયંત્રણ પેનલ">
-        <!-- Mode & Ray Step Controls -->
+        <!-- 1. Ray Step Navigation -->
         <div class="panel-card">
-          <div class="mode-switcher" role="tablist">
-            <button type="button" class="mode-btn active" id="modeStepBtn">આકૃતિ 9.11 (ક્રમશઃ)</button>
-            <button type="button" class="mode-btn" id="modeFreeBtn">મુક્ત કોણ પ્રયોગ</button>
+          <div class="card-header-row">
+            <div class="card-title">🔦 કિરણ પસંદગી (આકૃતિ 9.11)</div>
+            <div class="card-meta" id="stepCounterMeta">કિરણ 0 / 5</div>
           </div>
 
-          <div class="step-controls" id="stepControls">
-            <div class="step-nav-grid">
-              <button type="button" class="btn" id="prevStepBtn" disabled>◀ પાછળ</button>
-              <button type="button" class="btn btn-primary" id="nextStepBtn">આગળનું કિરણ ▶</button>
-              <button type="button" class="btn" id="resetAllBtn" title="શરૂઆત પર રીસેટ કરો">↺</button>
-            </div>
-
-            <div class="ray-pills-row">
-              <span class="ray-pills-label">કિરણ:</span>
-              <button type="button" class="ray-pill" data-step="1">1</button>
-              <button type="button" class="ray-pill" data-step="2">2</button>
-              <button type="button" class="ray-pill" data-step="3">3</button>
-              <button type="button" class="ray-pill crit-pill" data-step="4">4</button>
-              <button type="button" class="ray-pill tir-pill" data-step="5">5</button>
-            </div>
+          <div class="step-nav-grid">
+            <button type="button" class="btn" id="prevStepBtn" disabled>◀ પાછળ</button>
+            <button type="button" class="btn btn-primary" id="nextStepBtn">આગળનું કિરણ ▶</button>
+            <button type="button" class="btn" id="resetAllBtn" title="શરૂઆત પર રીસેટ કરો">↺</button>
           </div>
 
-          <div class="free-controls" id="freeControls">
-            <div class="medium-select-row">
-              <button type="button" class="med-btn active" data-n1="1.333" data-med="પાણી → હવા">પાણી (n=1.333)</button>
-              <button type="button" class="med-btn" data-n1="1.500" data-med="કાચ → હવા">કાચ (n=1.500)</button>
-              <button type="button" class="med-btn" data-n1="2.417" data-med="હીરો → હવા">હીરો (n=2.417)</button>
-            </div>
-
-            <div class="slider-box">
-              <div class="slider-top">
-                <span>આપાતકોણ (i)</span>
-                <span id="freeAngleReadout" style="color: var(--accent-dark);">0.0°</span>
-              </div>
-              <input type="range" id="freeAngleSlider" min="0" max="75" step="0.5" value="0" />
-              <div class="quick-angle-row">
-                <button type="button" class="mini-chip" id="jumpSubCritBtn">i &lt; i_c (25°)</button>
-                <button type="button" class="mini-chip" id="jumpCritBtn">ક્રાંતિકોણ (i_c)</button>
-                <button type="button" class="mini-chip" id="jumpTirBtn">પૂર્ણ TIR (i &gt; i_c)</button>
-              </div>
-            </div>
+          <div class="ray-pills-row">
+            <span class="ray-pills-label">કિરણ:</span>
+            <button type="button" class="ray-pill" data-step="1">1</button>
+            <button type="button" class="ray-pill" data-step="2">2</button>
+            <button type="button" class="ray-pill" data-step="3">3</button>
+            <button type="button" class="ray-pill crit-pill" data-step="4">4</button>
+            <button type="button" class="ray-pill tir-pill" data-step="5">5</button>
           </div>
         </div>
 
-        <!-- Slow Motion & Playback Controls -->
+        <!-- 2. Surface Stop Checkbox & Continue Button -->
+        <div class="panel-card">
+          <div class="surface-stop-box">
+            <div class="surface-stop-row">
+              <label class="chk-label stop-chk">
+                <input type="checkbox" id="chkSurfaceStop" checked />
+                <span>🛑 સપાટી પર થોભો</span>
+              </label>
+              <span style="font-size: 0.74rem; color: #166534; font-weight: 700;" id="surfaceStopHint">સપાટી પર અટકશે</span>
+            </div>
+            <button type="button" class="btn btn-continue" id="continueRayBtn" disabled>
+              આગળ વધો ▶ (વક્રીભવન / પરાવર્તન જુઓ)
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Slow Motion & Playback Controls -->
         <div class="panel-card">
           <div class="card-header-row">
             <div class="card-title">🐢 સ્લો મોશન મોડ (ગતિ)</div>
@@ -770,44 +734,9 @@
           </div>
         </div>
 
-        <!-- Live Physics Measurements & Explanation -->
+        <!-- 4. Display Checkboxes -->
         <div class="panel-card">
-          <div class="card-header-row">
-            <div class="card-title">📐 લાઇવ ભૌતિક માપન</div>
-            <div class="card-meta" id="phenomenonTag">કિરણ આપાત થયું નથી</div>
-          </div>
-
-          <div class="telemetry-grid">
-            <div class="tele-cell" id="cellIncidence">
-              <div class="tele-label">આપાતકોણ (i)</div>
-              <div class="tele-value" id="valIncidence">—</div>
-            </div>
-            <div class="tele-cell" id="cellRefraction">
-              <div class="tele-label">વક્રીભૂતકોણ (r)</div>
-              <div class="tele-value" id="valRefraction">—</div>
-            </div>
-            <div class="tele-cell crit-highlight" id="cellCritical">
-              <div class="tele-label">ક્રાંતિકોણ (i_c)</div>
-              <div class="tele-value" id="valCritical">48.75°</div>
-            </div>
-          </div>
-
-          <div class="intensity-bar-wrap" style="margin-bottom: 10px;">
-            <span id="valRefractPct">વક્રીભવન તીવ્રતા: —</span>
-            <span id="valReflectPct" style="color: var(--tir-color);">પરાવર્તન તીવ્રતા: —</span>
-          </div>
-
-          <div class="explanation-box" id="explanationBox">
-            <div class="exp-heading" id="expHeading">શરૂઆત: ઘટ્ટ માધ્યમ (પાણી) માં બિંદુ A</div>
-            <div class="exp-text" id="expText">
-              આકૃતિ 9.11 મુજબ પાણીમાં રહેલા બિંદુ A માંથી જુદા-જુદા ખૂણે કિરણો આપાત કરીને સમજાવવા માટે 'આગળનું કિરણ ▶' અથવા '1' બટન દબાવો.
-            </div>
-          </div>
-        </div>
-
-        <!-- Display Options & Keyboard Hints -->
-        <div class="panel-card">
-          <div class="toggles-row">
+          <div class="toggles-grid">
             <label class="chk-label">
               <input type="checkbox" id="chkPrevRays" checked />
               <span>અગાઉના કિરણો</span>
@@ -822,11 +751,52 @@
             </label>
           </div>
           <div class="shortcut-hint">
-            કીબોર્ડ: [Space/→] આગળ • [←] પાછળ • [P] થોભો • [R] ફરી ચલાવો • [S] સ્લો મોશન • [0-5] કિરણ
+            કીબોર્ડ: [Space] આગળ વધો • [→/←] કિરણ • [P] થોભો • [R] ફરી ચલાવો • [0-5]
           </div>
         </div>
       </aside>
     </main>
+
+    <!-- Bottom Row: Extra Info (Live Measurements + Physics Explanation) -->
+    <section class="bottom-info-grid" aria-label="વધારાની માહિતી અને સમજૂતી">
+      <!-- Live Physics Telemetry -->
+      <div class="panel-card">
+        <div class="card-header-row">
+          <div class="card-title">📐 લાઇવ ભૌતિક માપન</div>
+          <div class="card-meta" id="phenomenonTag">કિરણ આપાત થયું નથી</div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tele-cell" id="cellIncidence">
+            <div class="tele-label">આપાતકોણ (i)</div>
+            <div class="tele-value" id="valIncidence">—</div>
+          </div>
+          <div class="tele-cell" id="cellRefraction">
+            <div class="tele-label">વક્રીભૂતકોણ (r)</div>
+            <div class="tele-value" id="valRefraction">—</div>
+          </div>
+          <div class="tele-cell crit-highlight" id="cellCritical">
+            <div class="tele-label">ક્રાંતિકોણ (i_c)</div>
+            <div class="tele-value" id="valCritical">48.75°</div>
+          </div>
+        </div>
+
+        <div class="intensity-bar-wrap">
+          <span id="valRefractPct">વક્રીભવન તીવ્રતા: —</span>
+          <span id="valReflectPct" style="color: var(--tir-color);">પરાવર્તન તીવ્રતા: —</span>
+        </div>
+      </div>
+
+      <!-- Teacher's Step-by-Step Explanation -->
+      <div class="panel-card" style="padding: 10px;">
+        <div class="explanation-box" id="explanationBox">
+          <div class="exp-heading" id="expHeading">શરૂઆત: ઘટ્ટ માધ્યમ (પાણી) માં બિંદુ A</div>
+          <div class="exp-text" id="expText">
+            આકૃતિ 9.11 મુજબ પાણીમાં રહેલા બિંદુ A માંથી જુદા-જુદા ખૂણે કિરણો આપાત કરીને સમજાવવા માટે 'આગળનું કિરણ ▶' અથવા '1' બટન દબાવો. ('સપાટી પર થોભો' ટિક રાખવાથી દરેક કિરણ સપાટી પર અટકશે.)
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -834,10 +804,10 @@
       "use strict";
 
       const N_AIR = 1.000;
-      let nDense = 1.333; // પાણી (n = 1.333)
-      let currentMediumName = "પાણી → હવા";
+      const N_DENSE = 1.333; // પાણી (n = 1.333)
+      const INTERFACE_PHASE = 0.55; // કિરણ સપાટી પર પહોંચે તે તબક્કો
 
-      function getCriticalAngleDeg(n1 = nDense) {
+      function getCriticalAngleDeg(n1 = N_DENSE) {
         const ratio = Math.min(1, N_AIR / n1);
         return (Math.asin(ratio) * 180) / Math.PI;
       }
@@ -919,16 +889,17 @@
 
       // App State
       const state = {
-        mode: "step", // "step" | "free"
         currentStep: 0, // 0 = શરૂઆતમાં કોઈ કિરણ નથી
-        freeAngleDeg: 0,
         speedMultiplier: 1.0,
         lastNonZeroSpeed: 0.4,
         paused: false,
+        stopAtSurface: true,     // 'સપાટી પર થોભો' ચેકબોક્સ
+        waitingAtSurface: false, // સપાટી પર પહોંચીને થોભેલું છે કે કેમ
+        passedSurface: false,    // 'આગળ વધો' દબાવીને સપાટી પાર કરી લીધી છે કે કેમ
         showPrevRays: true,
         showPhotons: true,
         showAngleVals: false,
-        animPhase: 0, // 0..1: 0..0.55 = A->Interface, 0.55..1.0 = Interface->Outgoing
+        animPhase: 0, // 0..0.55 = A->Interface, 0.55..1.0 = Interface->Outgoing
         photonOffset: 0
       };
 
@@ -938,26 +909,19 @@
 
       const slowmoBadge = document.getElementById("slowmoBadge");
       const slowmoBadgeVal = document.getElementById("slowmoBadgeVal");
-      const liveCaptionSub = document.getElementById("liveCaptionSub");
+      const surfacePauseBanner = document.getElementById("surfacePauseBanner");
       const headerStatusDot = document.getElementById("headerStatusDot");
       const headerStatusText = document.getElementById("headerStatusText");
-
-      const modeStepBtn = document.getElementById("modeStepBtn");
-      const modeFreeBtn = document.getElementById("modeFreeBtn");
-      const stepControls = document.getElementById("stepControls");
-      const freeControls = document.getElementById("freeControls");
+      const stepCounterMeta = document.getElementById("stepCounterMeta");
 
       const prevStepBtn = document.getElementById("prevStepBtn");
       const nextStepBtn = document.getElementById("nextStepBtn");
       const resetAllBtn = document.getElementById("resetAllBtn");
       const rayPills = Array.from(document.querySelectorAll(".ray-pill"));
 
-      const medBtns = Array.from(document.querySelectorAll(".med-btn"));
-      const freeAngleSlider = document.getElementById("freeAngleSlider");
-      const freeAngleReadout = document.getElementById("freeAngleReadout");
-      const jumpSubCritBtn = document.getElementById("jumpSubCritBtn");
-      const jumpCritBtn = document.getElementById("jumpCritBtn");
-      const jumpTirBtn = document.getElementById("jumpTirBtn");
+      const chkSurfaceStop = document.getElementById("chkSurfaceStop");
+      const surfaceStopHint = document.getElementById("surfaceStopHint");
+      const continueRayBtn = document.getElementById("continueRayBtn");
 
       const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
       const speedReadout = document.getElementById("speedReadout");
@@ -984,7 +948,7 @@
 
       // Canvas HiDPI sizing
       let viewW = 920;
-      let viewH = 610;
+      let viewH = 580;
 
       function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
@@ -1019,7 +983,6 @@
         const baseFont = `${weightStr} ${size}px "Noto Sans Gujarati", "Shruti", "Kohinoor Gujarati", system-ui, sans-serif`;
         const subFont = `${weightStr} ${Math.max(10, Math.round(size * 0.72))}px "Noto Sans Gujarati", "Shruti", "Kohinoor Gujarati", system-ui, sans-serif`;
 
-        // Group whole normal segments together so Gujarati conjuncts & matras never break
         const tokens = [];
         let normBuf = "";
         let i = 0;
@@ -1040,7 +1003,6 @@
           tokens.push({ type: "norm", val: normBuf });
         }
 
-        // Measure total width of intact chunks
         let totalW = 0;
         for (const t of tokens) {
           ctx.font = t.type === "sub" ? subFont : baseFont;
@@ -1068,16 +1030,15 @@
 
       // Compute geometry layout for NCERT Figure 9.11
       function getFigureGeometry() {
-        const padLeft = Math.max(118, viewW * 0.165);
-        const padRight = Math.max(110, viewW * 0.13);
+        const padLeft = Math.max(115, viewW * 0.16);
+        const padRight = Math.max(105, viewW * 0.125);
         const interfaceY = Math.round(viewH * 0.44);
         const sourceA = {
           x: Math.round(padLeft + (viewW - padLeft - padRight) * 0.11),
-          y: Math.min(viewH - 48, Math.round(viewH * 0.86))
+          y: Math.min(viewH - 44, Math.round(viewH * 0.86))
         };
 
         const usableW = viewW - padLeft - padRight;
-        // O0 is directly above source A (x = sourceA.x) for the true perpendicular ray (i = 0°)
         const xO0 = sourceA.x;
         const xO1 = Math.round(sourceA.x + usableW * 0.16);
         const xO2 = Math.round(sourceA.x + usableW * 0.37);
@@ -1106,7 +1067,7 @@
         };
       }
 
-      // Draw sleek, high-clarity arrowhead along a segment (x1,y1) -> (x2,y2) at parameter t (0..1)
+      // Draw sleek arrowhead along segment
       function drawArrowAt(x1, y1, x2, y2, t, color, length = 11, halfWidth = 4.4) {
         const dx = x2 - x1;
         const dy = y2 - y1;
@@ -1151,24 +1112,24 @@
 
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.strokeStyle = color;
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = 1.75;
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      // Draw normal line N at (x, y)
+      // Draw normal line N at (x, y) — always visible when ray reaches surface!
       function drawNormalLine(x, interfaceY, showTop = true, showBot = true, drawNLabelBot = true) {
-        const topExtent = Math.min(82, interfaceY - 26);
-        const botExtent = Math.min(86, viewH - interfaceY - 30);
+        const topExtent = Math.min(82, interfaceY - 24);
+        const botExtent = Math.min(86, viewH - interfaceY - 28);
 
         ctx.save();
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 1.35;
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.45;
         ctx.setLineDash([5, 4]);
 
         if (showTop) {
@@ -1188,7 +1149,7 @@
         if (drawNLabelBot && showBot) {
           drawMathText("N", x + 8, interfaceY + botExtent - 4, {
             size: 14,
-            color: "#334155",
+            color: "#1e293b",
             align: "left",
             baseline: "alphabetic"
           });
@@ -1196,7 +1157,7 @@
         ctx.restore();
       }
 
-      // Draw angle arc and label strictly without overlapping rays or normals
+      // Draw angle arc and label
       function drawAngleMark(cx, cy, startAngleCanvas, endAngleCanvas, radius, symbolText, degValue, color, labelOffsetDist = 18, showDeg = false) {
         let a1 = startAngleCanvas;
         let a2 = endAngleCanvas;
@@ -1245,9 +1206,8 @@
       // Compute ray segments for a given incidence angle iDeg and hit point O
       function buildRayGeometry(sourceA, hitPt, iDeg, interfaceY, rayMeta = null) {
         const iRad = (iDeg * Math.PI) / 180;
-        const critDeg = getCriticalAngleDeg(nDense);
+        const critDeg = getCriticalAngleDeg(N_DENSE);
 
-        // Incident ray in dense medium: from A to hitPt
         const incStart = { x: sourceA.x, y: sourceA.y };
         const incEnd = { x: hitPt.x, y: hitPt.y };
 
@@ -1265,7 +1225,7 @@
         let isCritical = false;
 
         const sinI = Math.sin(iRad);
-        const sinR = (nDense / N_AIR) * sinI;
+        const sinR = (N_DENSE / N_AIR) * sinI;
 
         if (Math.abs(iDeg - critDeg) < 0.12 || (rayMeta && rayMeta.isCritical)) {
           isCritical = true;
@@ -1283,7 +1243,7 @@
         } else if (sinR <= 1.0 && iDeg < critDeg) {
           const rRad = Math.asin(sinR);
           rDeg = (rRad * 180) / Math.PI;
-          const topLimit = 28;
+          const topLimit = 26;
           const rightLimit = viewW - 35;
           const dyToTop = hitPt.y - topLimit;
           let dist = dyToTop / Math.max(0.08, Math.cos(rRad));
@@ -1306,7 +1266,7 @@
           // Total Internal Reflection (i > i_c)
           isTIR = true;
           rDeg = null;
-          const botLimit = viewH - 28;
+          const botLimit = viewH - 26;
           const rightLimit = viewW - 32;
           const dyToBot = botLimit - hitPt.y;
           let dist = dyToBot / Math.max(0.12, Math.cos(iRad));
@@ -1344,7 +1304,7 @@
         const isNormalRay = geom.iDeg <= 0.1 && meta.hitKey === "O0";
 
         // Phase 0..0.55: incident ray travels from A to hitPt
-        const incFrac = Math.min(1, phase / 0.55);
+        const incFrac = Math.min(1, phase / INTERFACE_PHASE);
         const curIncX = geom.incStart.x + (geom.incEnd.x - geom.incStart.x) * incFrac;
         const curIncY = geom.incStart.y + (geom.incEnd.y - geom.incStart.y) * incFrac;
 
@@ -1359,7 +1319,7 @@
         if (incFrac > 0.25) {
           drawArrowAt(geom.incStart.x, geom.incStart.y, curIncX, curIncY, Math.min(0.62, incFrac * 0.8), ctx.strokeStyle, 10, 4);
         }
-        if (incFrac > 0.15) {
+        if (incFrac > 0.15 && !(isActiveRay && state.waitingAtSurface)) {
           drawPhotonsAlong(geom.incStart.x, geom.incStart.y, curIncX, curIncY, ctx.strokeStyle, 1.0, 2);
         }
         ctx.restore();
@@ -1368,11 +1328,21 @@
         const reachedInterface = incFrac >= 0.999;
         if (!reachedInterface) return;
 
-        // Draw interface point dot (and label O_1, O_2, O_3, O_4 for oblique rays)
+        // Draw interface point dot (and highlight ring when stopped at surface!)
         ctx.save();
+        if (isActiveRay && state.waitingAtSurface) {
+          ctx.strokeStyle = "rgba(22, 163, 74, 0.45)";
+          ctx.fillStyle = "rgba(22, 163, 74, 0.16)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(geom.incEnd.x, geom.incEnd.y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
         ctx.fillStyle = meta.isTIR ? tirColor : (meta.isCritical ? critColor : "#0284c7");
         ctx.beginPath();
-        ctx.arc(geom.incEnd.x, geom.incEnd.y, isNormalRay ? 3.5 : 4, 0, Math.PI * 2);
+        ctx.arc(geom.incEnd.x, geom.incEnd.y, isNormalRay ? 3.8 : 4.2, 0, Math.PI * 2);
         ctx.fill();
 
         if (!isNormalRay && meta.hitKey) {
@@ -1394,14 +1364,24 @@
         }
         ctx.restore();
 
-        // Draw Normal line N ONLY for oblique rays (normal ray itself coincides with normal)
-        if (!isNormalRay) {
+        // Draw Normal line N immediately when ray reaches/stops at surface!
+        // For Ray 1 (normal incidence), show dashed normal N above/below when waiting at surface so normal is clearly visible
+        if (isNormalRay) {
+          if (isActiveRay && state.waitingAtSurface) {
+            drawNormalLine(geom.incEnd.x, interfaceY, true, false, false);
+            drawMathText("N", geom.incEnd.x + 9, interfaceY - 68, {
+              size: 13.5,
+              color: "#334155",
+              align: "left"
+            });
+          }
+        } else {
           const hasOutTop = Boolean(geom.refractedEnd || geom.criticalEnd);
           const hasOutBot = Boolean(geom.reflectedEnd);
           drawNormalLine(geom.incEnd.x, interfaceY, hasOutTop, true, !hasOutBot);
         }
 
-        // Draw incidence angle arc & label (strictly AFTER ray reaches interface)
+        // Draw incidence angle arc & label as soon as ray hits surface
         if (geom.iDeg > 0.5) {
           const arcColor = meta.isTIR ? tirColor : (meta.isCritical ? critColor : "#0369a1");
           const angLabel = meta.incSymbol || "i";
@@ -1419,8 +1399,8 @@
           );
         }
 
-        // Phase 0.55..1.0: outgoing rays (refracted / critical / reflected)
-        const outFrac = phase <= 0.55 ? 0 : Math.min(1, (phase - 0.55) / 0.45);
+        // Phase > 0.55: outgoing rays (refracted / critical / reflected)
+        const outFrac = phase <= INTERFACE_PHASE ? 0 : Math.min(1, (phase - INTERFACE_PHASE) / (1 - INTERFACE_PHASE));
         if (outFrac <= 0) return;
 
         // 1. Refracted ray in air
@@ -1440,12 +1420,10 @@
             drawArrowAt(geom.incEnd.x, geom.incEnd.y, rx, ry, Math.min(0.75, outFrac * 0.9), ctx.strokeStyle, 10, 4);
           }
           if (outFrac > 0.15) {
-            // Faster speed in rarer medium (air): 1.333x
             drawPhotonsAlong(geom.incEnd.x, geom.incEnd.y, rx, ry, ctx.strokeStyle, 1.333, 2);
           }
           ctx.restore();
 
-          // Refraction angle r
           if (outFrac > 0.35 && geom.rDeg !== null && geom.rDeg > 0.5) {
             const rRad = (geom.rDeg * Math.PI) / 180;
             drawAngleMark(
@@ -1462,7 +1440,6 @@
             );
           }
 
-          // Label B / C near end of refracted ray when arrived
           if (outFrac >= 0.95 && meta.endPointLabel) {
             drawMathText(meta.endPointLabel, geom.refractedEnd.x + 8, geom.refractedEnd.y + 4, {
               size: 14.5,
@@ -1492,7 +1469,6 @@
             drawPhotonsAlong(geom.incEnd.x, geom.incEnd.y, cxEnd, cyEnd, critColor, 1.333, 2);
           }
 
-          // 90° right-angle mark at O3 above interface
           if (outFrac > 0.35) {
             const sq = 11;
             ctx.strokeStyle = critColor;
@@ -1515,7 +1491,7 @@
           ctx.restore();
         }
 
-        // 3. Reflected ray (either Partial Reflection in dense medium, or TIR in distinct crimson-magenta)
+        // 3. Reflected ray (Partial Reflection or TIR in crimson-magenta)
         if (geom.reflectedEnd) {
           const pfx = geom.incEnd.x + (geom.reflectedEnd.x - geom.incEnd.x) * outFrac;
           const pfy = geom.incEnd.y + (geom.reflectedEnd.y - geom.incEnd.y) * outFrac;
@@ -1529,7 +1505,6 @@
           ctx.lineTo(pfx, pfy);
           ctx.stroke();
 
-          // Clear, sleek arrowheads on Total Internal Reflection & Partial Reflection rays
           if (outFrac > 0.22) {
             drawArrowAt(
               geom.incEnd.x,
@@ -1557,7 +1532,6 @@
             drawPhotonsAlong(geom.incEnd.x, geom.incEnd.y, pfx, pfy, activeReflColor, 1.0, meta.isTIR ? 3 : 2);
           }
 
-          // Label for TIR ray & "આંશિક પરાવર્તિત કિરણો"
           if (meta.isTIR && outFrac > 0.35) {
             const tirLabelX = Math.min(viewW - 14, geom.reflectedEnd.x - 6);
             const tirLabelY = Math.min(viewH - 34, geom.reflectedEnd.y + 18);
@@ -1590,10 +1564,9 @@
       // Draw Critical Angle Callout in clear open space (top-right of air medium) with subtle leader line to O3
       function drawCriticalAngleCallout(geo, showFlag) {
         if (!showFlag) return;
-        const critDeg = getCriticalAngleDeg(nDense);
+        const critDeg = getCriticalAngleDeg(N_DENSE);
         const o3 = geo.hits.O3;
 
-        // Open space in upper-right air area, safely away from rays and interface
         const boxX = Math.max(o3.x + 75, viewW - geo.padRight - 142);
         const boxY = Math.max(38, Math.round(geo.interfaceY * 0.36));
 
@@ -1607,7 +1580,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Proper subscript i_c in open space (no background box)
         drawMathText(`ક્રાંતિકોણ (i_c = ${critDeg.toFixed(2)}°)`, boxX, boxY, {
           size: 13.5,
           color: "#b45309",
@@ -1647,7 +1619,7 @@
         ctx.stroke();
         ctx.restore();
 
-        // 4. Medium & Interface Labels (Intact Gujarati words, background-free, zero-overlap)
+        // 4. Medium & Interface Labels
         const leftLabelX = Math.max(14, Math.min(68, geo.padLeft * 0.42));
 
         drawMathText("(2)", leftLabelX, interfaceY * 0.34, { size: 15, color: "#0f172a", align: "center" });
@@ -1665,7 +1637,7 @@
         drawMathText("પાણી-હવા", rightLabelX, interfaceY - 22, { size: 14, color: "#1e293b", align: "right" });
         drawMathText("આંતર સપાટી", rightLabelX, interfaceY - 5, { size: 14, color: "#1e293b", align: "right" });
 
-        // 5. Point Source A in Dense Medium (Always visible)
+        // 5. Point Source A in Dense Medium
         ctx.save();
         ctx.fillStyle = "#0f172a";
         ctx.beginPath();
@@ -1678,60 +1650,32 @@
         });
         ctx.restore();
 
-        // 6. Render Rays according to Mode
-        if (state.mode === "step") {
-          if (state.currentStep === 0) {
-            return;
-          }
-
-          // Previous rays if enabled
-          if (state.showPrevRays) {
-            for (let s = 1; s < state.currentStep; s++) {
-              const prevMeta = RAY_DEFINITIONS[s];
-              const prevHit = hits[prevMeta.hitKey];
-              const prevGeom = buildRayGeometry(sourceA, prevHit, prevMeta.angleDeg, interfaceY, prevMeta);
-              renderRayItem(prevGeom, prevMeta, 1.0, false, geo);
-            }
-          }
-
-          // Current active ray
-          const curMeta = RAY_DEFINITIONS[state.currentStep];
-          const curHit = hits[curMeta.hitKey];
-          const curGeom = buildRayGeometry(sourceA, curHit, curMeta.angleDeg, interfaceY, curMeta);
-          renderRayItem(curGeom, curMeta, state.animPhase, true, geo);
-
-          // Show critical angle callout from step 4 onwards once arrived
-          const showCritCallout = state.currentStep >= 4 && state.animPhase >= 0.65;
-          drawCriticalAngleCallout(geo, showCritCallout);
-        } else {
-          // Free Angle Mode
-          const critDeg = getCriticalAngleDeg(nDense);
-          const iDeg = state.freeAngleDeg;
-          const isCritNow = Math.abs(iDeg - critDeg) < 0.25;
-          const isTirNow = iDeg > critDeg + 0.25;
-
-          const freeHit = iDeg <= 0.1 ? { x: sourceA.x, y: interfaceY } : { x: hits.O2.x, y: interfaceY };
-          const freeMeta = {
-            id: 99,
-            hitKey: iDeg <= 0.1 ? "O0" : "O2",
-            endPointLabel: "",
-            incSymbol: isTirNow ? "i > i_c" : (isCritNow ? "i_c" : "i"),
-            refSymbol: isCritNow ? "90°" : "r",
-            hasPartialReflection: !isTirNow && iDeg > 0.2,
-            isCritical: isCritNow,
-            isTIR: isTirNow
-          };
-
-          const freeGeom = buildRayGeometry(sourceA, freeHit, iDeg, interfaceY, freeMeta);
-          renderRayItem(freeGeom, freeMeta, state.animPhase, true, geo);
-
-          drawCriticalAngleCallout(geo, true);
+        // 6. Render Rays (Step Mode)
+        if (state.currentStep === 0) {
+          return;
         }
+
+        if (state.showPrevRays) {
+          for (let s = 1; s < state.currentStep; s++) {
+            const prevMeta = RAY_DEFINITIONS[s];
+            const prevHit = hits[prevMeta.hitKey];
+            const prevGeom = buildRayGeometry(sourceA, prevHit, prevMeta.angleDeg, interfaceY, prevMeta);
+            renderRayItem(prevGeom, prevMeta, 1.0, false, geo);
+          }
+        }
+
+        const curMeta = RAY_DEFINITIONS[state.currentStep];
+        const curHit = hits[curMeta.hitKey];
+        const curGeom = buildRayGeometry(sourceA, curHit, curMeta.angleDeg, interfaceY, curMeta);
+        renderRayItem(curGeom, curMeta, state.animPhase, true, geo);
+
+        const showCritCallout = state.currentStep >= 4 && state.animPhase >= 0.65;
+        drawCriticalAngleCallout(geo, showCritCallout);
       }
 
       // Update UI Telemetry, Explanations, and Button States
       function syncUI() {
-        const critDeg = getCriticalAngleDeg(nDense);
+        const critDeg = getCriticalAngleDeg(N_DENSE);
         valCritical.textContent = `${critDeg.toFixed(2)}°`;
 
         const spd = state.speedMultiplier;
@@ -1757,128 +1701,95 @@
 
         pauseResumeBtn.textContent = state.paused ? "▶ ચાલુ કરો" : "⏸ થોભો / ચાલુ";
 
+        // Surface Stop UI State
+        surfaceStopHint.textContent = state.stopAtSurface ? "સપાટી પર અટકશે" : "સતત ચાલશે";
+        if (state.waitingAtSurface) {
+          continueRayBtn.disabled = false;
+          continueRayBtn.classList.add("ready");
+          surfacePauseBanner.classList.add("active");
+        } else {
+          continueRayBtn.disabled = true;
+          continueRayBtn.classList.remove("ready");
+          surfacePauseBanner.classList.remove("active");
+        }
+
         cellCritical.classList.remove("crit-highlight", "tir-highlight");
         cellIncidence.classList.remove("crit-highlight", "tir-highlight");
         cellRefraction.classList.remove("crit-highlight", "tir-highlight");
         explanationBox.classList.remove("crit", "tir");
-        headerStatusDot.classList.remove("tir", "crit");
+        headerStatusDot.classList.remove("tir", "crit", "paused-hit");
 
-        if (state.mode === "step") {
-          stepControls.classList.remove("hidden");
-          freeControls.classList.remove("active");
+        const s = state.currentStep;
+        stepCounterMeta.textContent = `કિરણ ${s} / 5`;
+        prevStepBtn.disabled = s <= 0;
+        nextStepBtn.disabled = s >= 5;
 
-          const s = state.currentStep;
-          prevStepBtn.disabled = s <= 0;
-          nextStepBtn.disabled = s >= 5;
+        rayPills.forEach((pill) => {
+          const pStep = parseInt(pill.dataset.step, 10);
+          pill.classList.toggle("active", pStep === s);
+        });
 
-          rayPills.forEach((pill) => {
-            const pStep = parseInt(pill.dataset.step, 10);
-            pill.classList.toggle("active", pStep === s);
-          });
-
-          if (s === 0) {
-            headerStatusText.textContent = "પ્રારંભિક સ્થિતિ — કિરણ 1 પસંદ કરો";
-            liveCaptionSub.textContent = "શરૂઆતમાં કોઈ કિરણ આપાત થયેલ નથી. 'આગળનું કિરણ ▶' અથવા '1' બટન દબાવીને પ્રથમ કિરણ આપાત કરો.";
-            valIncidence.textContent = "—";
-            valRefraction.textContent = "—";
-            valRefractPct.textContent = "વક્રીભવન તીવ્રતા: —";
-            valReflectPct.textContent = "પરાવર્તન તીવ્રતા: —";
-            phenomenonTag.textContent = "કિરણ આપાત થયું નથી";
-            expHeading.textContent = "શરૂઆત: ઘટ્ટ માધ્યમ (પાણી) માં બિંદુ A";
-            expText.textContent = "આકૃતિ 9.11 મુજબ પાણીમાં રહેલા બિંદુ A માંથી જુદા-જુદા ખૂણે કિરણો આપાત કરીને સમજાવવા માટે 'આગળનું કિરણ ▶' અથવા '1' બટન દબાવો.";
-          } else {
-            const meta = RAY_DEFINITIONS[s];
-            const iDeg = meta.angleDeg;
-            const rDeg = meta.isTIR ? null : (meta.isCritical ? 90.0 : (Math.asin((nDense / N_AIR) * Math.sin((iDeg * Math.PI) / 180)) * 180) / Math.PI);
-
-            headerStatusText.textContent = meta.label;
-            liveCaptionSub.textContent = `${meta.heading} — ${meta.text}`;
-            valIncidence.textContent = `${iDeg.toFixed(1)}°`;
-            valRefraction.textContent = rDeg === null ? "નથી" : `${rDeg.toFixed(1)}°`;
-
-            if (meta.isTIR) {
-              phenomenonTag.textContent = "પૂર્ણ આંતરિક પરાવર્તન (TIR)";
-              valRefractPct.textContent = "વક્રીભવન તીવ્રતા: 0.0%";
-              valReflectPct.textContent = "પરાવર્તન તીવ્રતા: 100.0%";
-              cellIncidence.classList.add("tir-highlight");
-              cellRefraction.classList.add("tir-highlight");
-              explanationBox.classList.add("tir");
-              headerStatusDot.classList.add("tir");
-            } else if (meta.isCritical) {
-              phenomenonTag.textContent = "ક્રાંતિકોણ (r = 90°)";
-              valRefractPct.textContent = "વક્રીભવન તીવ્રતા: 15.0%";
-              valReflectPct.textContent = "પરાવર્તન તીવ્રતા: 85.0%";
-              cellCritical.classList.add("crit-highlight");
-              cellIncidence.classList.add("crit-highlight");
-              explanationBox.classList.add("crit");
-              headerStatusDot.classList.add("crit");
-            } else if (iDeg === 0) {
-              phenomenonTag.textContent = "લંબ વક્રીભવન (i = 0°)";
-              valRefractPct.textContent = "વક્રીભવન તીવ્રતા: 96.0%";
-              valReflectPct.textContent = "પરાવર્તન તીવ્રતા: 4.0%";
-            } else {
-              const reflEst = Math.min(25, Math.round(4 + (iDeg / critDeg) * 14));
-              phenomenonTag.textContent = "વક્રીભવન + આંશિક પરાવર્તન";
-              valRefractPct.textContent = `વક્રીભવન તીવ્રતા: ${100 - reflEst}%`;
-              valReflectPct.textContent = `પરાવર્તન તીવ્રતા: ${reflEst}%`;
-            }
-
-            expHeading.textContent = meta.heading;
-            expText.textContent = meta.text;
-          }
+        if (s === 0) {
+          headerStatusText.textContent = "પ્રારંભિક સ્થિતિ — કિરણ 1 પસંદ કરો";
+          valIncidence.textContent = "—";
+          valRefraction.textContent = "—";
+          valRefractPct.textContent = "વક્રીભવન તીવ્રતા: —";
+          valReflectPct.textContent = "પરાવર્તન તીવ્રતા: —";
+          phenomenonTag.textContent = "કિરણ આપાત થયું નથી";
+          expHeading.textContent = "શરૂઆત: ઘટ્ટ માધ્યમ (પાણી) માં બિંદુ A";
+          expText.textContent = "આકૃતિ 9.11 મુજબ પાણીમાં રહેલા બિંદુ A માંથી જુદા-જુદા ખૂણે કિરણો આપાત કરીને સમજાવવા માટે 'આગળનું કિરણ ▶' અથવા '1' બટન દબાવો. ('સપાટી પર થોભો' ટિક રાખવાથી દરેક કિરણ સપાટી પર અટકશે.)";
         } else {
-          // Free Angle Mode
-          stepControls.classList.add("hidden");
-          freeControls.classList.add("active");
+          const meta = RAY_DEFINITIONS[s];
+          const iDeg = meta.angleDeg;
+          const rDeg = meta.isTIR ? null : (meta.isCritical ? 90.0 : (Math.asin((N_DENSE / N_AIR) * Math.sin((iDeg * Math.PI) / 180)) * 180) / Math.PI);
 
-          const iDeg = state.freeAngleDeg;
-          freeAngleSlider.value = iDeg;
-          freeAngleReadout.textContent = `${iDeg.toFixed(1)}°`;
-
-          const isCritNow = Math.abs(iDeg - critDeg) < 0.25;
-          const isTirNow = iDeg > critDeg + 0.25;
-          const sinR = (nDense / N_AIR) * Math.sin((iDeg * Math.PI) / 180);
-          const rDeg = isTirNow ? null : (isCritNow ? 90.0 : (Math.asin(Math.min(1, sinR)) * 180) / Math.PI);
-
-          headerStatusText.textContent = `મુક્ત કોણ (${currentMediumName}): i = ${iDeg.toFixed(1)}°`;
-          liveCaptionSub.textContent = `માધ્યમ: ${currentMediumName} | આપાતકોણ i = ${iDeg.toFixed(1)}° | ક્રાંતિકોણ i_c = ${critDeg.toFixed(2)}°`;
+          if (state.waitingAtSurface) {
+            headerStatusText.textContent = `🛑 સપાટી પર થોભ્યું (${meta.label}) — 'આગળ વધો ▶' દબાવો`;
+            headerStatusDot.classList.add("paused-hit");
+          } else {
+            headerStatusText.textContent = meta.label;
+          }
 
           valIncidence.textContent = `${iDeg.toFixed(1)}°`;
           valRefraction.textContent = rDeg === null ? "નથી" : `${rDeg.toFixed(1)}°`;
 
-          if (isTirNow) {
-            phenomenonTag.textContent = "પૂર્ણ આંતરિક પરાવર્તન (i > i_c)";
+          if (meta.isTIR) {
+            phenomenonTag.textContent = "પૂર્ણ આંતરિક પરાવર્તન (TIR)";
             valRefractPct.textContent = "વક્રીભવન તીવ્રતા: 0.0%";
             valReflectPct.textContent = "પરાવર્તન તીવ્રતા: 100.0%";
             cellIncidence.classList.add("tir-highlight");
             cellRefraction.classList.add("tir-highlight");
             explanationBox.classList.add("tir");
-            headerStatusDot.classList.add("tir");
-            expHeading.textContent = `પૂર્ણ આંતરિક પરાવર્તન (${iDeg.toFixed(1)}° > ${critDeg.toFixed(2)}°)`;
-            expText.textContent = `આપાતકોણ (${iDeg.toFixed(1)}°) એ ${currentMediumName} ના ક્રાંતિકોણ (${critDeg.toFixed(2)}°) કરતાં વધુ હોવાથી 100% પ્રકાશ ઘટ્ટ માધ્યમમાં જ પાછો પરાવર્તિત થાય છે.`;
-          } else if (isCritNow) {
-            phenomenonTag.textContent = "ક્રાંતિકોણ સ્થિતિ (r = 90°)";
+            if (!state.waitingAtSurface) headerStatusDot.classList.add("tir");
+          } else if (meta.isCritical) {
+            phenomenonTag.textContent = "ક્રાંતિકોણ (r = 90°)";
             valRefractPct.textContent = "વક્રીભવન તીવ્રતા: 15.0%";
             valReflectPct.textContent = "પરાવર્તન તીવ્રતા: 85.0%";
             cellCritical.classList.add("crit-highlight");
+            cellIncidence.classList.add("crit-highlight");
             explanationBox.classList.add("crit");
-            headerStatusDot.classList.add("crit");
-            expHeading.textContent = `ક્રાંતિકોણ i_c = ${critDeg.toFixed(2)}°`;
-            expText.textContent = `આપાતકોણ બરાબર ક્રાંતિકોણ (${critDeg.toFixed(2)}°) જેટલો થતાં વક્રીભૂતકોણ 90° થાય છે અને કિરણ બંને માધ્યમોની આંતર સપાટીને સમાંતર જાય છે.`;
+            if (!state.waitingAtSurface) headerStatusDot.classList.add("crit");
+          } else if (iDeg === 0) {
+            phenomenonTag.textContent = "લંબ વક્રીભવન (i = 0°)";
+            valRefractPct.textContent = "વક્રીભવન તીવ્રતા: 96.0%";
+            valReflectPct.textContent = "પરાવર્તન તીવ્રતા: 4.0%";
           } else {
+            const reflEst = Math.min(25, Math.round(4 + (iDeg / critDeg) * 14));
             phenomenonTag.textContent = "વક્રીભવન + આંશિક પરાવર્તન";
-            const reflEst = Math.min(22, Math.round(4 + (iDeg / Math.max(1, critDeg)) * 12));
             valRefractPct.textContent = `વક્રીભવન તીવ્રતા: ${100 - reflEst}%`;
             valReflectPct.textContent = `પરાવર્તન તીવ્રતા: ${reflEst}%`;
-            expHeading.textContent = `વક્રીભવન (i = ${iDeg.toFixed(1)}° < i_c = ${critDeg.toFixed(2)}°)`;
-            expText.textContent = `આપાતકોણ ક્રાંતિકોણ (${critDeg.toFixed(2)}°) કરતાં ઓછો હોવાથી પ્રકાશ પાતળા માધ્યમમાં વક્રીભૂત (r = ${rDeg.toFixed(1)}°) થાય છે.`;
           }
+
+          expHeading.textContent = meta.heading;
+          expText.textContent = meta.text;
         }
       }
 
       // Step Navigation Helpers
       function goToStep(stepNum, restartAnim = true) {
         state.currentStep = Math.max(0, Math.min(5, stepNum));
+        state.waitingAtSurface = false;
+        state.passedSurface = false;
         if (state.currentStep === 0) {
           state.animPhase = 0;
         } else if (restartAnim) {
@@ -1888,16 +1799,21 @@
         syncUI();
       }
 
+      function resumeFromSurface() {
+        if (!state.waitingAtSurface) return;
+        state.waitingAtSurface = false;
+        state.passedSurface = true;
+        state.paused = false;
+        state.animPhase = INTERFACE_PHASE + 0.01;
+        syncUI();
+      }
+
       function replayCurrent() {
-        if (state.mode === "step") {
-          if (state.currentStep === 0) {
-            goToStep(1, true);
-          } else {
-            state.animPhase = 0.02;
-            state.paused = false;
-            syncUI();
-          }
+        if (state.currentStep === 0) {
+          goToStep(1, true);
         } else {
+          state.waitingAtSurface = false;
+          state.passedSurface = false;
           state.animPhase = 0.02;
           state.paused = false;
           syncUI();
@@ -1905,27 +1821,6 @@
       }
 
       // Event Listeners
-      modeStepBtn.addEventListener("click", () => {
-        state.mode = "step";
-        modeStepBtn.classList.add("active");
-        modeFreeBtn.classList.remove("active");
-        state.animPhase = state.currentStep > 0 ? 0.02 : 0;
-        state.paused = false;
-        syncUI();
-      });
-
-      modeFreeBtn.addEventListener("click", () => {
-        state.mode = "free";
-        modeFreeBtn.classList.add("active");
-        modeStepBtn.classList.remove("active");
-        if (state.freeAngleDeg <= 0) {
-          state.freeAngleDeg = 25.0;
-        }
-        state.animPhase = 0.02;
-        state.paused = false;
-        syncUI();
-      });
-
       prevStepBtn.addEventListener("click", () => {
         goToStep(state.currentStep - 1, true);
       });
@@ -1945,47 +1840,16 @@
         });
       });
 
-      medBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          medBtns.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          nDense = parseFloat(btn.dataset.n1);
-          currentMediumName = btn.dataset.med;
-          const crit = getCriticalAngleDeg(nDense);
-          freeAngleSlider.max = Math.min(82, Math.ceil(crit + 22));
-          if (state.freeAngleDeg > parseFloat(freeAngleSlider.max)) {
-            state.freeAngleDeg = parseFloat(freeAngleSlider.max);
-          }
-          state.animPhase = Math.max(state.animPhase, 0.05);
+      chkSurfaceStop.addEventListener("change", (e) => {
+        state.stopAtSurface = e.target.checked;
+        if (!state.stopAtSurface && state.waitingAtSurface) {
+          resumeFromSurface();
+        } else {
           syncUI();
-        });
+        }
       });
 
-      freeAngleSlider.addEventListener("input", (e) => {
-        state.freeAngleDeg = parseFloat(e.target.value);
-        state.animPhase = Math.max(state.animPhase, 0.05);
-        syncUI();
-      });
-
-      jumpSubCritBtn.addEventListener("click", () => {
-        const crit = getCriticalAngleDeg(nDense);
-        state.freeAngleDeg = Math.min(25, +(crit * 0.5).toFixed(1));
-        state.animPhase = 0.05;
-        syncUI();
-      });
-
-      jumpCritBtn.addEventListener("click", () => {
-        state.freeAngleDeg = +getCriticalAngleDeg(nDense).toFixed(2);
-        state.animPhase = 0.05;
-        syncUI();
-      });
-
-      jumpTirBtn.addEventListener("click", () => {
-        const crit = getCriticalAngleDeg(nDense);
-        state.freeAngleDeg = +Math.min(parseFloat(freeAngleSlider.max), crit + 9.5).toFixed(1);
-        state.animPhase = 0.05;
-        syncUI();
-      });
+      continueRayBtn.addEventListener("click", resumeFromSurface);
 
       speedBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1997,8 +1861,12 @@
       });
 
       pauseResumeBtn.addEventListener("click", () => {
-        if (state.mode === "step" && state.currentStep === 0) {
+        if (state.currentStep === 0) {
           goToStep(1, true);
+          return;
+        }
+        if (state.waitingAtSurface) {
+          resumeFromSurface();
           return;
         }
         state.paused = !state.paused;
@@ -2023,12 +1891,19 @@
       window.addEventListener("keydown", (e) => {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
 
-        if (e.code === "Space" || e.code === "ArrowRight") {
+        if (e.code === "Space") {
           e.preventDefault();
-          if (state.mode === "step") goToStep(state.currentStep + 1, true);
+          if (state.waitingAtSurface) {
+            resumeFromSurface();
+          } else {
+            goToStep(state.currentStep + 1, true);
+          }
+        } else if (e.code === "ArrowRight") {
+          e.preventDefault();
+          goToStep(state.currentStep + 1, true);
         } else if (e.code === "ArrowLeft") {
           e.preventDefault();
-          if (state.mode === "step") goToStep(state.currentStep - 1, true);
+          goToStep(state.currentStep - 1, true);
         } else if (e.key === "p" || e.key === "P") {
           e.preventDefault();
           state.paused = !state.paused;
@@ -2042,9 +1917,6 @@
           syncUI();
         } else if (["0", "1", "2", "3", "4", "5"].includes(e.key)) {
           e.preventDefault();
-          state.mode = "step";
-          modeStepBtn.classList.add("active");
-          modeFreeBtn.classList.remove("active");
           goToStep(parseInt(e.key, 10), true);
         }
       });
@@ -2056,17 +1928,28 @@
         const rawDt = Math.min(0.08, (now - lastTime) / 1000);
         lastTime = now;
 
-        const effectiveDt = state.paused ? 0 : rawDt * state.speedMultiplier;
+        const isMoving = !state.paused && !state.waitingAtSurface;
+        const effectiveDt = isMoving ? rawDt * state.speedMultiplier : 0;
 
         if (effectiveDt > 0) {
           state.photonOffset = (state.photonOffset + effectiveDt * 0.65) % 1;
 
-          const hasActiveRay =
-            (state.mode === "step" && state.currentStep >= 1) ||
-            state.mode === "free";
+          if (state.currentStep >= 1 && state.animPhase < 1.0) {
+            const nextPhase = state.animPhase + effectiveDt * 0.88;
 
-          if (hasActiveRay && state.animPhase < 1.0) {
-            state.animPhase = Math.min(1.0, state.animPhase + effectiveDt * 0.88);
+            // Check if ray just reached the interface and 'સપાટી પર થોભો' is enabled
+            if (
+              state.stopAtSurface &&
+              !state.passedSurface &&
+              state.animPhase < INTERFACE_PHASE &&
+              nextPhase >= INTERFACE_PHASE
+            ) {
+              state.animPhase = INTERFACE_PHASE;
+              state.waitingAtSurface = true;
+              syncUI();
+            } else {
+              state.animPhase = Math.min(1.0, nextPhase);
+            }
           }
         }
 
