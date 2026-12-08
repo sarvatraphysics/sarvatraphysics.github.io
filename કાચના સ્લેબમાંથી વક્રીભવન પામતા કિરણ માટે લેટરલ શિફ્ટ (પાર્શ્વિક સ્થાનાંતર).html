@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NCERT આકૃતિ 9.9 - પાર્શ્વિક સ્થાનાંતર (Lateral Shift) સિમ્યુલેશન</title>
+  <title>પાર્શ્વિક સ્થાનાંતર (Lateral Shift) સિમ્યુલેશન</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -49,7 +49,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
       flex-shrink: 0;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
@@ -59,6 +60,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1 1 280px;
     }
 
     .logo-box {
@@ -76,12 +78,16 @@
       font-size: 16px;
     }
 
+    .title-text {
+      min-width: 0;
+    }
+
     .title-text h1 {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
       color: #0f172a;
       line-height: 1.25;
-      white-space: nowrap;
+      white-space: normal;
     }
 
     .title-text p {
@@ -93,7 +99,8 @@
     .controls-top {
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -101,9 +108,9 @@
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12.2px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -111,15 +118,39 @@
       gap: 6px;
       transition: all 0.15s ease;
       white-space: nowrap;
+      user-select: none;
     }
 
-    .btn:hover {
-      background: #f1f5f9;
+    .btn:hover:not(:disabled) {
+      filter: brightness(0.96);
     }
 
     .btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .auto-stop-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .auto-stop-toggle input {
+      accent-color: #dc2626;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
     }
 
     .btn-slow.active {
@@ -134,10 +165,16 @@
       color: #92400e;
     }
 
-    .btn-pause.paused {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
+    .btn-pause.ready-start {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    }
+
+    .btn-pause.ready-start:hover:not(:disabled) {
+      background: #15803d;
+      filter: none;
     }
 
     .btn-laser-off {
@@ -165,6 +202,7 @@
       height: 8px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     /* Main Workspace */
@@ -193,7 +231,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 6px;
       flex-shrink: 0;
     }
@@ -215,6 +254,12 @@
       background: #ecfdf5;
       border-color: #a7f3d0;
       color: #065f46;
+    }
+
+    .pill.waiting {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
     }
 
     .pill.step {
@@ -284,6 +329,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
       border-bottom: 1px solid #eef2f6;
       padding-bottom: 6px;
     }
@@ -455,6 +502,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .shift-formula .title {
@@ -472,6 +520,7 @@
 
     .shift-val {
       text-align: right;
+      flex-shrink: 0;
     }
 
     .shift-val .cm {
@@ -514,16 +563,46 @@
       margin-bottom: 2px;
     }
 
-    @media (max-width: 900px) {
+    /* Responsive Portrait & Tablet Support */
+    @media (max-width: 960px) {
       body {
         height: auto;
+        min-height: 100vh;
+        width: 100%;
         overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px;
+      }
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+      }
+      .title-group {
+        flex: none;
+      }
+      .controls-top {
+        width: 100%;
+        justify-content: flex-start;
       }
       .workspace {
         grid-template-columns: 1fr;
       }
       .canvas-wrapper {
-        height: 400px;
+        height: 410px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .title-text h1 {
+        font-size: 14px;
+      }
+      .btn, .auto-stop-toggle {
+        font-size: 11.5px;
+        padding: 6px 9px;
+      }
+      .canvas-wrapper {
+        height: 360px;
       }
     }
   </style>
@@ -541,11 +620,15 @@
     </div>
 
     <div class="controls-top">
+      <label class="auto-stop-toggle" title="દરેક સપાટી (O અને O') પર કિરણ આપમેળે અટકશે">
+        <input type="checkbox" id="chkAutoStop" checked />
+        <span class="dot" style="background:#dc2626;"></span> સપાટી પર અટકો
+      </label>
       <button id="btnSlow" class="btn btn-slow" title="કિરણની ગતિ ધીમી કરો">
         <span class="dot" style="background:#0284c7;"></span> સ્લો મોશન
       </button>
-      <button id="btnPause" class="btn btn-pause" disabled title="કિરણને વચ્ચે અટકાવો">
-        ⏸ થોભાવો (Pause)
+      <button id="btnPause" class="btn btn-pause" disabled title="કિરણને અટકાવો અથવા આગળ વધારો (Spacebar)">
+        ⏸ થોભાવો
       </button>
       <button id="btnReplay" class="btn" disabled title="કિરણ ફરીથી ચલાવો">
         ↻ ફરીથી
@@ -716,7 +799,11 @@
       mediumName: 'કાચ',
       laserOn: false,
       slowMotion: false,
+      autoStopAtSurface: true,
       paused: false,
+      waitingAtSurface: 0, // 0 = none, 1 = surface O, 2 = surface O'
+      passedS1: false,
+      passedS2: false,
       progress: 0, // 0 to 1
       photonPhase: 0,
       laserColor: '#ef4444',
@@ -737,6 +824,7 @@
     const btnPause = document.getElementById('btnPause');
     const btnReplay = document.getElementById('btnReplay');
     const btnResetParams = document.getElementById('btnResetParams');
+    const chkAutoStop = document.getElementById('chkAutoStop');
 
     const sliderI = document.getElementById('sliderI');
     const sliderT = document.getElementById('sliderT');
@@ -791,18 +879,35 @@
       return 'માધ્યમ';
     }
 
+    function syncPauseButton() {
+      if (!state.laserOn) {
+        btnPause.disabled = true;
+        btnPause.className = 'btn btn-pause';
+        btnPause.innerHTML = '⏸ થોભાવો';
+        return;
+      }
+      btnPause.disabled = false;
+      if (state.paused) {
+        btnPause.className = 'btn btn-pause ready-start';
+        btnPause.innerHTML = '▶ આગળ વધારો (Start)';
+      } else {
+        btnPause.className = 'btn btn-pause';
+        btnPause.innerHTML = '⏸ થોભાવો';
+      }
+    }
+
     function updateUI() {
       valI.textContent = `${state.i1.toFixed(1)}°`;
       valT.textContent = `${state.t.toFixed(1)} cm`;
       state.mediumName = getMediumLabel(state.n2);
       valN.textContent = `${state.n2.toFixed(2)} (${state.mediumName})`;
 
-      // Update preset active state
       document.querySelectorAll('.preset-btn').forEach(btn => {
         const bn = parseFloat(btn.dataset.n);
         btn.classList.toggle('active', Math.abs(bn - state.n2) < 0.015);
       });
 
+      syncPauseButton();
       const phys = getPhysics();
 
       if (!state.laserOn) {
@@ -813,36 +918,51 @@
         outShiftCm.textContent = '—';
         outShiftMm.textContent = 'લેસર બંધ છે';
 
-        statusPill.classList.remove('active');
+        statusPill.className = 'pill';
         statusPill.querySelector('.dot').style.background = '#94a3b8';
         statusText.textContent = 'સ્થિતિ: લેસર બંધ છે (ગ્રે માર્ગદર્શક રેખા દિશા દર્શાવે છે)';
         stepPill.textContent = 'લેસર ચાલુ કરવા ઉપરના બટન પર ક્લિક કરો';
       } else {
         outI1.textContent = `${phys.i1Deg.toFixed(1)}°`;
-        outR1.textContent = state.progress >= 0.34 ? `${phys.r1Deg.toFixed(1)}°` : '—';
-        outI2.textContent = state.progress >= 0.67 ? `${phys.i2Deg.toFixed(1)}°` : '—';
-        outR2.textContent = state.progress >= 0.68 ? `${phys.r2Deg.toFixed(1)}°` : '—';
+        outR1.textContent = state.progress > 0.34 ? `${phys.r1Deg.toFixed(1)}°` : '—';
+        outI2.textContent = state.progress >= 0.68 ? `${phys.i2Deg.toFixed(1)}°` : '—';
+        outR2.textContent = state.progress > 0.68 ? `${phys.r2Deg.toFixed(1)}°` : '—';
 
         if (state.progress >= 0.92) {
           outShiftCm.textContent = `${phys.dCm.toFixed(2)} cm`;
           outShiftMm.textContent = `(${phys.dMm.toFixed(1)} mm)`;
+        } else if (state.waitingAtSurface > 0) {
+          outShiftCm.textContent = '—';
+          outShiftMm.textContent = 'આગળ વધવા Start દબાવો';
         } else {
           outShiftCm.textContent = '...';
           outShiftMm.textContent = 'ગણતરી ચાલુ...';
         }
 
-        statusPill.classList.add('active');
-        statusPill.querySelector('.dot').style.background = '#16a34a';
-        statusText.textContent = 'સ્થિતિ: લેસર ચાલુ છે (નિર્ગમન કિરણ આપાત કિરણને સમાંતર છે)';
-
-        if (state.progress < 0.34) {
-          stepPill.textContent = 'તબક્કો ૧: હવામાંથી આપાત કિરણ સપાટી O તરફ';
-        } else if (state.progress < 0.68) {
-          stepPill.textContent = 'તબક્કો ૨: કાચમાં લંબ તરફ વક્રીભવન (r₁ < i₁)';
-        } else if (state.progress < 0.95) {
-          stepPill.textContent = 'તબક્કો ૩: બીજી સપાટી O′ થી લંબથી દૂર નિર્ગમન (r₂ = i₁)';
+        if (state.waitingAtSurface === 1) {
+          statusPill.className = 'pill waiting';
+          statusPill.querySelector('.dot').style.background = '#d97706';
+          statusText.textContent = "સપાટી 1 (O) પર અટક્યું: i₁ જુઓ — આગળ વધવા '▶ આગળ વધારો (Start)' દબાવો";
+          stepPill.textContent = 'તબક્કો ૧ પૂર્ણ: પ્રથમ સપાટી O પર આપાત';
+        } else if (state.waitingAtSurface === 2) {
+          statusPill.className = 'pill waiting';
+          statusPill.querySelector('.dot').style.background = '#d97706';
+          statusText.textContent = "સપાટી 2 (O') પર અટક્યું: r₁ અને i₂ જુઓ — આગળ વધવા '▶ આગળ વધારો (Start)' દબાવો";
+          stepPill.textContent = "તબક્કો ૨ પૂર્ણ: બીજી સપાટી O' પર આપાત";
         } else {
-          stepPill.textContent = 'તબક્કો ૪: લેટરલ શીફ્ટ (પાર્શ્વિક સ્થાનાંતર) પૂર્ણ';
+          statusPill.className = 'pill active';
+          statusPill.querySelector('.dot').style.background = '#16a34a';
+          statusText.textContent = 'સ્થિતિ: લેસર ચાલુ છે (નિર્ગમન કિરણ આપાત કિરણને સમાંતર છે)';
+
+          if (state.progress < 0.34) {
+            stepPill.textContent = 'તબક્કો ૧: હવામાંથી આપાત કિરણ સપાટી O તરફ';
+          } else if (state.progress < 0.68) {
+            stepPill.textContent = 'તબક્કો ૨: કાચમાં લંબ તરફ વક્રીભવન (r₁ < i₁)';
+          } else if (state.progress < 0.95) {
+            stepPill.textContent = "તબક્કો ૩: બીજી સપાટી O' થી લંબથી દૂર નિર્ગમન (r₂ = i₁)";
+          } else {
+            stepPill.textContent = 'તબક્કો ૪: લેટરલ શીફ્ટ (પાર્શ્વિક સ્થાનાંતર) પૂર્ણ';
+          }
         }
       }
     }
@@ -862,12 +982,11 @@
     // Helper: Draw Pill Label
     function drawBadge(text, x, y, options = {}) {
       const {
-        bg = 'rgba(255, 255, 255, 0.94)',
+        bg = 'rgba(255, 255, 255, 0.95)',
         border = '#cbd5e1',
         color = '#0f172a',
         font = '600 12px "Noto Sans Gujarati", sans-serif',
-        paddingX = 8,
-        paddingY = 4,
+        paddingX = 7,
         radius = 6
       } = options;
 
@@ -875,7 +994,7 @@
       ctx.font = font;
       const metrics = ctx.measureText(text);
       const w = metrics.width + paddingX * 2;
-      const h = 22;
+      const h = 21;
       const rx = x - w / 2;
       const ry = y - h / 2;
 
@@ -883,7 +1002,11 @@
       ctx.strokeStyle = border;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(rx, ry, w, h, radius);
+      if (ctx.roundRect) {
+        ctx.roundRect(rx, ry, w, h, radius);
+      } else {
+        ctx.rect(rx, ry, w, h);
+      }
       ctx.fill();
       ctx.stroke();
 
@@ -937,38 +1060,53 @@
       ctx.restore();
     }
 
+    // Helper: Draw Surface Highlight Pulse when stopped at surface
+    function drawSurfacePulse(x, y) {
+      const pulse = 7 + Math.sin(performance.now() / 180) * 3;
+      ctx.save();
+      ctx.strokeStyle = '#d97706';
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Main Render Loop
     function draw() {
       const W = wrapper.clientWidth;
       const H = wrapper.clientHeight;
       ctx.clearRect(0, 0, W, H);
 
+      const isCompact = W < 540;
       const phys = getPhysics();
 
-      // Slab Geometry
-      const slabTop = Math.max(54, H * 0.16);
-      const slabBottom = H - Math.max(46, H * 0.13);
+      // Slab Geometry (Responsive for Portrait & Landscape)
+      const slabTop = Math.max(52, H * 0.16);
+      const slabBottom = H - Math.max(44, H * 0.13);
       const slabHeight = slabBottom - slabTop;
 
-      // Scale thickness visually (t from 3.0 to 9.0 cm -> 90px to 195px)
-      const slabWidth = Math.min(W * 0.34, 65 + state.t * 15);
-      const slabLeft = W * 0.25;
+      const maxSlabW = isCompact ? W * 0.30 : W * 0.33;
+      const slabWidth = Math.min(maxSlabW, (isCompact ? 50 : 65) + state.t * (isCompact ? 11.5 : 14.5));
+      const slabLeft = isCompact ? W * 0.27 : W * 0.25;
       const slabRight = slabLeft + slabWidth;
 
-      // Incidence Point O on left surface (lower-middle so upward ray has plenty of space)
+      // Incidence Point O on left surface
       const Ox = slabLeft;
-      const Oy = slabTop + slabHeight * 0.62;
+      const Oy = slabTop + slabHeight * 0.64;
 
-      // Incident ray direction (upward-right, angle i1 above horizontal normal)
+      // Incident ray direction (upward-right)
       const dirIncX = Math.cos(phys.i1Rad);
       const dirIncY = -Math.sin(phys.i1Rad);
 
       // Laser emitter position
-      const emitterDist = Math.min(slabLeft - 38, 135);
+      const emitterDist = Math.min(slabLeft - (isCompact ? 28 : 38), isCompact ? 105 : 135);
       const Lx = Ox - dirIncX * emitterDist;
       const Ly = Oy - dirIncY * emitterDist;
 
-      // Refracted ray inside slab (from O to O')
+      // Refracted ray inside slab (O -> O')
       const dirRefX = Math.cos(phys.r1Rad);
       const dirRefY = -Math.sin(phys.r1Rad);
       const lenInside = slabWidth / Math.max(0.1, dirRefX);
@@ -976,7 +1114,13 @@
       const Opy = Oy + dirRefY * lenInside;
 
       // Emergent ray outside slab (parallel to incident ray, starting from O')
-      const extLen = Math.min(W - slabRight - 36, (Opy - 28) / Math.max(0.15, Math.sin(phys.i1Rad) || 0.2), 185);
+      const availRight = W - slabRight - (isCompact ? 22 : 34);
+      const availTop = Math.max(30, Opy - 26);
+      const extLen = Math.min(
+        availRight / Math.max(0.25, dirIncX),
+        availTop / Math.max(0.2, Math.sin(phys.i1Rad) || 0.25),
+        isCompact ? 145 : 185
+      );
       const Ex = Opx + dirIncX * extLen;
       const Ey = Opy + dirIncY * extLen;
 
@@ -985,7 +1129,7 @@
       const OrigEndX = Ox + dirIncX * origLen;
       const OrigEndY = Oy + dirIncY * origLen;
 
-      // 1. Draw Glass Slab (with subtle 3D glass look)
+      // 1. Draw Glass Slab (3D Glass Look)
       ctx.save();
       const glassGrad = ctx.createLinearGradient(slabLeft, slabTop, slabRight, slabBottom);
       glassGrad.addColorStop(0, 'rgba(203, 224, 245, 0.58)');
@@ -994,7 +1138,6 @@
       ctx.fillStyle = glassGrad;
       ctx.fillRect(slabLeft, slabTop, slabWidth, slabHeight);
 
-      // Inner specular highlight along left & top edge
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1003,7 +1146,6 @@
       ctx.lineTo(slabRight - 2, slabTop + 2);
       ctx.stroke();
 
-      // Slab Border
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1.8;
       ctx.strokeRect(slabLeft, slabTop, slabWidth, slabHeight);
@@ -1015,48 +1157,47 @@
       ctx.textAlign = 'center';
 
       // Left Medium (1)
-      const leftMidX = slabLeft * 0.46;
-      const leftMidY = slabTop + slabHeight * 0.34;
-      ctx.font = '700 13px "Noto Sans Gujarati", sans-serif';
-      ctx.fillText('(1)', leftMidX, leftMidY - 18);
+      const leftMidX = slabLeft * 0.45;
+      const leftMidY = slabTop + slabHeight * 0.32;
+      ctx.font = `700 ${isCompact ? 11.5 : 13}px "Noto Sans Gujarati", sans-serif`;
+      ctx.fillText('(1)', leftMidX, leftMidY - 17);
       ctx.fillText('માધ્યમ (હવા)', leftMidX, leftMidY);
-      ctx.font = '600 11.5px monospace';
+      ctx.font = `600 ${isCompact ? 10.5 : 11.5}px monospace`;
       ctx.fillStyle = '#475569';
-      ctx.fillText(`n₁ = ${state.n1.toFixed(2)}`, leftMidX, leftMidY + 17);
+      ctx.fillText(`n₁ = ${state.n1.toFixed(2)}`, leftMidX, leftMidY + 16);
 
       // Right Medium (1)
-      const rightMidX = slabRight + Math.min(95, (W - slabRight) * 0.32);
-      const rightMidY = slabTop + slabHeight * 0.68;
+      const rightMidX = slabRight + Math.min(isCompact ? 76 : 98, (W - slabRight) * 0.42);
+      const rightMidY = slabTop + slabHeight * 0.72;
       ctx.fillStyle = '#1e293b';
-      ctx.font = '700 13px "Noto Sans Gujarati", sans-serif';
+      ctx.font = `700 ${isCompact ? 11.5 : 13}px "Noto Sans Gujarati", sans-serif`;
       ctx.fillText('માધ્યમ (હવા) (1)', rightMidX, rightMidY);
-      ctx.font = '600 11.5px monospace';
+      ctx.font = `600 ${isCompact ? 10.5 : 11.5}px monospace`;
       ctx.fillStyle = '#475569';
-      ctx.fillText(`n₁ = ${state.n1.toFixed(2)}`, rightMidX, rightMidY + 17);
+      ctx.fillText(`n₁ = ${state.n1.toFixed(2)}`, rightMidX, rightMidY + 16);
 
-      // Slab Medium (2) Label at top with pointer arrow
+      // Slab Medium (2) Label at top
       const slabCenterX = slabLeft + slabWidth / 2;
-      const topLabelY = slabTop - 26;
+      const topLabelY = slabTop - 25;
       ctx.fillStyle = '#0f172a';
-      ctx.font = '700 12.5px "Noto Sans Gujarati", sans-serif';
-      ctx.fillText(`માધ્યમ (${state.mediumName}) n₂ = ${state.n2.toFixed(2)}`, slabCenterX + 8, topLabelY);
+      ctx.font = `700 ${isCompact ? 11.5 : 12.5}px "Noto Sans Gujarati", sans-serif`;
+      ctx.fillText(`માધ્યમ (${state.mediumName}) n₂ = ${state.n2.toFixed(2)}`, slabCenterX + 6, topLabelY);
 
-      // Pointer arrow to slab top
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(slabCenterX - 4, topLabelY + 6);
-      ctx.lineTo(slabCenterX - 14, slabTop + 14);
+      ctx.lineTo(slabCenterX - 13, slabTop + 13);
       ctx.stroke();
-      drawArrow(slabCenterX - 4, topLabelY + 6, slabCenterX - 14, slabTop + 14, 1.0, '#334155', 7);
+      drawArrow(slabCenterX - 4, topLabelY + 6, slabCenterX - 13, slabTop + 13, 1.0, '#334155', 7);
 
       // Label (2) inside bottom-right of slab
       ctx.fillStyle = '#1e293b';
-      ctx.font = '700 14px "Noto Sans Gujarati", sans-serif';
-      ctx.fillText('(2)', slabRight - 22, slabBottom - 16);
+      ctx.font = '700 13.5px "Noto Sans Gujarati", sans-serif';
+      ctx.fillText('(2)', slabRight - 20, slabBottom - 14);
 
       // Thickness Dimension Line below slab
-      const dimY = slabBottom + 18;
+      const dimY = slabBottom + 17;
       ctx.strokeStyle = '#16a34a';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -1072,24 +1213,22 @@
         bg: '#f0fdf4',
         border: '#86efac',
         color: '#15803d',
-        font: '700 11px monospace'
+        font: '700 10.8px monospace'
       });
       ctx.restore();
 
       // 2. Normals N1-N1' and N2-N2'
-      const normLen = 68;
+      const normLen = isCompact ? 50 : 66;
       ctx.save();
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = '#475569';
       ctx.lineWidth = 1.2;
 
-      // Normal 1 at O
       ctx.beginPath();
       ctx.moveTo(Ox - normLen, Oy);
       ctx.lineTo(Ox + normLen, Oy);
       ctx.stroke();
 
-      // Normal 2 at O'
       ctx.beginPath();
       ctx.moveTo(Opx - normLen, Opy);
       ctx.lineTo(Opx + normLen, Opy);
@@ -1099,22 +1238,21 @@
       if (state.showNormals) {
         ctx.save();
         ctx.fillStyle = '#334155';
-        ctx.font = '700 11.5px monospace';
+        ctx.font = '700 11px monospace';
         ctx.textBaseline = 'middle';
 
         ctx.textAlign = 'right';
-        ctx.fillText('N₁', Ox - normLen - 5, Oy);
+        ctx.fillText('N₁', Ox - normLen - 4, Oy);
         ctx.textAlign = 'left';
-        ctx.fillText("N₁'", Ox + normLen + 5, Oy);
+        ctx.fillText("N₁'", Ox + normLen + 4, Oy);
 
         ctx.textAlign = 'right';
-        ctx.fillText('N₂', Opx - normLen - 5, Opy);
+        ctx.fillText('N₂', Opx - normLen - 4, Opy);
         ctx.textAlign = 'left';
-        ctx.fillText("N₂'", Opx + normLen + 5, Opy);
+        ctx.fillText("N₂'", Opx + normLen + 4, Opy);
 
-        // Points O and O'
         ctx.fillStyle = '#0f172a';
-        ctx.font = '700 12px monospace';
+        ctx.font = '700 11.5px monospace';
         ctx.textAlign = 'right';
         ctx.fillText('O', Ox - 7, Oy - 12);
         ctx.textAlign = 'left';
@@ -1141,7 +1279,7 @@
         const p2 = p > 0.34 ? Math.min(1, (p - 0.34) / 0.34) : 0;
         const p3 = p > 0.68 ? Math.min(1, (p - 0.68) / 0.32) : 0;
 
-        // Original Undeviated Dashed Path (when ray reaches O' or beyond)
+        // Original Undeviated Dashed Path
         if (state.showOriginal && p > 0.34 && state.i1 > 0) {
           const origProg = Math.min(1, (p - 0.34) / 0.66);
           const curOrigX = Ox + (OrigEndX - Ox) * origProg;
@@ -1160,8 +1298,8 @@
 
         // Faint Partial Reflected Ray at O
         if (state.showReflect && p1 >= 1 && state.i1 > 0) {
-          const refAngle = Math.PI - phys.i1Rad; // upper-left
-          const refLen = 95;
+          const refAngle = Math.PI - phys.i1Rad;
+          const refLen = isCompact ? 72 : 95;
           const Rx = Ox + Math.cos(refAngle) * refLen;
           const Ry = Oy - Math.sin(refAngle) * refLen;
 
@@ -1186,15 +1324,19 @@
           drawPhotons(Lx, Ly, curX1, curY1, state.laserColor);
         }
 
-        // Angle i1 Arc & Label (Open space below-left of Normal N1)
+        if (state.waitingAtSurface === 1) {
+          drawSurfacePulse(Ox, Oy);
+        }
+
+        // Angle i1 Arc & Label
         if (p1 >= 1 && state.i1 > 0) {
-          drawAngleArc(Ox, Oy, 34, Math.PI - phys.i1Rad, Math.PI, '#0284c7');
+          drawAngleArc(Ox, Oy, isCompact ? 28 : 34, Math.PI - phys.i1Rad, Math.PI, '#0284c7');
           if (state.showAngles) {
-            drawBadge(`i₁ (${phys.i1Deg.toFixed(1)}°)`, Ox - 56, Oy + 24, {
+            drawBadge(`i₁ (${phys.i1Deg.toFixed(1)}°)`, Ox - (isCompact ? 46 : 56), Oy + 24, {
               bg: '#f0f9ff',
               border: '#7dd3fc',
               color: '#0369a1',
-              font: '700 11px monospace'
+              font: `700 ${isCompact ? 10 : 11}px monospace`
             });
           }
         }
@@ -1209,37 +1351,40 @@
             drawPhotons(Ox, Oy, curX2, curY2, state.laserColor);
           }
 
-          // Angle r1 Arc & Label (Open space below Normal N1')
           if (state.i1 > 0) {
-            drawAngleArc(Ox, Oy, 34, -phys.r1Rad, 0, '#0284c7');
+            drawAngleArc(Ox, Oy, isCompact ? 28 : 34, -phys.r1Rad, 0, '#0284c7');
             if (state.showAngles) {
-              drawBadge(`r₁ (${phys.r1Deg.toFixed(1)}°)`, Ox + 52, Oy + 24, {
+              drawBadge(`r₁ (${phys.r1Deg.toFixed(1)}°)`, Ox + (isCompact ? 44 : 52), Oy + 24, {
                 bg: '#f0f9ff',
                 border: '#7dd3fc',
                 color: '#0369a1',
-                font: '700 11px monospace'
+                font: `700 ${isCompact ? 10 : 11}px monospace`
               });
             }
           }
         }
 
-        // Angle i2 Arc & Label at O' (Open space below refracted ray with thin pointer)
+        if (state.waitingAtSurface === 2) {
+          drawSurfacePulse(Opx, Opy);
+        }
+
+        // Angle i2 Arc & Label at O'
         if (p2 >= 1 && state.i1 > 0) {
-          drawAngleArc(Opx, Opy, 32, Math.PI - phys.r1Rad, Math.PI, '#0284c7');
+          const rArc = isCompact ? 26 : 32;
+          drawAngleArc(Opx, Opy, rArc, Math.PI - phys.r1Rad, Math.PI, '#0284c7');
           if (state.showAngles) {
             const arcMidA = Math.PI - phys.r1Rad * 0.5;
-            const arcX = Opx + Math.cos(arcMidA) * 32;
-            const arcY = Opy + Math.sin(arcMidA) * 32;
+            const arcX = Opx + Math.cos(arcMidA) * rArc;
+            const arcY = Opy + Math.sin(arcMidA) * rArc;
 
-            // Place badge cleanly in open space below the refracted ray
-            const badgeX = Opx - 52;
+            const badgeX = Opx - (isCompact ? 44 : 52);
             const badgeY = Opy + 28;
 
             ctx.save();
             ctx.strokeStyle = '#64748b';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(badgeX + 18, badgeY - 11);
+            ctx.moveTo(badgeX + 16, badgeY - 10);
             ctx.lineTo(arcX, arcY);
             ctx.stroke();
             ctx.restore();
@@ -1248,7 +1393,7 @@
               bg: '#f0f9ff',
               border: '#7dd3fc',
               color: '#0369a1',
-              font: '700 11px monospace'
+              font: `700 ${isCompact ? 10 : 11}px monospace`
             });
           }
         }
@@ -1263,74 +1408,81 @@
             drawPhotons(Opx, Opy, curX3, curY3, state.laserColor);
           }
 
-          // Angle r2 Arc & Label (Open space below Normal N2')
           if (state.i1 > 0) {
-            drawAngleArc(Opx, Opy, 34, -phys.i1Rad, 0, '#16a34a');
+            drawAngleArc(Opx, Opy, isCompact ? 28 : 34, -phys.i1Rad, 0, '#16a34a');
             if (state.showAngles) {
-              drawBadge(`r₂ (${phys.r2Deg.toFixed(1)}°)`, Opx + 54, Opy + 24, {
+              drawBadge(`r₂ (${phys.r2Deg.toFixed(1)}°)`, Opx + (isCompact ? 46 : 54), Opy + 24, {
                 bg: '#f0fdf4',
                 border: '#86efac',
                 color: '#15803d',
-                font: '700 11px monospace'
+                font: `700 ${isCompact ? 10 : 11}px monospace`
               });
             }
           }
         }
 
-        // Lateral Shift Perpendicular Segment & Clean Open-Space Callout Box
+        // Lateral Shift Perpendicular Dashed Segment PQ (from Emergent Ray P to Original Extended Ray Q)
         if (p >= 0.92 && state.showOriginal && state.i1 > 2) {
-          // Pick point P along emergent ray at safe distance from O'
-          const shiftDistAlongRay = Math.min(extLen * 0.58, 72);
+          const shiftDistAlongRay = Math.min(extLen * 0.56, isCompact ? 56 : 74);
           const Px = Opx + dirIncX * shiftDistAlongRay;
           const Py = Opy + dirIncY * shiftDistAlongRay;
 
-          // Perpendicular vector from emergent ray to original extended ray (upward-left)
-          // dirInc = (cos i1, -sin i1) -> perp toward original ray is (-sin i1, -cos i1)
+          // Unit perpendicular vector pointing UPWARD-LEFT from emergent ray toward original extended ray
           const perpX = -Math.sin(phys.i1Rad);
           const perpY = -Math.cos(phys.i1Rad);
 
-          // Exact perpendicular distance in canvas pixels between emergent ray and original ray
-          // Vector from O to O' is (Opx - Ox, Opy - Oy); project onto perp
-          const dPx = (Opx - Ox) * perpX + (Opy - Oy) * perpY;
+          // Exact positive perpendicular distance in pixels between the two parallel rays
+          const dPx = Math.abs((Opx - Ox) * perpX + (Opy - Oy) * perpY);
 
+          // Point Q lies exactly on the extended original ray!
           const Qx = Px + perpX * dPx;
           const Qy = Py + perpY * dPx;
 
-          // Midpoint M of the perpendicular lateral shift segment PQ
+          // Midpoint M of perpendicular lateral shift segment PQ
           const Mx = (Px + Qx) / 2;
           const My = (Py + Qy) / 2;
 
-          // Draw perpendicular double-arrow line between Q (original ray) and P (emergent ray)
           ctx.save();
+          // Right-angle 90° marker at point P
+          const sq = Math.min(8, dPx * 0.35);
+          if (sq >= 4) {
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(Px + dirIncX * sq, Py + dirIncY * sq);
+            ctx.lineTo(Px + (dirIncX + perpX) * sq, Py + (dirIncY + perpY) * sq);
+            ctx.lineTo(Px + perpX * sq, Py + perpY * sq);
+            ctx.stroke();
+          }
+
+          // Clear Dashed Line PQ between Original Ray (Q) and Emergent Ray (P)
           ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 3]);
           ctx.beginPath();
           ctx.moveTo(Qx, Qy);
           ctx.lineTo(Px, Py);
           ctx.stroke();
+          ctx.setLineDash([]);
 
           // Arrowheads at both ends Q and P
           drawArrow(Mx, My, Qx, Qy, 1.0, '#0f172a', 7);
           drawArrow(Mx, My, Px, Py, 1.0, '#0f172a', 7);
 
-          // Small highlight dot at midpoint M
+          // Midpoint M highlight dot
           ctx.fillStyle = '#d97706';
           ctx.beginPath();
           ctx.arc(Mx, My, 3, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
-          // Place Callout Box strictly in the open space to the RIGHT of emergent ray & N2'
-          const boxW = 114;
+          // Callout Box placed cleanly in the open space to the RIGHT of emergent ray & above N2'
+          const boxW = isCompact ? 102 : 114;
           const boxH = 38;
+          const minBx = Math.max(Px + 20, slabRight + (isCompact ? 76 : 104));
+          const bx = Math.min(W - boxW - 8, minBx);
+          const by = Math.max(20, Math.min(Opy - boxH - 16, Py - boxH / 2 + 8));
 
-          // Ensure left edge of box (bx) is well to the right of P and N2'
-          const minBx = Math.max(Px + 26, slabRight + 106);
-          const bx = Math.min(W - boxW - 10, minBx);
-          // Place vertically around Py (which is well above N2' and to the right of the upward-sloping emergent ray)
-          const by = Math.max(24, Math.min(Opy - boxH - 18, Py - boxH / 2 + 6));
-
-          // Pointer line directly from midpoint M to left-center of the Lateral Shift box
           const targetX = bx;
           const targetY = by + boxH / 2;
 
@@ -1342,21 +1494,24 @@
           ctx.lineTo(targetX, targetY);
           ctx.stroke();
 
-          // Draw Callout Box
           ctx.fillStyle = '#fffbeb';
           ctx.strokeStyle = '#f59e0b';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.roundRect(bx, by, boxW, boxH, 7);
+          if (ctx.roundRect) {
+            ctx.roundRect(bx, by, boxW, boxH, 7);
+          } else {
+            ctx.rect(bx, by, boxW, boxH);
+          }
           ctx.fill();
           ctx.stroke();
 
           ctx.fillStyle = '#92400e';
-          ctx.font = '700 11.5px "Noto Sans Gujarati", sans-serif';
+          ctx.font = `700 ${isCompact ? 10.5 : 11.5}px "Noto Sans Gujarati", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('લેટરલ શીફ્ટ', bx + boxW / 2, by + 13);
-          ctx.font = '600 10.5px "Noto Sans Gujarati", sans-serif';
+          ctx.font = `600 ${isCompact ? 9.5 : 10.5}px "Noto Sans Gujarati", sans-serif`;
           ctx.fillStyle = '#b45309';
           ctx.fillText('(પાર્શ્વિક સ્થાનાંતર)', bx + boxW / 2, by + 27);
           ctx.restore();
@@ -1369,7 +1524,6 @@
 
     function drawLaserSegment(x1, y1, x2, y2) {
       ctx.save();
-      // Outer Glow
       ctx.strokeStyle = state.laserGlow;
       ctx.lineWidth = 7;
       ctx.lineCap = 'round';
@@ -1378,7 +1532,6 @@
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      // Core Beam
       ctx.strokeStyle = state.laserColor;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -1403,7 +1556,6 @@
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      // Emitter Body
       const grad = ctx.createLinearGradient(0, -8, 0, 8);
       grad.addColorStop(0, '#334155');
       grad.addColorStop(0.5, '#1e293b');
@@ -1411,14 +1563,16 @@
 
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.roundRect(-42, -8, 42, 16, 4);
+      if (ctx.roundRect) {
+        ctx.roundRect(-40, -8, 40, 16, 4);
+      } else {
+        ctx.rect(-40, -8, 40, 16);
+      }
       ctx.fill();
 
-      // Brass/Metallic Nozzle
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(0, -5, 6, 10);
 
-      // Indicator LED on Laser Body
       ctx.fillStyle = state.laserOn ? state.laserColor : '#64748b';
       if (state.laserOn) {
         ctx.shadowColor = state.laserColor;
@@ -1431,17 +1585,33 @@
       ctx.restore();
     }
 
-    // Animation Loop
+    // Animation Loop with Auto-Stop at Surface 1 (O) and Surface 2 (O')
     let lastTime = performance.now();
     function animate(now) {
-      const dt = (now - lastTime) / 1000;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
       if (state.laserOn && !state.paused) {
-        const speed = state.slowMotion ? 0.22 : 1.35;
+        const speed = state.slowMotion ? 0.22 : 1.15;
         if (state.progress < 1) {
-          state.progress = Math.min(1, state.progress + dt * speed);
-          updateUI();
+          const nextP = Math.min(1, state.progress + dt * speed);
+
+          if (state.autoStopAtSurface && !state.passedS1 && nextP >= 0.34) {
+            state.progress = 0.34;
+            state.passedS1 = true;
+            state.paused = true;
+            state.waitingAtSurface = 1;
+            updateUI();
+          } else if (state.autoStopAtSurface && !state.passedS2 && nextP >= 0.68) {
+            state.progress = 0.68;
+            state.passedS2 = true;
+            state.paused = true;
+            state.waitingAtSurface = 2;
+            updateUI();
+          } else {
+            state.progress = nextP;
+            updateUI();
+          }
         }
         state.photonPhase += dt * (state.slowMotion ? 1.2 : 3.2);
       }
@@ -1450,29 +1620,54 @@
       requestAnimationFrame(animate);
     }
 
+    function restartRayRun() {
+      state.progress = 0;
+      state.paused = false;
+      state.waitingAtSurface = 0;
+      state.passedS1 = false;
+      state.passedS2 = false;
+      updateUI();
+    }
+
+    function togglePauseResume() {
+      if (!state.laserOn) return;
+      if (state.paused) {
+        state.paused = false;
+        state.waitingAtSurface = 0;
+      } else {
+        state.paused = true;
+      }
+      updateUI();
+    }
+
     // Event Listeners
     btnLaser.addEventListener('click', () => {
       state.laserOn = !state.laserOn;
       if (state.laserOn) {
-        state.progress = 0;
-        state.paused = false;
         btnLaser.className = 'btn btn-laser-on';
         btnLaser.innerHTML = '<span class="dot" style="background:#ffffff;"></span> લેસર બંધ કરો (OFF)';
-        btnPause.disabled = false;
         btnReplay.disabled = false;
-        btnPause.classList.remove('paused');
-        btnPause.innerHTML = '⏸ થોભાવો (Pause)';
+        restartRayRun();
       } else {
         state.progress = 0;
         state.paused = false;
+        state.waitingAtSurface = 0;
+        state.passedS1 = false;
+        state.passedS2 = false;
         btnLaser.className = 'btn btn-laser-off';
         btnLaser.innerHTML = '<span class="dot" style="background:#ffffff;"></span> લેસર ચાલુ કરો (ON)';
-        btnPause.disabled = true;
         btnReplay.disabled = true;
-        btnPause.classList.remove('paused');
-        btnPause.innerHTML = '⏸ થોભાવો (Pause)';
+        updateUI();
       }
-      updateUI();
+    });
+
+    chkAutoStop.addEventListener('change', (e) => {
+      state.autoStopAtSurface = e.target.checked;
+      if (!state.autoStopAtSurface && state.waitingAtSurface > 0) {
+        state.paused = false;
+        state.waitingAtSurface = 0;
+        updateUI();
+      }
     });
 
     btnSlow.addEventListener('click', () => {
@@ -1480,42 +1675,36 @@
       btnSlow.classList.toggle('active', state.slowMotion);
     });
 
-    btnPause.addEventListener('click', () => {
-      if (!state.laserOn) return;
-      state.paused = !state.paused;
-      if (state.paused) {
-        btnPause.classList.add('paused');
-        btnPause.innerHTML = '▶ આગળ વધારો (Resume)';
-      } else {
-        btnPause.classList.remove('paused');
-        btnPause.innerHTML = '⏸ થોભાવો (Pause)';
-      }
-    });
+    btnPause.addEventListener('click', togglePauseResume);
 
     btnReplay.addEventListener('click', () => {
       if (!state.laserOn) return;
-      state.progress = 0;
-      state.paused = false;
-      btnPause.classList.remove('paused');
-      btnPause.innerHTML = '⏸ થોભાવો (Pause)';
-      updateUI();
+      restartRayRun();
+    });
+
+    // Keyboard shortcut: Spacebar to Start/Resume or Pause
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'BUTTON') {
+        e.preventDefault();
+        if (state.laserOn) togglePauseResume();
+      }
     });
 
     sliderI.addEventListener('input', (e) => {
       state.i1 = parseFloat(e.target.value);
-      if (state.laserOn) state.progress = 1;
+      if (state.laserOn && state.progress >= 0.99) state.progress = 1;
       updateUI();
     });
 
     sliderT.addEventListener('input', (e) => {
       state.t = parseFloat(e.target.value);
-      if (state.laserOn) state.progress = 1;
+      if (state.laserOn && state.progress >= 0.99) state.progress = 1;
       updateUI();
     });
 
     sliderN.addEventListener('input', (e) => {
       state.n2 = parseFloat(e.target.value);
-      if (state.laserOn) state.progress = 1;
+      if (state.laserOn && state.progress >= 0.99) state.progress = 1;
       updateUI();
     });
 
@@ -1523,7 +1712,7 @@
       btn.addEventListener('click', () => {
         state.n2 = parseFloat(btn.dataset.n);
         sliderN.value = state.n2;
-        if (state.laserOn) state.progress = 1;
+        if (state.laserOn && state.progress >= 0.99) state.progress = 1;
         updateUI();
       });
     });
@@ -1550,12 +1739,10 @@
       sliderT.value = 6.0;
       sliderN.value = 1.50;
       if (state.laserOn) {
-        state.progress = 0;
-        state.paused = false;
-        btnPause.classList.remove('paused');
-        btnPause.innerHTML = '⏸ થોભાવો (Pause)';
+        restartRayRun();
+      } else {
+        updateUI();
       }
-      updateUI();
     });
 
     // Init
