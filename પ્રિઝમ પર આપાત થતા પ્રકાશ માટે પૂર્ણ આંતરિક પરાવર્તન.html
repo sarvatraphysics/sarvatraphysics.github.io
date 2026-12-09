@@ -35,13 +35,19 @@
 
   .app-shell {
     display: grid;
-    grid-template-columns: 1fr 415px;
-    gap: 14px;
-    padding: 14px;
-    max-width: 1500px;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 12px;
+    padding: 12px;
+    max-width: 1480px;
     margin: 0 auto;
-    min-height: 100vh;
-    align-items: start;
+    align-items: stretch;
+  }
+
+  .bottom-info-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 
   /* Left Simulation Column */
@@ -267,18 +273,26 @@
     color: #bae6fd;
   }
 
+  .ray-control-row {
+    display: grid;
+    grid-template-columns: 1fr 106px;
+    gap: 7px;
+    align-items: stretch;
+  }
+
   .ray-btn {
     width: 100%;
     border: none;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.86rem;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #ffffff;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
     transition: transform 0.12s ease, opacity 0.18s ease;
   }
 
@@ -311,7 +325,7 @@
 
   .action-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 0.9fr;
+    grid-template-columns: 1fr 1fr;
     gap: 7px;
   }
 
@@ -474,6 +488,9 @@
       grid-template-columns: 1fr;
       padding: 10px 10px 85px 10px;
     }
+    .bottom-info-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 </head>
@@ -543,19 +560,24 @@
         <span class="pill-tag pill-amber" id="stepBadge">પગલું 0 / 2</span>
       </div>
 
-      <button class="ray-btn ray-btn-1" id="btnRay1">
-        <span>① કિરણ 1 આપાત કરો (B માંથી)</span>
-        <span class="ray-badge">B → B'</span>
-      </button>
+      <div class="ray-control-row">
+        <button class="ray-btn ray-btn-1" id="btnRay1">
+          <span>① કિરણ 1 (B)</span>
+          <span class="ray-badge">B → B'</span>
+        </button>
+        <button class="act-btn btn-pause" id="btnPause1">▶ સ્ટાર્ટ</button>
+      </div>
 
-      <button class="ray-btn ray-btn-2" id="btnRay2">
-        <span>② કિરણ 2 આપાત કરો (A માંથી)</span>
-        <span class="ray-badge">A → A'</span>
-      </button>
+      <div class="ray-control-row">
+        <button class="ray-btn ray-btn-2" id="btnRay2">
+          <span>② કિરણ 2 (A)</span>
+          <span class="ray-badge">A → A'</span>
+        </button>
+        <button class="act-btn btn-pause" id="btnPause2">▶ સ્ટાર્ટ</button>
+      </div>
 
       <div class="action-row">
         <button class="act-btn btn-both" id="btnBoth">⚡ બંને સાથે</button>
-        <button class="act-btn btn-pause" id="btnPause">⏸ થોભો</button>
         <button class="act-btn btn-reset" id="btnReset">↺ રીસેટ</button>
       </div>
 
@@ -577,6 +599,10 @@
       </div>
     </div>
 
+  </aside>
+
+  <!-- BOTTOM: OBSERVATION & THEORY -->
+  <section class="bottom-info-grid">
     <!-- NCERT Image Observation Box -->
     <div class="section-card">
       <div class="sec-head">
@@ -594,7 +620,7 @@
       </div>
       <div class="theory-text" id="theoryText"></div>
     </div>
-  </aside>
+  </section>
 </div>
 
 <script>
@@ -618,7 +644,8 @@
     const btnRay1 = document.getElementById('btnRay1');
     const btnRay2 = document.getElementById('btnRay2');
     const btnBoth = document.getElementById('btnBoth');
-    const btnPause = document.getElementById('btnPause');
+    const btnPause1 = document.getElementById('btnPause1');
+    const btnPause2 = document.getElementById('btnPause2');
     const btnReset = document.getElementById('btnReset');
     const statusBox = document.getElementById('statusBox');
     const btnNormals = document.getElementById('btnNormals');
@@ -640,6 +667,7 @@
       slowMotion: false,
       autoPause: true,
       paused: false,
+      pausedRayIdx: null,
       pauseReason: '',
       objOffset: 0,        // safe slider offset (-18 to +18)
       rays: [
@@ -1268,13 +1296,21 @@
       const doneCount = (state.rays[0].done ? 1 : 0) + (state.rays[1].done ? 1 : 0);
       stepBadge.textContent = 'પગલું ' + doneCount + ' / 2';
 
-      if (state.paused) {
-        btnPause.textContent = '▶ સ્ટાર્ટ';
-        btnPause.classList.add('paused-highlight');
-      } else {
-        btnPause.textContent = '⏸ થોભો';
-        btnPause.classList.remove('paused-highlight');
-      }
+      const pauseBtns = [btnPause1, btnPause2];
+      pauseBtns.forEach(function(btn, idx) {
+        const rs = state.rays[idx];
+        const isRunning = rs.active && !rs.done;
+        if (state.paused && (state.pausedRayIdx === idx || (state.pausedRayIdx === null && isRunning))) {
+          btn.textContent = '▶ સ્ટાર્ટ';
+          btn.classList.add('paused-highlight');
+        } else if (isRunning && !state.paused) {
+          btn.textContent = '⏸ થોભો';
+          btn.classList.remove('paused-highlight');
+        } else {
+          btn.textContent = '▶ સ્ટાર્ટ';
+          btn.classList.remove('paused-highlight');
+        }
+      });
 
       if (state.paused && state.pauseReason) {
         statusBox.className = 'status-box pause-alert';
@@ -1375,6 +1411,7 @@
               rs.progress = evProg;
               rs.pauseIdx++;
               state.paused = true;
+              state.pausedRayIdx = idx;
               state.pauseReason = ev.label;
               updateUI();
               break;
@@ -1396,6 +1433,7 @@
 
     function resetRays() {
       state.paused = false;
+      state.pausedRayIdx = null;
       state.pauseReason = '';
       state.rays.forEach(function(r) {
         r.active = false;
@@ -1413,15 +1451,34 @@
       r.done = false;
       r.pauseIdx = 0;
       state.paused = false;
+      state.pausedRayIdx = null;
       state.pauseReason = '';
       updateUI();
     }
 
-    function togglePause() {
+    function togglePause(targetIdx) {
+      if (state.paused) {
+        state.paused = false;
+        state.pausedRayIdx = null;
+        state.pauseReason = '';
+        updateUI();
+        return;
+      }
+      if (typeof targetIdx === 'number') {
+        const rs = state.rays[targetIdx];
+        if (!rs.active || rs.done) {
+          fireRay(targetIdx);
+          return;
+        }
+        state.paused = true;
+        state.pausedRayIdx = targetIdx;
+        updateUI();
+        return;
+      }
       const anyRunning = state.rays.some(function(r) { return r.active && !r.done; });
-      if (!anyRunning && !state.paused) return;
-      state.paused = !state.paused;
-      if (!state.paused) state.pauseReason = '';
+      if (!anyRunning) return;
+      state.paused = true;
+      state.pausedRayIdx = null;
       updateUI();
     }
 
@@ -1447,7 +1504,8 @@
       fireRay(0);
       fireRay(1);
     });
-    btnPause.addEventListener('click', togglePause);
+    btnPause1.addEventListener('click', function() { togglePause(0); });
+    btnPause2.addEventListener('click', function() { togglePause(1); });
     btnReset.addEventListener('click', resetRays);
 
     btnNormals.addEventListener('click', function() {
