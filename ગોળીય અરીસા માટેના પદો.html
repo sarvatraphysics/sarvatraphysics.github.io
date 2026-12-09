@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ગોળીય અરીસા માટેના પદો</title>
+  <title>ગોળીય અરીસા માટેના જરૂરી પદો</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1084,18 +1084,19 @@
       const startAng = isConcave ? -halfAngle : Math.PI - halfAngle;
       const endAng = isConcave ? halfAngle : Math.PI + halfAngle;
 
-      // Silvered (non-reflecting) coating hatches
+      // Silvered (non-reflecting) coating hatches — always radially on the non-reflecting back side
+      // Concave: outer side (+1 radially away from C); Convex: inner side (-1 radially toward C)
       ctx.save();
       ctx.strokeStyle = '#f43f5e';
       ctx.lineWidth = 1.8;
       const tickCount = 18;
+      const radialDir = isConcave ? 1 : -1;
       for (let i = 0; i <= tickCount; i++) {
         const a = startAng + (endAng - startAng) * (i / tickCount);
         const mx = Cx + R * Math.cos(a);
         const my = cy + R * Math.sin(a);
-        const dir = isConcave ? 1 : -1;
-        const tx = mx + dir * 8 * Math.cos(a * 0.4);
-        const ty = my + dir * 8 * Math.sin(a * 0.4) - 4;
+        const tx = mx + radialDir * 8 * Math.cos(a);
+        const ty = my + radialDir * 8 * Math.sin(a) - 4;
         ctx.beginPath();
         ctx.moveTo(mx, my);
         ctx.lineTo(tx, ty);
