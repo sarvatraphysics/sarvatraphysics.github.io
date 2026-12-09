@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ઑપ્ટિકલ ફાઈબરમાં પૂર્ણ આંતરિક પરાવર્તન (NCERT ધોરણ 12)</title>
+  <style>
+    :root {
+      --bg-main: #060b14;
+      --bg-panel: #0f172a;
+      --bg-card: #162138;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Gujarati', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Compact Non-Sticky Header */
+    .app-header {
+      background: linear-gradient(180deg, #0f172a 0%, #09101f 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .title-text h1 {
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .title-text p {
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background-color: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-btn:hover {
+      background-color: #334155;
+      border-color: var(--accent-cyan);
+    }
+
+    .preset-btn.active-tir {
+      background-color: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .preset-btn.active-crit {
+      background-color: rgba(245, 158, 11, 0.18);
+      border-color: #f59e0b;
+      color: #fcd34d;
+    }
+
+    .preset-btn.active-loss {
+      background-color: rgba(244, 63, 94, 0.18);
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1.85fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* Left Simulation Canvas Card */
+    .sim-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 560px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sim-footer-bar {
+      background-color: #0b1222;
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .formula-pill {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 3px 10px;
+      border-radius: 6px;
+      color: #bae6fd;
+      font-weight: 500;
+    }
+
+    /* Right Control Panel (Height Locked & Scrollable) */
+    .control-panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      height: 560px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .control-sticky-top {
+      padding: 12px 14px;
+      background-color: #111c33;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .panel-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .panel-header-row h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .lab-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .laser-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .laser-btn.on {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    .laser-btn.off {
+      background: linear-gradient(135deg, #be123c, #f43f5e);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+    }
+
+    .control-scroll-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .control-scroll-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .control-scroll-body::-webkit-scrollbar-track {
+      background: #0b1222;
+    }
+
+    .control-scroll-body::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+
+    /* 3-Column Toggle Row */
+    .toggle-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .toggle-chip {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 6px;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+      line-height: 1.25;
+    }
+
+    .toggle-chip.active {
+      background-color: rgba(14, 165, 233, 0.2);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .chip-status {
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #334155;
+      color: #cbd5e1;
+    }
+
+    .toggle-chip.active .chip-status {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    /* Slider Groups */
+    .slider-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .slider-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .slider-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .val-badge {
+      background-color: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      height: 6px;
+      border-radius: 4px;
+      background: #0f172a;
+    }
+
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Telemetry Readout Box */
+    .telemetry-box {
+      background: linear-gradient(180deg, #131f38 0%, #0d1629 100%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .telemetry-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tele-item {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+
+    .tele-k {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .tele-v {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 1px;
+    }
+
+    /* Bottom NCERT Theory Section */
+    .theory-section {
+      max-width: 1440px;
+      margin: 0 auto 24px auto;
+      padding: 0 16px;
+    }
+
+    .theory-header {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .theory-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .theory-card h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
+    .theory-card p, .theory-card li {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .theory-card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .highlight-box {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 3px solid #10b981;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: #a7f3d0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1023px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sim-card {
+        height: 460px;
+      }
+      .control-panel {
+        height: auto;
+        max-height: none;
+      }
+      .theory-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .app-header {
+        padding: 10px 12px;
+      }
+      .workspace {
+        padding: 10px 12px;
+        gap: 12px;
+      }
+      .sim-card {
+        height: 360px;
+      }
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+      .toggle-row-3 {
+        gap: 4px;
+      }
+      .toggle-chip {
+        font-size: 0.7rem;
+        padding: 6px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Compact Scrollable Header -->
+  <header class="app-header">
+    <div class="title-group">
+      <div class="logo-badge">⚡</div>
+      <div class="title-text">
+        <h1>ઑપ્ટિકલ ફાઈબરમાં પૂર્ણ આંતરિક પરાવર્તન (NCERT ધોરણ 12)</h1>
+        <p>પ્રકરણ 9 : કિરણ પ્રકાશશાસ્ત્ર અને પ્રકાશીય ઉપકરણો — આકૃતિ 9.14</p>
+      </div>
+    </div>
+
+    <div class="preset-bar">
+      <button class="preset-btn active-tir" id="btnPresetTIR" onclick="applyPreset('tir')">
+        <span class="dot" style="background:#10b981;"></span>
+        ૧. પૂર્ણ આંતરિક પરાવર્તન (i &gt; i_c)
+      </button>
+      <button class="preset-btn" id="btnPresetCrit" onclick="applyPreset('crit')">
+        <span class="dot" style="background:#f59e0b;"></span>
+        ૨. ક્રાંતિકોણ સ્થિતિ (i = i_c, r = 90°)
+      </button>
+      <button class="preset-btn" id="btnPresetLoss" onclick="applyPreset('loss')">
+        <span class="dot" style="background:#f43f5e;"></span>
+        ૩. સિગ્નલ લૉસ / વક્રીભવન (i &lt; i_c)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Simulation & Controls -->
+  <main class="workspace">
+    <!-- Left Simulation Canvas -->
+    <section class="sim-card">
+      <div class="canvas-wrapper" id="canvasContainer">
+        <canvas id="simCanvas"></canvas>
+      </div>
+      <div class="sim-footer-bar">
+        <span class="formula-pill">સ્નેલનો નિયમ: n₁·sin(i) = n₂·sin(r) &nbsp;|&nbsp; ક્રાંતિકોણ: sin(i_c) = n₂ / n₁</span>
+        <span>શરત: ઘટ્ટ માધ્યમ (કોર n₁) → પાતળું માધ્યમ (ક્લેડિંગ n₂) અને i &gt; i_c</span>
+      </div>
+    </section>
+
+    <!-- Right Teacher Control Panel -->
+    <aside class="control-panel">
+      <div class="control-sticky-top">
+        <div class="panel-header-row">
+          <h2>શિક્ષક નિયંત્રણ પેનલ</h2>
+          <span class="lab-tag">NCERT Lab</span>
+        </div>
+        <button id="laserToggleBtn" class="laser-btn on" onclick="toggleLaser()">
+          ● લેસર બંધ કરો (Laser ON)
+        </button>
+      </div>
+
+      <div class="control-scroll-body">
+        <!-- 3 Toggles in One Horizontal Row -->
+        <div class="toggle-row-3">
+          <button id="btnSlowMo" class="toggle-chip" onclick="toggleSlowMo()">
+            <span>સ્લો મોશન (0.25x)</span>
+            <span id="statusSlowMo" class="chip-status">બંધ</span>
+          </button>
+          <button id="btnPhotons" class="toggle-chip active" onclick="togglePhotons()">
+            <span>ફોટોન કણો</span>
+            <span id="statusPhotons" class="chip-status">ચાલુ</span>
+          </button>
+          <button id="btnAngles" class="toggle-chip active" onclick="toggleAngles()">
+            <span>લંબ અને ખૂણા</span>
+            <span id="statusAngles" class="chip-status">ચાલુ</span>
+          </button>
+        </div>
+
+        <!-- Laser Angle Slider -->
+        <div class="slider-card">
+          <div class="slider-top">
+            <span class="slider-label">લેસરનો ખૂણો</span>
+            <span id="valLaserAngle" class="val-badge">36.0°</span>
+          </div>
+          <input type="range" id="sliderLaserAngle" min="5" max="60" step="0.5" value="36.0" oninput="onParamChange()" />
+          <div class="slider-hints">
+            <span>5° (મોટો i → TIR)</span>
+            <span>60° (નાનો i → લૉસ)</span>
+          </div>
+        </div>
+
+        <!-- Core Refractive Index n1 -->
+        <div class="slider-card">
+          <div class="slider-top">
+            <span class="slider-label">કોરનો વક્રીભવનાંક (n₁) <span class="slider-sub">[મોટો n]</span></span>
+            <span id="valN1" class="val-badge">1.68</span>
+          </div>
+          <input type="range" id="sliderN1" min="1.45" max="1.78" step="0.01" value="1.68" oninput="onParamChange()" />
+          <div class="slider-hints">
+            <span>1.45 (સિલિકા)</span>
+            <span>1.78 (ફ્લિન્ટ કાચ)</span>
+          </div>
+        </div>
+
+        <!-- Cladding Refractive Index n2 -->
+        <div class="slider-card">
+          <div class="slider-top">
+            <span class="slider-label">ક્લેડિંગનો વક્રીભવનાંક (n₂) <span class="slider-sub">[નાનો n]</span></span>
+            <span id="valN2" class="val-badge">1.40</span>
+          </div>
+          <input type="range" id="sliderN2" min="1.30" max="1.44" step="0.01" value="1.40" oninput="onParamChange()" />
+          <div class="slider-hints">
+            <span>1.30</span>
+            <span>1.44 (હંમેશા n₂ &lt; n₁)</span>
+          </div>
+        </div>
+
+        <!-- Core Thickness / Diameter -->
+        <div class="slider-card">
+          <div class="slider-top">
+            <span class="slider-label">કોરની જાડાઈ (Core Diameter)</span>
+            <span id="valCoreThick" class="val-badge">મધ્યમ (36 px)</span>
+          </div>
+          <input type="range" id="sliderCoreThick" min="16" max="72" step="2" value="36" oninput="onParamChange()" />
+          <div class="slider-hints">
+            <span>16 px (વધુ પરાવર્તન)</span>
+            <span>72 px (ઓછા પરાવર્તન)</span>
+          </div>
+        </div>
+
+        <!-- Fiber Curvature / Bending -->
+        <div class="slider-card">
+          <div class="slider-top">
+            <span class="slider-label">ફાઈબરનો વળાંક (Bending)</span>
+            <span id="valBend" class="val-badge">મધ્યમ (32%)</span>
+          </div>
+          <input type="range" id="sliderBend" min="0" max="90" step="2" value="32" oninput="onParamChange()" />
+          <div class="slider-hints">
+            <span>સીધો (0%)</span>
+            <span>તીવ્ર વળાંક (90%)</span>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Box -->
+        <div class="telemetry-box">
+          <div class="telemetry-title">રીઅલ-ટાઇમ ભૌતિકવિજ્ઞાન ગણતરી</div>
+          <div class="telemetry-grid">
+            <div class="tele-item">
+              <div class="tele-k">પ્રથમ આપાતકોણ (i)</div>
+              <div class="tele-v" id="teleIncident" style="color:#38bdf8;">68.9°</div>
+            </div>
+            <div class="tele-item">
+              <div class="tele-k">ક્રાંતિકોણ (i_c)</div>
+              <div class="tele-v" id="teleCritical" style="color:#fbbf24;">56.4°</div>
+            </div>
+            <div class="tele-item">
+              <div class="tele-k">કુલ પૂર્ણ પરાવર્તન</div>
+              <div class="tele-v" id="teleReflections" style="color:#34d399;">9 વખત</div>
+            </div>
+            <div class="tele-item">
+              <div class="tele-k">પ્રકાશની સ્થિતિ</div>
+              <div class="tele-v" id="teleStatus" style="color:#34d399; font-size:0.8rem;">સતત TIR ચાલુ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Step-by-Step NCERT Explanation Cards -->
+  <section class="theory-section">
+    <h2 class="theory-header">📘 NCERT ધોરણ 12 ભૌતિકવિજ્ઞાન — સ્ટેપ-બાય-સ્ટેપ વર્ગખંડ સમજૂતી</h2>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <h3>૧. ઑપ્ટિકલ ફાઈબરની રચના (Structure)</h3>
+        <ul>
+          <li><strong>દ્રવ્ય:</strong> ઑપ્ટિકલ ફાઈબર ઉચ્ચ ગુણવત્તાવાળા <strong>ફ્યુઝ્ડ ગ્લાસ (Fused Glass)</strong> અથવા <strong>ક્વાર્ટઝ (Quartz)</strong> ના અત્યંત પાતળા રેસામાંથી બનાવવામાં આવે છે.</li>
+          <li><strong>કોર (Core — મોટો n₁):</strong> અંદરના મુખ્ય ભાગનો વક્રીભવનાંક <strong>વધારે (n₁)</strong> રાખવામાં આવે છે (પ્રકાશીય રીતે ઘટ્ટ માધ્યમ).</li>
+          <li><strong>ક્લેડિંગ (Cladding — નાનો n₂):</strong> કોરની બહારના આવરણનો વક્રીભવનાંક કોર કરતાં <strong>ઓછો (n₂ &lt; n₁)</strong> રાખવામાં આવે છે (પ્રકાશીય રીતે પાતળું માધ્યમ).</li>
+        </ul>
+      </div>
+
+      <div class="theory-card">
+        <h3>૨. પૂર્ણ આંતરિક પરાવર્તનની શરતો (TIR)</h3>
+        <ul>
+          <li>પ્રકાશનું કિરણ <strong>ઘટ્ટ માધ્યમ (કોર, n₁)</strong> માંથી <strong>પાતળા માધ્યમ (ક્લેડિંગ, n₂)</strong> તરફ ગતિ કરતું હોવું જોઈએ.</li>
+          <li>કોર-ક્લેડિંગ સપાટી પર આપાતકોણ (<strong>i</strong>) નું મૂલ્ય ક્રાંતિકોણ (<strong>i_c</strong>) કરતાં મોટું હોવું જોઈએ: <strong>i &gt; i_c</strong>.</li>
+          <li>ક્રાંતિકોણનું સૂત્ર: <strong>sin(i_c) = n₂ / n₁</strong>.</li>
+        </ul>
+        <div class="highlight-box">
+          જ્યારે i &gt; i_c હોય ત્યારે 100% પ્રકાશ ઊર્જાનું પરાવર્તન થાય છે અને ઊર્જાનો વ્યય (Signal Loss) થતો નથી.
+        </div>
+      </div>
+
+      <div class="theory-card">
+        <h3>૩. કાર્યપદ્ધતિ અને ઉપયોગો (Applications)</h3>
+        <ul>
+          <li>ફાઈબરના એક છેડે યોગ્ય ખૂણે પ્રવેશતું પ્રકાશનું કિરણ અંદરની દીવાલો પર <strong>એક પછી એક એમ સતત પૂર્ણ આંતરિક પરાવર્તન</strong> અનુભવી બીજા છેડેથી બહાર નીકળે છે.</li>
+          <li>ફાઈબર વાંકોચૂકો હોય તો પણ પ્રકાશ તેમાં સરળતાથી ગતિ કરે છે (પરંતુ અતિશય તીવ્ર વળાંક આપતા i &lt; i_c થઈ જતાં પ્રકાશ બહાર નીકળી જાય છે).</li>
+          <li><strong>ઉપયોગો:</strong> ટેલિકોમ્યુનિકેશનમાં ઑડિયો/વીડિયો સિગ્નલના વહન માટે તથા તબીબી ક્ષેત્રે <strong>એન્ડોસ્કોપ (Endoscope)</strong> માં.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Simulation State
+    const state = {
+      laserOn: true,
+      slowMo: false,
+      showPhotons: true,
+      showAngles: true,
+      laserAngleDeg: 36.0,
+      n1: 1.68,
+      n2: 1.40,
+      coreHalfThick: 18, // diameter = 36px
+      bendPercent: 32,
+      photonPhase: 0,
+      lastTime: performance.now()
+    };
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+
+    let cw = 840;
+    let ch = 500;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      cw = rect.width > 100 ? rect.width : 840;
+      ch = rect.height > 100 ? rect.height : 500;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Controls Handlers
+    function toggleLaser() {
+      state.laserOn = !state.laserOn;
+      const btn = document.getElementById('laserToggleBtn');
+      if (state.laserOn) {
+        btn.className = 'laser-btn on';
+        btn.innerHTML = '● લેસર બંધ કરો (Laser ON)';
+      } else {
+        btn.className = 'laser-btn off';
+        btn.innerHTML = '○ લેસર ચાલુ કરો (Laser OFF)';
+      }
+    }
+
+    function toggleSlowMo() {
+      state.slowMo = !state.slowMo;
+      const btn = document.getElementById('btnSlowMo');
+      const st = document.getElementById('statusSlowMo');
+      btn.classList.toggle('active', state.slowMo);
+      st.textContent = state.slowMo ? 'ચાલુ' : 'બંધ';
+    }
+
+    function togglePhotons() {
+      state.showPhotons = !state.showPhotons;
+      const btn = document.getElementById('btnPhotons');
+      const st = document.getElementById('statusPhotons');
+      btn.classList.toggle('active', state.showPhotons);
+      st.textContent = state.showPhotons ? 'ચાલુ' : 'બંધ';
+    }
+
+    function toggleAngles() {
+      state.showAngles = !state.showAngles;
+      const btn = document.getElementById('btnAngles');
+      const st = document.getElementById('statusAngles');
+      btn.classList.toggle('active', state.showAngles);
+      st.textContent = state.showAngles ? 'ચાલુ' : 'બંધ';
+    }
+
+    function clearPresetHighlight() {
+      document.getElementById('btnPresetTIR').className = 'preset-btn';
+      document.getElementById('btnPresetCrit').className = 'preset-btn';
+      document.getElementById('btnPresetLoss').className = 'preset-btn';
+    }
+
+    function onParamChange(keepPreset = false) {
+      if (!keepPreset) clearPresetHighlight();
+
+      state.laserAngleDeg = parseFloat(document.getElementById('sliderLaserAngle').value);
+      state.n1 = parseFloat(document.getElementById('sliderN1').value);
+      let rawN2 = parseFloat(document.getElementById('sliderN2').value);
+
+      if (rawN2 >= state.n1 - 0.02) {
+        rawN2 = +(state.n1 - 0.02).toFixed(2);
+        document.getElementById('sliderN2').value = rawN2;
+      }
+      state.n2 = rawN2;
+
+      const dia = parseInt(document.getElementById('sliderCoreThick').value, 10);
+      state.coreHalfThick = dia / 2;
+      state.bendPercent = parseInt(document.getElementById('sliderBend').value, 10);
+
+      document.getElementById('valLaserAngle').textContent = state.laserAngleDeg.toFixed(1) + '°';
+      document.getElementById('valN1').textContent = state.n1.toFixed(2);
+      document.getElementById('valN2').textContent = state.n2.toFixed(2);
+
+      let thickLabel = dia <= 28 ? 'પાતળો' : (dia <= 48 ? 'મધ્યમ' : 'જાડો');
+      document.getElementById('valCoreThick').textContent = `${thickLabel} (${dia} px)`;
+
+      let bendLabel = state.bendPercent === 0 ? 'સીધો' : (state.bendPercent <= 45 ? 'મધ્યમ' : 'તીવ્ર');
+      document.getElementById('valBend').textContent = `${bendLabel} (${state.bendPercent}%)`;
+    }
+
+    function applyPreset(type) {
+      clearPresetHighlight();
+      if (!state.laserOn) toggleLaser();
+
+      if (type === 'tir') {
+        document.getElementById('btnPresetTIR').className = 'preset-btn active-tir';
+        document.getElementById('sliderLaserAngle').value = 36.0;
+        document.getElementById('sliderN1').value = 1.68;
+        document.getElementById('sliderN2').value = 1.40;
+        document.getElementById('sliderCoreThick').value = 36;
+        document.getElementById('sliderBend').value = 32;
+      } else if (type === 'crit') {
+        document.getElementById('btnPresetCrit').className = 'preset-btn active-crit';
+        document.getElementById('sliderN1').value = 1.60;
+        document.getElementById('sliderN2').value = 1.38;
+        document.getElementById('sliderBend').value = 0;
+        document.getElementById('sliderCoreThick').value = 44;
+        document.getElementById('sliderLaserAngle').value = 54.0;
+      } else if (type === 'loss') {
+        document.getElementById('btnPresetLoss').className = 'preset-btn active-loss';
+        document.getElementById('sliderLaserAngle').value = 58.0;
+        document.getElementById('sliderN1').value = 1.50;
+        document.getElementById('sliderN2').value = 1.42;
+        document.getElementById('sliderCoreThick').value = 40;
+        document.getElementById('sliderBend').value = 46;
+      }
+      onParamChange(true);
+    }
+
+    // Geometry Helpers for Curved Optical Fiber
+    function getFiberCenterline(u, geom) {
+      const x = geom.xStart + u * geom.length;
+      const arch = Math.sin(u * Math.PI) * geom.archHeight;
+      const y = geom.yBase - arch;
+      return { x, y };
+    }
+
+    function getFiberFrame(u, geom) {
+      const eps = 0.001;
+      const u1 = Math.max(0, u - eps);
+      const u2 = Math.min(1, u + eps);
+      const p1 = getFiberCenterline(u1, geom);
+      const p2 = getFiberCenterline(u2, geom);
+      const p = getFiberCenterline(u, geom);
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const tx = dx / len;
+      const ty = dy / len;
+      const nx = ty;
+      const ny = -tx;
+      return { x: p.x, y: p.y, tx, ty, nx, ny };
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Physics Ray Tracing inside Curved Optical Fiber
+    function traceOpticalRay(geom) {
+      const n1 = state.n1;
+      const n2 = state.n2;
+      const icRad = Math.asin(Math.min(0.9999, n2 / n1));
+      const icDeg = icRad * (180 / Math.PI);
+
+      const entryFrame = getFiberFrame(0, geom);
+      const entryPt = { x: entryFrame.x, y: entryFrame.y };
+
+      const thetaARad = (state.laserAngleDeg * Math.PI) / 180;
+      const incDir = {
+        x: entryFrame.tx * Math.cos(thetaARad) + entryFrame.nx * Math.sin(thetaARad),
+        y: entryFrame.ty * Math.cos(thetaARad) + entryFrame.ny * Math.sin(thetaARad)
+      };
+
+      const laserDist = Math.min(82, cw * 0.11);
+      const laserTip = {
+        x: entryPt.x - incDir.x * 16,
+        y: entryPt.y - incDir.y * 16
+      };
+      const laserTail = {
+        x: entryPt.x - incDir.x * (16 + laserDist),
+        y: entryPt.y - incDir.y * (16 + laserDist)
+      };
+
+      // Snell's Law at air (1.0) -> core (n1) entry face
+      const sinThetaR = Math.sin(thetaARad) / n1;
+      const thetaRRad = Math.asin(Math.min(0.999, sinThetaR));
+
+      let rayPos = { x: entryPt.x, y: entryPt.y };
+      let rayDir = {
+        x: entryFrame.tx * Math.cos(thetaRRad) + entryFrame.nx * Math.sin(thetaRRad),
+        y: entryFrame.ty * Math.cos(thetaRRad) + entryFrame.ny * Math.sin(thetaRRad)
+      };
+
+      const mainSegments = [];
+      const leakRays = [];
+      let reflectionCount = 0;
+      let firstHit = null;
+      let uCurrent = 0.002;
+      const coreH = geom.coreHalfH;
+      const cladH = geom.coreHalfH + geom.cladThick;
+
+      const maxSteps = 2200;
+      const du = 1 / maxSteps;
+
+      for (let step = 0; step < maxSteps; step++) {
+        const uNext = uCurrent + du;
+        if (uNext > 1.0) {
+          const exitFrame = getFiberFrame(1.0, geom);
+          const denom = rayDir.x * exitFrame.tx + rayDir.y * exitFrame.ty;
+          const tExit = denom > 0.01
+            ? ((exitFrame.x - rayPos.x) * exitFrame.tx + (exitFrame.y - rayPos.y) * exitFrame.ty) / denom
+            : 10;
+          const exitPt = {
+            x: rayPos.x + rayDir.x * Math.max(0, tExit),
+            y: rayPos.y + rayDir.y * Math.max(0, tExit)
+          };
+          mainSegments.push({ x1: rayPos.x, y1: rayPos.y, x2: exitPt.x, y2: exitPt.y, intensity: 1.0 });
+
+          const sinExitIn = rayDir.x * exitFrame.nx + rayDir.y * exitFrame.ny;
+          const sinExitOut = Math.max(-0.96, Math.min(0.96, n1 * sinExitIn));
+          const cosExitOut = Math.sqrt(Math.max(0.05, 1 - sinExitOut * sinExitOut));
+          const exitDir = {
+            x: exitFrame.tx * cosExitOut + exitFrame.nx * sinExitOut,
+            y: exitFrame.ty * cosExitOut + exitFrame.ny * sinExitOut
+          };
+          const outLen = Math.min(95, cw * 0.12);
+          mainSegments.push({
+            x1: exitPt.x,
+            y1: exitPt.y,
+            x2: exitPt.x + exitDir.x * outLen,
+            y2: exitPt.y + exitDir.y * outLen,
+            intensity: 1.0,
+            isExit: true
+          });
+          break;
+        }
+
+        const fNext = getFiberFrame(uNext, geom);
+        const denomT = rayDir.x * fNext.tx + rayDir.y * fNext.ty;
+        if (denomT <= 0.02) break;
+
+        const distStep = ((fNext.x - rayPos.x) * fNext.tx + (fNext.y - rayPos.y) * fNext.ty) / denomT;
+        const candPt = {
+          x: rayPos.x + rayDir.x * distStep,
+          y: rayPos.y + rayDir.y * distStep
+        };
+
+        const latOffset = (candPt.x - fNext.x) * fNext.nx + (candPt.y - fNext.y) * fNext.ny;
+
+        if (Math.abs(latOffset) >= coreH) {
+          const isUpperWall = latOffset >= coreH;
+          const signWall = isUpperWall ? 1 : -1;
+
+          const hitFrame = getFiberFrame(uNext, geom);
+          const hitPt = {
+            x: hitFrame.x + hitFrame.nx * (signWall * coreH),
+            y: hitFrame.y + hitFrame.ny * (signWall * coreH)
+          };
+
+          const outNorm = { x: hitFrame.nx * signWall, y: hitFrame.ny * signWall };
+          const inNorm = { x: -outNorm.x, y: -outNorm.y };
+
+          const cosI = Math.max(0, Math.min(1, rayDir.x * outNorm.x + rayDir.y * outNorm.y));
+          const iRad = Math.acos(cosI);
+          const iDeg = iRad * (180 / Math.PI);
+
+          const isCrit = Math.abs(iDeg - icDeg) <= 0.55;
+          const isTIR = !isCrit && (iDeg > icDeg);
+
+          if (!firstHit) {
+            firstHit = {
+              pt: hitPt,
+              inNorm,
+              outNorm,
+              tangent: { x: hitFrame.tx, y: hitFrame.ty },
+              inDir: { x: rayDir.x, y: rayDir.y },
+              iDeg,
+              icDeg,
+              isTIR,
+              isCrit
+            };
+          }
+
+          mainSegments.push({ x1: rayPos.x, y1: rayPos.y, x2: hitPt.x, y2: hitPt.y, intensity: 1.0 });
+
+          if (isTIR) {
+            reflectionCount++;
+            const dot = rayDir.x * inNorm.x + rayDir.y * inNorm.y;
+            rayDir = {
+              x: rayDir.x - 2 * dot * inNorm.x,
+              y: rayDir.y - 2 * dot * inNorm.y
+            };
+            rayPos = {
+              x: hitPt.x + inNorm.x * 0.4,
+              y: hitPt.y + inNorm.y * 0.4
+            };
+            uCurrent = uNext + du * 0.5;
+          } else if (isCrit) {
+            const grazeLen = Math.min(160, geom.length * 0.34);
+            leakRays.push({
+              x1: hitPt.x,
+              y1: hitPt.y,
+              x2: hitPt.x + hitFrame.tx * grazeLen,
+              y2: hitPt.y + hitFrame.ty * grazeLen,
+              isGrazing: true
+            });
+            break;
+          } else {
+            const sinRClad = Math.min(0.995, (n1 / n2) * Math.sin(iRad));
+            const cosRClad = Math.sqrt(Math.max(0.01, 1 - sinRClad * sinRClad));
+            const cladDir = {
+              x: hitFrame.tx * sinRClad + outNorm.x * cosRClad,
+              y: hitFrame.ty * sinRClad + outNorm.y * cosRClad
+            };
+            const cladExitDist = (cladH - coreH) / Math.max(0.15, cosRClad);
+            const cladExitPt = {
+              x: hitPt.x + cladDir.x * cladExitDist,
+              y: hitPt.y + cladDir.y * cladExitDist
+            };
+
+            const sinRAir = Math.min(0.97, n2 * sinRClad);
+            const cosRAir = Math.sqrt(Math.max(0.08, 1 - sinRAir * sinRAir));
+            const airDir = {
+              x: hitFrame.tx * sinRAir + outNorm.x * cosRAir,
+              y: hitFrame.ty * sinRAir + outNorm.y * cosRAir
+            };
+            const airPt = {
+              x: cladExitPt.x + airDir.x * 75,
+              y: cladExitPt.y + airDir.y * 75
+            };
+
+            leakRays.push({
+              x1: hitPt.x,
+              y1: hitPt.y,
+              x2: cladExitPt.x,
+              y2: cladExitPt.y,
+              x3: airPt.x,
+              y3: airPt.y,
+              isGrazing: false
+            });
+
+            const dot = rayDir.x * inNorm.x + rayDir.y * inNorm.y;
+            const partDir = {
+              x: rayDir.x - 2 * dot * inNorm.x,
+              y: rayDir.y - 2 * dot * inNorm.y
+            };
+            leakRays.push({
+              x1: hitPt.x,
+              y1: hitPt.y,
+              x2: hitPt.x + partDir.x * 65,
+              y2: hitPt.y + partDir.y * 65,
+              isPartial: true
+            });
+            break;
+          }
+        } else {
+          uCurrent = uNext;
+        }
+      }
+
+      return {
+        entryPt,
+        laserTip,
+        laserTail,
+        incDir,
+        mainSegments,
+        leakRays,
+        reflectionCount,
+        firstHit,
+        icDeg
+      };
+    }
+
+    function drawBackgroundGrid() {
+      ctx.fillStyle = '#070d19';
+      ctx.fillRect(0, 0, cw, ch);
+
+      const gridSize = 28;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= cw; x += gridSize) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, ch);
+      }
+      for (let y = 0; y <= ch; y += gridSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(cw, y);
+      }
+      ctx.stroke();
+    }
+
+    function drawOpticalFiberBody(geom) {
+      const steps = 90;
+      const coreH = geom.coreHalfH;
+      const cladH = geom.coreHalfH + geom.cladThick;
+
+      const upperClad = [];
+      const upperCore = [];
+      const lowerCore = [];
+      const lowerClad = [];
+
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const f = getFiberFrame(u, geom);
+        upperClad.push({ x: f.x + f.nx * cladH, y: f.y + f.ny * cladH });
+        upperCore.push({ x: f.x + f.nx * coreH, y: f.y + f.ny * coreH });
+        lowerCore.push({ x: f.x - f.nx * coreH, y: f.y - f.ny * coreH });
+        lowerClad.push({ x: f.x - f.nx * cladH, y: f.y - f.ny * cladH });
+      }
+
+      // Cladding Fill
+      ctx.beginPath();
+      upperClad.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      for (let i = steps; i >= 0; i--) ctx.lineTo(lowerClad[i].x, lowerClad[i].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(51, 65, 85, 0.45)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Core Fill (Higher Refractive Index n1)
+      ctx.beginPath();
+      upperCore.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      for (let i = steps; i >= 0; i--) ctx.lineTo(lowerCore[i].x, lowerCore[i].y);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(geom.xStart, geom.yBase - 80, geom.xStart + geom.length, geom.yBase + 40);
+      grad.addColorStop(0, 'rgba(14, 165, 233, 0.26)');
+      grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.34)');
+      grad.addColorStop(1, 'rgba(14, 165, 233, 0.26)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Core-Cladding Boundary Lines
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      upperCore.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      ctx.beginPath();
+      lowerCore.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      // Cladding & Core Callout Labels on Right Half of Fiber
+      const midTop = getFiberFrame(0.68, geom);
+      const cladLabelPt = { x: midTop.x + midTop.nx * (cladH + 28), y: midTop.y + midTop.ny * (cladH + 28) };
+      const cladEdgePt = { x: midTop.x + midTop.nx * (coreH + geom.cladThick * 0.5), y: midTop.y + midTop.ny * (coreH + geom.cladThick * 0.5) };
+
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cladLabelPt.x, cladLabelPt.y + 4);
+      ctx.lineTo(cladEdgePt.x, cladEdgePt.y);
+      ctx.stroke();
+
+      ctx.font = '600 12px "Noto Sans Gujarati", sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center';
+      ctx.fillText(`ક્લેડિંગ (નાનો n₂ = ${state.n2.toFixed(2)})`, cladLabelPt.x, cladLabelPt.y - 2);
+
+      const midBot = getFiberFrame(0.64, geom);
+      const coreLabelPt = { x: midBot.x - midBot.nx * (cladH + 28), y: midBot.y - midBot.ny * (cladH + 28) };
+      const coreCenterPt = { x: midBot.x, y: midBot.y };
+
+      ctx.beginPath();
+      ctx.moveTo(coreLabelPt.x, coreLabelPt.y - 12);
+      ctx.lineTo(coreCenterPt.x, coreCenterPt.y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText(`કોર (મોટો n₁ = ${state.n1.toFixed(2)})`, coreLabelPt.x, coreLabelPt.y);
+    }
+
+    function drawLaserPointer(trace) {
+      const { laserTip, laserTail, incDir } = trace;
+      const angle = Math.atan2(incDir.y, incDir.x);
+      const bodyLen = Math.hypot(laserTip.x - laserTail.x, laserTip.y - laserTail.y);
+
+      ctx.save();
+      ctx.translate(laserTail.x, laserTail.y);
+      ctx.rotate(angle);
+
+      const bodyGrad = ctx.createLinearGradient(0, -10, 0, 10);
+      bodyGrad.addColorStop(0, '#334155');
+      bodyGrad.addColorStop(0.5, '#64748b');
+      bodyGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      drawRoundedRect(0, -9, bodyLen - 6, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(bodyLen - 6, -6, 6, 12);
+
+      ctx.beginPath();
+      ctx.arc(bodyLen - 16, 0, 3, 0, Math.PI * 2);
+      ctx.fillStyle = state.laserOn ? '#10b981' : '#ef4444';
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 10.5px "Noto Sans Gujarati", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('લેસર', (bodyLen - 22) / 2, 0.5);
+
+      ctx.restore();
+    }
+
+    function drawRaysAndPhotons(trace) {
+      if (!state.laserOn) return;
+      const { laserTip, entryPt, mainSegments, leakRays } = trace;
+
+      const allActiveSegments = [
+        { x1: laserTip.x, y1: laserTip.y, x2: entryPt.x, y2: entryPt.y, intensity: 1.0 },
+        ...mainSegments
+      ];
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      allActiveSegments.forEach(seg => {
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      allActiveSegments.forEach(seg => {
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+      });
+      ctx.stroke();
+
+      allActiveSegments.forEach((seg, idx) => {
+        const dx = seg.x2 - seg.x1;
+        const dy = seg.y2 - seg.y1;
+        const len = Math.hypot(dx, dy);
+        if (len > 26 && (idx === 0 || idx === allActiveSegments.length - 1 || idx % 2 === 1)) {
+          const mx = (seg.x1 + seg.x2) * 0.5;
+          const my = (seg.y1 + seg.y2) * 0.5;
+          const ang = Math.atan2(dy, dx);
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(ang);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(4, 0);
+          ctx.lineTo(-4, -3.5);
+          ctx.lineTo(-4, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      leakRays.forEach(lk => {
+        if (lk.isGrazing) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(lk.x1, lk.y1);
+          ctx.lineTo(lk.x2, lk.y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (lk.isPartial) {
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(lk.x1, lk.y1);
+          ctx.lineTo(lk.x2, lk.y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(lk.x1, lk.y1);
+          ctx.lineTo(lk.x2, lk.y2);
+          ctx.lineTo(lk.x3, lk.y3);
+          ctx.stroke();
+        }
+      });
+
+      if (state.showPhotons) {
+        const spacing = 36;
+        const offset = state.photonPhase % spacing;
+        let accumDist = 0;
+
+        allActiveSegments.forEach(seg => {
+          const dx = seg.x2 - seg.x1;
+          const dy = seg.y2 - seg.y1;
+          const len = Math.hypot(dx, dy);
+          if (len < 1) return;
+
+          let firstP = (spacing - ((accumDist - offset) % spacing + spacing) % spacing) % spacing;
+          for (let d = firstP; d <= len; d += spacing) {
+            const t = d / len;
+            const px = seg.x1 + dx * t;
+            const py = seg.y1 + dy * t;
+
+            const pGrad = ctx.createRadialGradient(px, py, 0.5, px, py, 6.5);
+            pGrad.addColorStop(0, '#ffffff');
+            pGrad.addColorStop(0.45, '#38bdf8');
+            pGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          accumDist += len;
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawNormalAndAngles(trace, geom) {
+      if (!state.laserOn || !state.showAngles || !trace.firstHit) return;
+      const { pt, inNorm, outNorm, inDir, iDeg, icDeg, isTIR, isCrit } = trace.firstHit;
+
+      ctx.save();
+
+      const normUp = 42;
+      const normDown = Math.max(46, geom.coreHalfH * 2 + 22);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pt.x + outNorm.x * normUp, pt.y + outNorm.y * normUp);
+      ctx.lineTo(pt.x + inNorm.x * normDown, pt.y + inNorm.y * normDown);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '700 11px "Noto Sans Gujarati", sans-serif';
+      ctx.fillStyle = '#fbbf24';
+      ctx.textAlign = 'center';
+      ctx.fillText('લંબ', pt.x + inNorm.x * (normDown + 12), pt.y + inNorm.y * (normDown + 12));
+
+      const normAng = Math.atan2(inNorm.y, inNorm.x);
+      const revRayAng = Math.atan2(-inDir.y, -inDir.x);
+      let diff = revRayAng - normAng;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+      while (diff < -Math.PI) diff += 2 * Math.PI;
+
+      const arcColor = isTIR ? '#10b981' : (isCrit ? '#f59e0b' : '#f43f5e');
+      ctx.strokeStyle = arcColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 24, normAng, normAng + diff, diff < 0);
+      ctx.stroke();
+
+      const midAng = normAng + diff * 0.5;
+      ctx.fillStyle = arcColor;
+      ctx.font = 'italic 700 12px Georgia, serif';
+      ctx.fillText('i', pt.x + Math.cos(midAng) * 33, pt.y + Math.sin(midAng) * 33 + 3);
+
+      const badgeText = `આપાતકોણ i = ${iDeg.toFixed(1)}° | ક્રાંતિકોણ i_c = ${icDeg.toFixed(1)}°`;
+      ctx.font = '700 12px "Noto Sans Gujarati", sans-serif';
+      const textW = ctx.measureText(badgeText).width;
+      const boxW = textW + 24;
+      const boxH = 28;
+      const boxX = Math.max(16, Math.min(cw - boxW - 16, pt.x - 30));
+      const boxY = Math.max(54, pt.y - geom.cladThick - 56);
+
+      ctx.strokeStyle = arcColor;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pt.x, pt.y);
+      ctx.lineTo(boxX + 36, boxY + boxH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = arcColor;
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(boxX, boxY, boxW, boxH, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+
+      ctx.restore();
+    }
+
+    function drawTopLegendAndMaterialBadge(trace) {
+      ctx.save();
+
+      const padX = 14;
+      const padY = 12;
+
+      ctx.fillStyle = '#38bdf8';
+      drawRoundedRect(padX, padY + 3, 12, 12, 3);
+      ctx.fill();
+      ctx.font = '600 11.5px "Noto Sans Gujarati", sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('કોર (Core : મોટો n₁)', padX + 18, padY + 9);
+
+      const x2 = padX + 145;
+      ctx.fillStyle = '#64748b';
+      drawRoundedRect(x2, padY + 3, 12, 12, 3);
+      ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('ક્લેડિંગ (Cladding : નાનો n₂)', x2 + 18, padY + 9);
+
+      if (cw > 620) {
+        const x3 = x2 + 185;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        drawRoundedRect(x3, padY + 3, 12, 12, 3);
+        ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('હવા (n = 1.00)', x3 + 18, padY + 9);
+      }
+
+      let statusLabel = '';
+      let pillColor = '#10b981';
+      if (!state.laserOn) {
+        statusLabel = 'લેસર બંધ છે';
+        pillColor = '#94a3b8';
+      } else if (trace.firstHit && trace.firstHit.isCrit) {
+        statusLabel = 'ક્રાંતિકોણ સ્થિતિ (r = 90°)';
+        pillColor = '#f59e0b';
+      } else if (trace.firstHit && !trace.firstHit.isTIR) {
+        statusLabel = 'સિગ્નલ લૉસ (i < i_c)';
+        pillColor = '#f43f5e';
+      } else {
+        statusLabel = `સતત TIR : ${trace.reflectionCount} વખત પરાવર્તન`;
+        pillColor = '#10b981';
+      }
+
+      ctx.font = '700 11.5px "Noto Sans Gujarati", sans-serif';
+      const stW = ctx.measureText(statusLabel).width + 20;
+      const stX = cw - stW - 14;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = pillColor;
+      ctx.lineWidth = 1.4;
+      drawRoundedRect(stX, padY - 2, stW, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = pillColor;
+      ctx.textAlign = 'center';
+      ctx.fillText(statusLabel, stX + stW / 2, padY + 10);
+
+      const matText = 'દ્રવ્ય: ઉચ્ચ ગુણવત્તાવાળો ફ્યુઝ્ડ ગ્લાસ / ક્વાર્ટઝ (Fused Glass / Quartz)';
+      ctx.font = '600 11.5px "Noto Sans Gujarati", sans-serif';
+      const matW = Math.min(cw - 28, ctx.measureText(matText).width + 22);
+      const matX = 14;
+      const matY = ch - 38;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.2;
+      drawRoundedRect(matX, matY, matW, 26, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#bae6fd';
+      ctx.textAlign = 'left';
+      ctx.fillText(matText, matX + 11, matY + 13.5, matW - 22);
+
+      ctx.restore();
+    }
+
+    function updateTelemetry(trace) {
+      const elInc = document.getElementById('teleIncident');
+      const elCrit = document.getElementById('teleCritical');
+      const elRef = document.getElementById('teleReflections');
+      const elStat = document.getElementById('teleStatus');
+
+      elCrit.textContent = trace.icDeg.toFixed(1) + '°';
+
+      if (!state.laserOn) {
+        elInc.textContent = '--';
+        elRef.textContent = '0 વખત';
+        elStat.textContent = 'લેસર બંધ';
+        elStat.style.color = '#94a3b8';
+        return;
+      }
+
+      if (trace.firstHit) {
+        elInc.textContent = trace.firstHit.iDeg.toFixed(1) + '°';
+        if (trace.firstHit.isCrit) {
+          elInc.style.color = '#fbbf24';
+          elRef.textContent = 'ક્રાંતિકોણ';
+          elStat.textContent = 'સપાટીને સમાંતર (90°)';
+          elStat.style.color = '#fbbf24';
+        } else if (trace.firstHit.isTIR) {
+          elInc.style.color = '#34d399';
+          elRef.textContent = `${trace.reflectionCount} વખત`;
+          elStat.textContent = 'સતત TIR ચાલુ';
+          elStat.style.color = '#34d399';
+        } else {
+          elInc.style.color = '#fb7185';
+          elRef.textContent = '0 વખત (લૉસ)';
+          elStat.textContent = 'વક્રીભવન (બહાર નીકળ્યું)';
+          elStat.style.color = '#fb7185';
+        }
+      } else {
+        elInc.textContent = '> 85.0°';
+        elInc.style.color = '#34d399';
+        elRef.textContent = `${trace.reflectionCount} વખત`;
+        elStat.textContent = 'સતત TIR ચાલુ';
+        elStat.style.color = '#34d399';
+      }
+    }
+
+    function renderFrame(now) {
+      const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+      state.lastTime = now;
+
+      if (state.laserOn) {
+        const speed = state.slowMo ? 32 : 128;
+        state.photonPhase += speed * dt;
+      }
+
+      drawBackgroundGrid();
+
+      const geom = {
+        xStart: Math.max(95, cw * 0.14),
+        length: Math.max(240, cw * 0.72),
+        yBase: ch * 0.57,
+        archHeight: (state.bendPercent / 100) * Math.min(115, ch * 0.24),
+        coreHalfH: state.coreHalfThick,
+        cladThick: Math.max(12, Math.round(state.coreHalfThick * 0.55))
+      };
+
+      const trace = traceOpticalRay(geom);
+
+      drawOpticalFiberBody(geom);
+      drawRaysAndPhotons(trace);
+      drawLaserPointer(trace);
+      drawNormalAndAngles(trace, geom);
+      drawTopLegendAndMaterialBadge(trace);
+      updateTelemetry(trace);
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // Initialize reliably across all browsers and WebViews
+    function initSimulation() {
+      resizeCanvas();
+      onParamChange(true);
+      requestAnimationFrame(renderFrame);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined' && container) {
+      new ResizeObserver(resizeCanvas).observe(container);
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSimulation);
+    } else {
+      initSimulation();
+    }
+    window.addEventListener('load', resizeCanvas);
+  </script>
+</body>
+</html>
