@@ -643,7 +643,7 @@
         symbol: 'નજીકના કિરણો',
         descConvex: 'મુખ્ય અક્ષની ખૂબ જ નજીક અને મુખ્ય અક્ષને સમાંતર (અથવા ખૂબ નાનો કોણ બનાવતા) આપાત થતા પ્રકાશના કિરણોને પેરેક્સિઅલ કિરણો કહે છે. આ કિરણો વક્રીભવન બાદ બરાબર મુખ્ય કેન્દ્ર F પર જ ભેગા થાય છે.',
         descConcave: 'મુખ્ય અક્ષની ખૂબ જ નજીક આપાત થતા સમાંતર કિરણોને પેરેક્સિઅલ કિરણો કહે છે. અંતર્ગોળ લેન્સમાંથી વક્રીભવન પામ્યા બાદ તે બરાબર F₁ માંથી આવતા હોય તેવો ભાસ થાય છે.',
-        note: 'જમણી બાજુના સ્લાઇડર વડે કિરણોને મુખ્ય અક્ષથી દૂર (માર્જિનલ) લઈ જઈને જુઓ: કિનારી પાસેના કિરણો F કરતાં થોડા નજીક વળે છે (ગોળીય વિપથન).'
+        note: 'જમણી બાજુના સ્લાઇડર વડે કિરણોને મુખ્ય અક્ષથી દૂર (માર્જિનલ) લઈ જઈને જુઓ: કિનારી પાસેના કિરણો F કરતાં થોડા નજીક (લેન્સની બહાર) વળે છે — જેને ગોળીય વિપથન કહે છે.'
       },
       {
         tab: '૮. ફોકલ પ્લેન',
@@ -846,28 +846,31 @@
       const f1x = cx - f;        // 257.5
       const f2x = cx + f;        // 422.5
 
-      // Dynamic Lens Aperture Scaling so marginal rays never overshoot the lens
+      // Thin Lens Aperture Scaling: keeps lens slender (half-thickness <= 18px) even when tall for marginal rays
       const defaultConvexHalfH = 71;
       const defaultConcaveHalfH = 96;
-      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 20) : 0;
+      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 18) : 0;
 
       const lensHalfHeight = (currentStep === 6)
         ? Math.max(defaultConvexHalfH, Math.min(135, requiredHalfH))
         : defaultConvexHalfH;
 
-      // Keep sphere centers fixed at C1/C2 equivalent and compute exact arc geometry for dynamic aperture
-      const intersectDx = Math.sqrt(Math.max(100, R * R - lensHalfHeight * lensHalfHeight));
+      // Keep half-thickness strictly <= 18px so focal/aberration point ALWAYS stays cleanly outside the lens
+      const maxThinHalfThick = 18;
+      const rDrawConvex = Math.max(R, (lensHalfHeight * lensHalfHeight + maxThinHalfThick * maxThinHalfThick) / (2 * maxThinHalfThick));
+      const intersectDx = rDrawConvex - maxThinHalfThick;
       const sphere1CenterX = cx - intersectDx;
       const sphere2CenterX = cx + intersectDx;
-      const alphaMax = Math.asin(Math.min(0.95, lensHalfHeight / R));
+      const alphaMax = Math.asin(Math.min(0.95, lensHalfHeight / rDrawConvex));
 
       const concHalfHeight = (currentStep === 6)
         ? Math.max(defaultConcaveHalfH, Math.min(135, requiredHalfH))
         : defaultConcaveHalfH;
+      const rDrawConcave = Math.max(R, (concHalfHeight * concHalfHeight) / 36);
       const concaveHalfThick = 8;
-      const concSphere1X = cx - R - concaveHalfThick;
-      const concSphere2X = cx + R + concaveHalfThick;
-      const concAlphaMax = Math.asin(Math.min(0.95, concHalfHeight / R));
+      const concSphere1X = cx - rDrawConcave - concaveHalfThick;
+      const concSphere2X = cx + rDrawConcave + concaveHalfThick;
+      const concAlphaMax = Math.asin(Math.min(0.95, concHalfHeight / rDrawConcave));
 
       // 1. Principal Axis
       const isAxisHighlighted = (currentStep === 2);
@@ -899,22 +902,22 @@
         if (lensType === 'convex') {
           ctx.strokeStyle = `rgba(244, 114, 182, ${sphereAlpha})`;
           ctx.beginPath();
-          ctx.arc(sphere1CenterX, cy, R, 0, Math.PI * 2 * t);
+          ctx.arc(sphere1CenterX, cy, rDrawConvex, 0, Math.PI * 2 * t);
           ctx.stroke();
 
           ctx.strokeStyle = `rgba(192, 132, 252, ${sphereAlpha})`;
           ctx.beginPath();
-          ctx.arc(sphere2CenterX, cy, R, Math.PI, Math.PI + Math.PI * 2 * t);
+          ctx.arc(sphere2CenterX, cy, rDrawConvex, Math.PI, Math.PI + Math.PI * 2 * t);
           ctx.stroke();
         } else {
           ctx.strokeStyle = `rgba(244, 114, 182, ${sphereAlpha})`;
           ctx.beginPath();
-          ctx.arc(concSphere1X, cy, R, 0, Math.PI * 2 * t);
+          ctx.arc(concSphere1X, cy, rDrawConcave, 0, Math.PI * 2 * t);
           ctx.stroke();
 
           ctx.strokeStyle = `rgba(192, 132, 252, ${sphereAlpha})`;
           ctx.beginPath();
-          ctx.arc(concSphere2X, cy, R, Math.PI, Math.PI + Math.PI * 2 * t);
+          ctx.arc(concSphere2X, cy, rDrawConcave, Math.PI, Math.PI + Math.PI * 2 * t);
           ctx.stroke();
         }
         ctx.restore();
@@ -922,7 +925,7 @@
 
       // 3. Draw Glass Lens Body
       ctx.save();
-      const grad = ctx.createLinearGradient(cx - 45, cy, cx + 45, cy);
+      const grad = ctx.createLinearGradient(cx - 25, cy, cx + 25, cy);
       grad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
       grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.14)');
       grad.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
@@ -932,14 +935,14 @@
 
       ctx.beginPath();
       if (lensType === 'convex') {
-        ctx.arc(sphere1CenterX, cy, R, -alphaMax, alphaMax, false);
-        ctx.arc(sphere2CenterX, cy, R, Math.PI - alphaMax, Math.PI + alphaMax, false);
+        ctx.arc(sphere1CenterX, cy, rDrawConvex, -alphaMax, alphaMax, false);
+        ctx.arc(sphere2CenterX, cy, rDrawConvex, Math.PI - alphaMax, Math.PI + alphaMax, false);
         ctx.closePath();
       } else {
-        ctx.arc(concSphere1X, cy, R, -concAlphaMax, concAlphaMax, false);
-        const rightBottomX = concSphere2X - R * Math.cos(concAlphaMax);
+        ctx.arc(concSphere1X, cy, rDrawConcave, -concAlphaMax, concAlphaMax, false);
+        const rightBottomX = concSphere2X - rDrawConcave * Math.cos(concAlphaMax);
         ctx.lineTo(rightBottomX, cy + concHalfHeight);
-        ctx.arc(concSphere2X, cy, R, Math.PI - concAlphaMax, Math.PI + concAlphaMax, false);
+        ctx.arc(concSphere2X, cy, rDrawConcave, Math.PI - concAlphaMax, Math.PI + concAlphaMax, false);
         ctx.closePath();
       }
       ctx.fill();
@@ -1062,8 +1065,9 @@
 
       if (currentStep === 4 || currentStep === 5 || currentStep === 6 || currentStep === 8) {
         const rayHeights = currentStep === 6 ? [-paraxialHeight, paraxialHeight] : [-52, 52];
+        // Realistic spherical aberration shift (max 22px, always strictly outside the thin lens)
         const aberrationShift = (currentStep === 6 && paraxialHeight > 45)
-          ? ((paraxialHeight - 45) / 70) * 24
+          ? ((paraxialHeight - 45) / 70) * 22
           : 0;
 
         rayHeights.forEach(h => {
