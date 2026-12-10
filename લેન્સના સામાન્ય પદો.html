@@ -23,6 +23,7 @@
       margin: 0;
       padding: 0;
       font-family: 'Noto Sans Gujarati', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -117,47 +118,53 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge-title {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: #080f1c;
       border: 1px solid var(--border-color);
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: #f8fafc;
+      max-width: 100%;
     }
 
     .badge-num {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
       background: rgba(6, 182, 212, 0.2);
       color: #38bdf8;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      flex-shrink: 0;
     }
 
     .replay-btn {
       background: #080f1c;
       border: 1px solid var(--border-color);
       color: #cbd5e1;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.2s;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      margin-left: auto;
     }
 
     .replay-btn:hover {
@@ -232,8 +239,9 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
       line-height: 1.35;
+      touch-action: manipulation;
     }
 
     .lens-btn.active {
@@ -251,7 +259,7 @@
     }
 
     .step-pill {
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 10px;
       background: #080f1c;
       border: 1px solid var(--border-color);
@@ -259,11 +267,12 @@
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
       text-align: left;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      touch-action: manipulation;
     }
 
     .step-pill.full-span {
@@ -346,7 +355,8 @@
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.15s;
+      touch-action: manipulation;
     }
 
     .nav-btn:hover:not(:disabled) {
@@ -458,7 +468,7 @@
             <span class="badge-num" id="badgeNum">1</span>
             <span id="badgeText">પ્રકાશીય કેન્દ્ર - O</span>
           </div>
-          <button class="replay-btn" onclick="replayAnim()">
+          <button type="button" class="replay-btn" id="replayBtn">
             ↻ ફરીથી જુઓ
           </button>
         </div>
@@ -475,10 +485,10 @@
           <div class="control-section">
             <span class="control-label">૧. લેન્સનો પ્રકાર પસંદ કરો:</span>
             <div class="lens-toggle">
-              <button class="lens-btn active" id="btnConvex" onclick="setLensType('convex')">
+              <button type="button" class="lens-btn active" id="btnConvex">
                 બહિર્ગોળ લેન્સ<br>(Convex)
               </button>
-              <button class="lens-btn" id="btnConcave" onclick="setLensType('concave')">
+              <button type="button" class="lens-btn" id="btnConcave">
                 અંતર્ગોળ લેન્સ<br>(Concave)
               </button>
             </div>
@@ -498,7 +508,7 @@
             </div>
             <div class="slider-row">
               <span>નજીક (પેરેક્સિઅલ)</span>
-              <input type="range" id="paraxialRange" min="18" max="115" value="28" oninput="updateParaxial(this.value)">
+              <input type="range" id="paraxialRange" min="18" max="115" value="28">
               <span>દૂર (માર્જિનલ)</span>
             </div>
           </div>
@@ -510,7 +520,7 @@
             </div>
             <div class="slider-row">
               <span>-18°</span>
-              <input type="range" id="angleRange" min="-18" max="18" value="12" oninput="updateAngle(this.value)">
+              <input type="range" id="angleRange" min="-18" max="18" value="12">
               <span>+18°</span>
             </div>
           </div>
@@ -520,8 +530,8 @@
         <div class="control-section">
           <span class="control-label">૩. ક્રમશઃ આગળ / પાછળ જાઓ:</span>
           <div class="nav-row">
-            <button class="nav-btn" id="prevBtn" onclick="changeStep(-1)">← પાછળ</button>
-            <button class="nav-btn primary" id="nextBtn" onclick="changeStep(1)">આગળ →</button>
+            <button type="button" class="nav-btn" id="prevBtn">← પાછળ</button>
+            <button type="button" class="nav-btn primary" id="nextBtn">આગળ →</button>
           </div>
         </div>
       </div>
@@ -550,10 +560,7 @@
     let currentEasedT = 1;
 
     function setupCrispCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const displayW = Math.max(260, Math.floor(rect.width || LOGICAL_W));
       const dpr = Math.max(window.devicePixelRatio || 1, 2.5);
-
       const targetW = Math.round(LOGICAL_W * dpr);
       const targetH = Math.round(LOGICAL_H * dpr);
 
@@ -621,9 +628,9 @@
         title: 'મુખ્ય કેન્દ્ર - F (F₁, F₂)',
         subtitle: 'Principal Focus',
         symbol: 'સંજ્ઞા: F₁, F₂',
-        descConvex: 'મુખ્ય અક્ષને સમાંતર આપાત થતા પ્રકાશના કિરણો બહિર્ગોળ લેન્સ દ્વારા વક્રીભવન પામી મુખ્ય અક્ષ પર જે બિંદુએ કેન્દ્રિત (અભિસરણ) થાય છે, તે બિંદુને મુખ્ય કેન્દ્ર (F₂) કહે છે.',
-        descConcave: 'મુખ્ય અક્ષને સમાંતર આપાત થતા પ્રકાશના કિરણો અંતર્ગોળ લેન્સ દ્વારા વક્રીભવન પામી વિકેન્દ્રિત થાય છે. આ કિરણોને પાછળ તરફ લંબાવતા મુખ્ય અક્ષ પર જે બિંદુમાંથી આવતા હોય તેવો ભાસ થાય છે, તેને આભાસી મુખ્ય કેન્દ્ર (F₁) કહે છે.',
-        note: 'બહિર્ગોળ લેન્સનું મુખ્ય કેન્દ્ર વાસ્તવિક હોય છે, જ્યારે અંતર્ગોળ લેન્સનું મુખ્ય કેન્દ્ર આભાસી હોય છે.'
+        descConvex: 'મુખ્ય અક્ષને સમાંતર આપાત થતા પ્રકાશના કિરણો બહિર્ગોળ લેન્સ દ્વારા વક્રીભવન પામી મુખ્ય અક્ષ પર જે બિંદુએ કેન્દ્રિત (અભિસરણ) થાય છે, તે બિંદુને દ્વિતીય મુખ્ય કેન્દ્ર (F₂) કહે છે. તે જ રીતે ડાબી બાજુ પ્રથમ મુખ્ય કેન્દ્ર (F₁) આવેલું હોય છે.',
+        descConcave: 'મુખ્ય અક્ષને સમાંતર આપાત થતા પ્રકાશના કિરણો અંતર્ગોળ લેન્સ દ્વારા વક્રીભવન પામી વિકેન્દ્રિત થાય છે. આ કિરણોને પાછળ તરફ લંબાવતા મુખ્ય અક્ષ પર જે બિંદુમાંથી આવતા હોય તેવો ભાસ થાય છે, તેને પ્રથમ મુખ્ય કેન્દ્ર (F₁ - આભાસી) કહે છે.',
+        note: 'દરેક ગોળીય લેન્સને બંને બાજુએ એક-એક એમ કુલ બે મુખ્ય કેન્દ્રો (F₁ અને F₂) હોય છે.'
       },
       {
         tab: '૬. કેન્દ્રલંબાઈ (f)',
@@ -667,15 +674,34 @@
       }
     ];
 
+    function bindInstantTap(el, handler) {
+      let handledByPointer = false;
+      el.addEventListener('pointerdown', (e) => {
+        if (el.disabled) return;
+        handledByPointer = true;
+        e.preventDefault();
+        handler();
+      });
+      el.addEventListener('click', (e) => {
+        if (el.disabled) return;
+        if (handledByPointer) {
+          handledByPointer = false;
+          return;
+        }
+        handler();
+      });
+    }
+
     function initTabs() {
       const container = document.getElementById('stepsScroll');
       container.innerHTML = '';
       stepsData.forEach((step, idx) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'step-pill' + (idx === currentStep ? ' active' : '') + (idx === stepsData.length - 1 ? ' full-span' : '');
         btn.textContent = step.tab;
         btn.title = step.tab;
-        btn.onclick = () => selectStep(idx);
+        bindInstantTap(btn, () => selectStep(idx));
         container.appendChild(btn);
       });
     }
@@ -714,12 +740,14 @@
         label.textContent = 'માર્જિનલ (દૂર - વિપથન)';
         label.style.color = '#f87171';
       }
+      currentEasedT = 1;
       drawScene(1);
     }
 
     function updateAngle(val) {
       incidentAngleDeg = parseInt(val, 10);
       document.getElementById('angleVal').textContent = (incidentAngleDeg > 0 ? '+' : '') + incidentAngleDeg + '°';
+      currentEasedT = 1;
       drawScene(1);
     }
 
@@ -748,8 +776,11 @@
     function replayAnim() {
       if (animReq) cancelAnimationFrame(animReq);
       animProgress = 0;
+      currentEasedT = 0.08;
+      drawScene(currentEasedT);
+
       const startTime = performance.now();
-      const duration = 950;
+      const duration = 850;
 
       function tick(now) {
         const elapsed = now - startTime;
@@ -859,24 +890,23 @@
 
       const cx = LOGICAL_W / 2;   // 340
       const cy = 205;            // Principal axis Y
-      const R = 165;             // Radius of curvature in px
-      const f = 82.5;            // Focal length = R / 2
-      const c1x = cx - R;        // 175
-      const c2x = cx + R;        // 505
-      const f1x = cx - f;        // 257.5
-      const f2x = cx + f;        // 422.5
+      const R = 118;             // Compact Radius of Curvature so imaginary spheres fit nicely inside canvas
+      const f = 59;              // Focal length = R / 2
+      const c1x = cx - R;        // 222
+      const c2x = cx + R;        // 458
+      const f1x = cx - f;        // 281
+      const f2x = cx + f;        // 399
 
-      // Thin Lens Aperture Scaling: keeps lens slender (half-thickness <= 18px) even when tall for marginal rays
-      const defaultConvexHalfH = 71;
-      const defaultConcaveHalfH = 96;
-      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 18) : 0;
+      // Thin Lens Aperture Scaling: keeps lens slender (half-thickness <= 15px) even when tall for marginal rays
+      const defaultConvexHalfH = 66;
+      const defaultConcaveHalfH = 84;
+      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 16) : 0;
 
       const lensHalfHeight = (currentStep === 6)
-        ? Math.max(defaultConvexHalfH, Math.min(135, requiredHalfH))
+        ? Math.max(defaultConvexHalfH, Math.min(132, requiredHalfH))
         : defaultConvexHalfH;
 
-      // Keep half-thickness strictly <= 18px so focal/aberration point ALWAYS stays cleanly outside the lens
-      const maxThinHalfThick = 18;
+      const maxThinHalfThick = 15;
       const rDrawConvex = Math.max(R, (lensHalfHeight * lensHalfHeight + maxThinHalfThick * maxThinHalfThick) / (2 * maxThinHalfThick));
       const intersectDx = rDrawConvex - maxThinHalfThick;
       const sphere1CenterX = cx - intersectDx;
@@ -884,10 +914,10 @@
       const alphaMax = Math.asin(Math.min(0.95, lensHalfHeight / rDrawConvex));
 
       const concHalfHeight = (currentStep === 6)
-        ? Math.max(defaultConcaveHalfH, Math.min(135, requiredHalfH))
+        ? Math.max(defaultConcaveHalfH, Math.min(132, requiredHalfH))
         : defaultConcaveHalfH;
-      const rDrawConcave = Math.max(R, (concHalfHeight * concHalfHeight) / 36);
-      const concaveHalfThick = 8;
+      const rDrawConcave = Math.max(R, (concHalfHeight * concHalfHeight) / 34);
+      const concaveHalfThick = 6;
       const concSphere1X = cx - rDrawConcave - concaveHalfThick;
       const concSphere2X = cx + rDrawConcave + concaveHalfThick;
       const concAlphaMax = Math.asin(Math.min(0.95, concHalfHeight / rDrawConcave));
@@ -907,17 +937,17 @@
         drawArrowHead(cx + axisSpan, cy, 0, 8.5, isAxisHighlighted ? '#22d3ee' : '#cbd5e1');
         drawArrowHead(cx - axisSpan, cy, Math.PI, 8.5, isAxisHighlighted ? '#22d3ee' : '#cbd5e1');
       }
-      if (isAxisHighlighted && t > 0.6) {
+      if (isAxisHighlighted && t > 0.25) {
         drawPillLabel('મુખ્ય અક્ષ (Principal Axis)', cx + 175, cy - 22, '#22d3ee', 'rgba(5,10,18,0.95)', 12.5, 'rgba(34,211,238,0.45)');
       }
       ctx.restore();
 
-      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8)
+      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8) — Compact & cleanly aligned with lens surfaces
       if (currentStep === 1 || currentStep === 3 || currentStep === 8) {
         const sphereAlpha = currentStep === 8 ? 0.35 : 0.78 * t;
         ctx.save();
-        ctx.setLineDash([6, 6]);
-        ctx.lineWidth = 2.0;
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.9;
 
         if (lensType === 'convex') {
           ctx.strokeStyle = `rgba(244, 114, 182, ${sphereAlpha})`;
@@ -1026,9 +1056,9 @@
         ctx.restore();
 
         // Explicit Name Callout for Step 2 (વક્રતા કેન્દ્ર)
-        if (currentStep === 1 && t > 0.5) {
-          drawCallout('વક્રતા કેન્દ્ર (C₁)', c1x, cy - 8, c1x - 20, cy - 52, '#f472b6', 12);
-          drawCallout('વક્રતા કેન્દ્ર (C₂)', c2x, cy - 8, c2x + 20, cy - 52, '#c084fc', 12);
+        if (currentStep === 1 && t > 0.2) {
+          drawCallout('વક્રતા કેન્દ્ર (C₁)', c1x, cy - 8, c1x - 24, cy - 48, '#f472b6', 12);
+          drawCallout('વક્રતા કેન્દ્ર (C₂)', c2x, cy - 8, c2x + 24, cy - 48, '#c084fc', 12);
         }
       }
 
@@ -1051,16 +1081,16 @@
         const leftEnd = cx - (cx - c1x) * t;
         if (Math.abs(cx - leftEnd) > 15) {
           drawDoubleArrowLine(cx - 3, dimY, leftEnd + 3, dimY, '#f472b6');
-          if (t > 0.65) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (-R₁)', (cx + c1x) / 2, dimY + 21, '#f472b6', 'rgba(5,10,18,0.94)', 12.5);
+          if (t > 0.4) {
+            drawPillLabel('વક્રતા ત્રિજ્યા (-R₁)', (cx + c1x) / 2 - 12, dimY + 21, '#f472b6', 'rgba(5,10,18,0.94)', 12);
           }
         }
 
         const rightEnd = cx + (c2x - cx) * t;
         if (Math.abs(rightEnd - cx) > 15) {
           drawDoubleArrowLine(cx + 3, dimY, rightEnd - 3, dimY, '#c084fc');
-          if (t > 0.65) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (+R₂)', (cx + c2x) / 2, dimY + 21, '#c084fc', 'rgba(5,10,18,0.94)', 12.5);
+          if (t > 0.4) {
+            drawPillLabel('વક્રતા ત્રિજ્યા (+R₂)', (cx + c2x) / 2 + 12, dimY + 21, '#c084fc', 'rgba(5,10,18,0.94)', 12);
           }
         }
       }
@@ -1080,44 +1110,39 @@
           ctx.fill();
         });
 
-        drawPillLabel('F₁', f1x - 12, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
-        drawPillLabel('F₂', f2x + 12, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
+        drawPillLabel('F₁', f1x - 10, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
+        drawPillLabel('F₂', f2x + 10, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
 
         if (lensType === 'concave' && (currentStep === 4 || currentStep === 5)) {
           drawPillLabel('(આભાસી મુખ્ય કેન્દ્ર)', f1x - 16, cy + 41, '#fde68a', 'rgba(5,10,18,0.94)', 11.5);
         }
 
-        // Explicit Name Callout for Step 5 (મુખ્ય કેન્દ્ર) in clear open space above rays
-        if (currentStep === 4 && t > 0.5) {
-          if (lensType === 'convex') {
-            drawCallout('મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, f2x + 56, cy - 88, '#fbbf24', 12);
-          } else {
-            drawCallout('મુખ્ય કેન્દ્ર (F₁)', f1x, cy - 8, f1x - 58, cy - 88, '#fbbf24', 12);
-          }
+        // Explicit Name Callouts for BOTH Principal Foci (F1 and F2) in Step 5
+        if (currentStep === 4 && t > 0.25) {
+          drawCallout('પ્રથમ મુખ્ય કેન્દ્ર (F₁)', f1x, cy - 8, f1x - 62, cy - 88, '#fbbf24', 11.5);
+          drawCallout('દ્વિતીય મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, f2x + 66, cy - 88, '#fbbf24', 11.5);
         }
         ctx.restore();
       }
 
       if (currentStep === 4 || currentStep === 5 || currentStep === 6 || currentStep === 8) {
-        const rayHeights = currentStep === 6 ? [-paraxialHeight, paraxialHeight] : [-52, 52];
-        // Realistic spherical aberration shift (max 22px, always strictly outside the thin lens)
+        const rayHeights = currentStep === 6 ? [-paraxialHeight, paraxialHeight] : [-48, 48];
         const aberrationShift = (currentStep === 6 && paraxialHeight > 45)
-          ? ((paraxialHeight - 45) / 70) * 22
+          ? ((paraxialHeight - 45) / 70) * 16
           : 0;
 
         rayHeights.forEach(h => {
           drawParallelRefractedRay(cx, cy, f1x, f2x, h, aberrationShift, t);
         });
 
-        // Explicit Ray Name Callout for Step 7 (પેરેક્સિઅલ / માર્જિનલ કિરણો)
-        if (currentStep === 6 && t > 0.35) {
+        if (currentStep === 6 && t > 0.25) {
           const rayLabel = paraxialHeight <= 42 ? 'પેરેક્સિઅલ કિરણો' : (paraxialHeight <= 80 ? 'મધ્યમ કિરણો' : 'માર્જિનલ કિરણો');
           const rayColor = paraxialHeight <= 42 ? '#34d399' : (paraxialHeight <= 80 ? '#fbbf24' : '#f87171');
           const labelY = Math.max(30, cy - paraxialHeight - 22);
           drawPillLabel(rayLabel, 155, labelY, rayColor, 'rgba(5,10,18,0.94)', 12);
         }
 
-        if (currentStep === 6 && aberrationShift > 4 && t > 0.7) {
+        if (currentStep === 6 && aberrationShift > 3 && t > 0.55) {
           const actualFx = lensType === 'convex' ? f2x - aberrationShift : f1x + aberrationShift;
           ctx.save();
           ctx.fillStyle = '#f87171';
@@ -1146,22 +1171,22 @@
         ctx.restore();
 
         const fLeftEnd = cx - (cx - f1x) * t;
-        if (Math.abs(cx - fLeftEnd) > 12) {
+        if (Math.abs(cx - fLeftEnd) > 10) {
           drawDoubleArrowLine(cx - 2, fDimY, fLeftEnd + 2, fDimY, '#34d399');
-          if (t > 0.65) {
+          if (t > 0.4) {
             drawPillLabel('-f₁', (cx + f1x) / 2, fDimY - 15, '#34d399', 'rgba(5,10,18,0.94)', 12.5);
           }
         }
 
         const fRightEnd = cx + (f2x - cx) * t;
-        if (Math.abs(fRightEnd - cx) > 12) {
+        if (Math.abs(fRightEnd - cx) > 10) {
           drawDoubleArrowLine(cx + 2, fDimY, fRightEnd - 2, fDimY, '#34d399');
-          if (t > 0.65) {
+          if (t > 0.4) {
             drawPillLabel('+f₂', (cx + f2x) / 2, fDimY - 15, '#34d399', 'rgba(5,10,18,0.94)', 12.5);
           }
         }
 
-        if (t > 0.7 && currentStep === 5) {
+        if (t > 0.45 && currentStep === 5) {
           drawPillLabel('કેન્દ્રલંબાઈ (-f₁ અને +f₂)', cx, fDimY + 22, '#6ee7b7', 'rgba(5,10,18,0.94)', 13);
         }
       }
@@ -1195,9 +1220,10 @@
 
       // 10. Optical Centre (O) Point & Label
       ctx.save();
+      const pulseRadius = currentStep === 0 ? (6 + 6 * t) : 8.5;
       ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
       ctx.beginPath();
-      ctx.arc(cx, cy, currentStep === 0 ? 11.5 * t : 8.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#38bdf8';
@@ -1207,9 +1233,8 @@
 
       drawPillLabel('O', cx, cy + 21, '#38bdf8', 'rgba(5,10,18,0.94)', 13.5);
 
-      // Explicit Name Callout for Step 1 (પ્રકાશીય કેન્દ્ર)
-      if (currentStep === 0 && t > 0.45) {
-        drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 102, '#38bdf8', 12.5);
+      if (currentStep === 0) {
+        drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 98, '#38bdf8', 12.5);
       }
       ctx.restore();
 
@@ -1233,7 +1258,6 @@
       ctx.strokeStyle = rayColor;
       ctx.lineWidth = 2.5;
 
-      // Incoming ray: startX -> cx
       const totalIn = cx - startX;
       const curInX = startX + totalIn * Math.min(1, t * 2);
       ctx.beginPath();
@@ -1245,7 +1269,6 @@
         drawArrowHead((startX + curInX) / 2, hitY, 0, 7.5, rayColor);
       }
 
-      // Refracted ray after t > 0.5
       if (t > 0.5) {
         const tOut = (t - 0.5) * 2;
         if (lensType === 'convex') {
@@ -1311,7 +1334,7 @@
       const planeX = lensType === 'convex' ? f2x : f1x;
       const fPrimeY = cy + (planeX - cx) * slope;
 
-      const hitOffsets = [-55, 0, 55];
+      const hitOffsets = [-52, 0, 52];
       const startX = 65;
 
       hitOffsets.forEach((offsetY, idx) => {
@@ -1377,7 +1400,7 @@
         ctx.restore();
       });
 
-      if (t > 0.6) {
+      if (t > 0.5) {
         ctx.save();
         ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
@@ -1390,19 +1413,20 @@
       }
     }
 
-    // Responsive Resize Observer for Web Modals & Full-Screen iframes
+    // Bind static buttons & sliders
+    bindInstantTap(document.getElementById('replayBtn'), replayAnim);
+    bindInstantTap(document.getElementById('btnConvex'), () => setLensType('convex'));
+    bindInstantTap(document.getElementById('btnConcave'), () => setLensType('concave'));
+    bindInstantTap(document.getElementById('prevBtn'), () => changeStep(-1));
+    bindInstantTap(document.getElementById('nextBtn'), () => changeStep(1));
+
+    document.getElementById('paraxialRange').addEventListener('input', (e) => updateParaxial(e.target.value));
+    document.getElementById('angleRange').addEventListener('input', (e) => updateAngle(e.target.value));
+
     window.addEventListener('resize', () => {
       setupCrispCanvas();
       drawScene(currentEasedT);
     });
-
-    if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => {
-        setupCrispCanvas();
-        drawScene(currentEasedT);
-      });
-      ro.observe(canvas.parentElement);
-    }
 
     // Initialize
     setupCrispCanvas();
