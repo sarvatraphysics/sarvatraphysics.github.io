@@ -428,15 +428,55 @@
     .metric-box.real .metric-val { color: #1d4ed8; }
     .metric-box.shift .metric-val { color: #a16207; }
 
-    .formula-note {
-      font-size: 0.71rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-      background: #ffffff;
-      border: 1px dashed #cbd5e1;
-      border-radius: 8px;
-      padding: 6px 8px;
+    /* Live Formula Card */
+    .formula-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 1.5px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 9px 10px;
       text-align: center;
+    }
+    .formula-eq {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+    }
+    .frac-top {
+      border-bottom: 2px solid #0369a1;
+      padding: 0 5px 2px;
+      color: #1d4ed8;
+    }
+    .frac-bot {
+      padding: 2px 5px 0;
+      color: #be123c;
+    }
+    .formula-live {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #065f46;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #a7f3d0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      margin-top: 3px;
+    }
+    .formula-sub {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
     }
 
     /* Compact Left-Right Split on smaller / tablet / mobile screens */
@@ -502,6 +542,12 @@
       }
       .metric-val {
         font-size: 0.78rem;
+      }
+      .formula-eq {
+        font-size: 0.88rem;
+      }
+      .formula-live {
+        font-size: 0.72rem;
       }
     }
   </style>
@@ -636,20 +682,33 @@
         <div class="metrics-grid">
           <div class="metric-box real">
             <div class="metric-lbl">વાસ્તવિક (h₂)</div>
-            <div class="metric-val" id="mReal">40.0 cm</div>
+            <div class="metric-val" id="mReal">40.00 cm</div>
           </div>
           <div class="metric-box app">
             <div class="metric-lbl">આભાસી (h₁)</div>
-            <div class="metric-val" id="mApp">30.1 cm</div>
+            <div class="metric-val" id="mApp">30.08 cm</div>
           </div>
           <div class="metric-box shift">
             <div class="metric-lbl">ઊંચકાવ (Δh)</div>
-            <div class="metric-val" id="mShift">9.9 cm</div>
+            <div class="metric-val" id="mShift">9.92 cm</div>
           </div>
         </div>
 
-        <div class="formula-note">
-          લંબરૂપ અવલોકન માટે: <b>h₁ = h₂ / n</b> &nbsp;|&nbsp; ત્રાંસી રીતે જોતાં <b>h₁</b> વધુ ઘટે છે અને પ્રતિબિંબ <b>O'</b> વધુ ઉપર તથા બાજુમાં ખસે છે.
+        <!-- Prominent Formula Card: n = h2 / h1 -->
+        <div class="formula-card">
+          <div class="formula-eq">
+            <span>સૂત્ર: &nbsp; n =</span>
+            <span class="frac">
+              <span class="frac-top">h₂ (વાસ્તવિક ઊંડાઈ)</span>
+              <span class="frac-bot">h₁ (આભાસી ઊંડાઈ)</span>
+            </span>
+          </div>
+          <div class="formula-live" id="formulaLive">
+            h₂ / h₁ = 40.00 / 30.08 = 1.33 (= n)
+          </div>
+          <div class="formula-sub" id="formulaSub">
+            લંબરૂપ અવલોકન (θ = 0°) માટે હંમેશા <b>h₂ / h₁ = n</b> સચોટ મળે છે.
+          </div>
         </div>
       </div>
     </aside>
@@ -683,6 +742,8 @@
       const mReal = document.getElementById('mReal');
       const mApp = document.getElementById('mApp');
       const mShift = document.getElementById('mShift');
+      const formulaLive = document.getElementById('formulaLive');
+      const formulaSub = document.getElementById('formulaSub');
 
       const btnRay1 = document.getElementById('btnRay1');
       const btnRay2 = document.getElementById('btnRay2');
@@ -701,7 +762,7 @@
         angleDeg: 0,      // Viewing angle in air (0 to 70 deg)
         h2: 40,           // Real depth in cm (15 to 60)
         n: 1.33,          // Refractive index (1.10 to 2.50)
-        spreadDeg: 26,    // Angular spread between the two rays in air (6 to 50 deg)
+        spreadDeg: 26,    // Visual angular spread between the two rays (6 to 50 deg)
         speed: 0.5,       // Animation speed multiplier
         paused: false,
         stopAtSurface: true,
@@ -718,7 +779,7 @@
         ray2Waiting: false,
         virtProg: 0,
         virtActive: false,
-        autoQueue: [],    // Sequential steps for "Both Together"
+        autoQueue: [],
 
         // Interactive dragging
         draggingEye: false,
@@ -753,65 +814,55 @@
         btnNext.classList.toggle('ready', waiting);
       }
 
-      // Compute exact optics geometry in cm (origin at surface directly above O; +y downward, +x right)
+      /**
+       * Exact Paraxial-to-Eye Optics:
+       * Physically, the observer's eye pupil is very small, so the image O'(xImg, h1)
+       * is strictly determined by the viewing angle θ (independent of visual ray spread):
+       *   At θ = 0° (normal viewing): h1 = h2 / n  =>  h2 / h1 = n  EXACTLY!
+       *   At θ > 0° (oblique viewing): h1 = (h2 * cos³θ) / (n * cos³i), where sin(i) = sin(θ)/n.
+       * The two visual rays are drawn through surface points x1, x2 such that their
+       * backward extensions intersect EXACTLY at O'(xImg, h1) for any visual spreadDeg!
+       */
       function computeOptics(angleDeg, h2, n, spreadDeg) {
-        const halfSpread = spreadDeg / 2;
-        let r1Deg = angleDeg - halfSpread;
-        let r2Deg = angleDeg + halfSpread;
+        const th = degToRad(angleDeg);
+        const iTh = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(th) / n)));
 
-        // Clamp safely below 82 deg to avoid grazing infinity
-        const maxR = 82;
-        if (r2Deg > maxR) {
-          const shift = r2Deg - maxR;
-          r2Deg -= shift;
-          r1Deg -= shift;
-        }
-        if (r1Deg < -maxR) {
-          r1Deg = -maxR;
-        }
+        // Exact image position O'(xImg, h1)
+        const h1 = (h2 * Math.pow(Math.cos(th), 3)) / (n * Math.pow(Math.cos(iTh), 3));
+        const x0 = h2 * Math.tan(iTh); // Central ray hit point on surface
+        const xImg = x0 - h1 * Math.tan(th);
 
-        const r1 = degToRad(r1Deg);
-        const r2 = degToRad(r2Deg);
+        // Visual ray spread around the central hit point x0 so rays are clearly visible
+        // while ALWAYS converging back to the exact image O'(xImg, h1)
+        const halfSpreadRad = degToRad(spreadDeg / 2);
+        const dx = h1 * Math.tan(halfSpreadRad) * Math.max(0.45, Math.cos(th));
 
-        // Snell's Law: n * sin(i) = 1.00 * sin(r)
-        const i1 = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(r1) / n)));
-        const i2 = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(r2) / n)));
+        const x1 = x0 - dx;
+        const x2 = x0 + dx;
 
-        // Surface intersection x-coordinates (cm)
-        const x1 = h2 * Math.tan(i1);
-        const x2 = h2 * Math.tan(i2);
+        // Incident angles inside medium (from O(0, h2) to (xk, 0))
+        const i1 = Math.atan2(x1, h2);
+        const i2 = Math.atan2(x2, h2);
 
-        // Backward extension of refracted rays into medium (y > 0):
-        // x(y) = xk - y * tan(rk)
-        // Intersection O'(xImg, h1):
-        const denom = Math.tan(r2) - Math.tan(r1);
-        let h1, xImg;
-        if (Math.abs(denom) > 1e-6) {
-          h1 = (x2 - x1) / denom;
-          xImg = x1 - h1 * Math.tan(r1);
-        } else {
-          const th = degToRad(angleDeg);
-          const iTh = Math.asin(Math.sin(th) / n);
-          h1 = (h2 * Math.pow(Math.cos(th), 3)) / (n * Math.pow(Math.cos(iTh), 3));
-          xImg = h2 * Math.tan(iTh) - h1 * Math.tan(th);
-        }
+        // Refracted angles in air (from O'(xImg, h1) through (xk, 0))
+        // Backward extension of ray from (xk, 0) at angle rk hits (xImg, h1) EXACTLY!
+        const r1 = Math.atan2(x1 - xImg, h1);
+        const r2 = Math.atan2(x2 - xImg, h1);
 
-        h1 = Math.max(0.5, Math.min(h2, h1));
-        return { r1, r2, i1, i2, x1, x2, xImg, h1 };
+        return { r1, r2, i1, i2, x1, x2, xImg, h1, th, iTh };
       }
 
       // Compute layout mapping (cm -> canvas pixels) with dynamic horizontal fit for wide spreads
       function getLayout(opt) {
         const isNarrow = width < 520;
         const padLeft = isNarrow ? 20 : 38;
-        const padRight = isNarrow ? 94 : 138; // Room for Real Depth h2 label outside tank
+        const padRight = isNarrow ? 94 : 138;
         const padTop = isNarrow ? 32 : 40;
         const padBottom = isNarrow ? 34 : 42;
 
         const availW = Math.max(200, width - padLeft - padRight);
         const availH = Math.max(180, height - padTop - padBottom);
 
-        // Tank occupies lower ~52% of available vertical space
         const surfaceY = padTop + availH * 0.48;
         const maxTankH = availH * 0.50;
         let pxPerCm = Math.min(maxTankH / 60, availW / 115);
@@ -820,10 +871,8 @@
         const tankRight = width - padRight;
         const tankW = tankRight - tankLeft;
 
-        // Place Object O at 38% from tankLeft so both wide left/right spreads fit inside tank
         const objX = tankLeft + tankW * 0.38;
 
-        // Ensure both surface hit points stay comfortably inside tank walls even at 50° spread
         if (opt) {
           const maxLeftCm = Math.max(0, -opt.x1);
           const maxRightCm = Math.max(0, opt.x2);
@@ -847,6 +896,7 @@
       function updateMetrics() {
         const opt = computeOptics(state.angleDeg, state.h2, state.n, state.spreadDeg);
         const shift = Math.max(0, state.h2 - opt.h1);
+        const ratio = state.h2 / opt.h1;
 
         angleVal.textContent = state.angleDeg + '°';
         depthVal.textContent = state.h2 + ' cm';
@@ -854,9 +904,17 @@
         nVal.textContent = state.n.toFixed(2) + ' (' + getMediumName(state.n) + ')';
         speedVal.textContent = state.speed + 'x';
 
-        mReal.textContent = state.h2.toFixed(1) + ' cm';
-        mApp.textContent = opt.h1.toFixed(1) + ' cm';
-        mShift.textContent = shift.toFixed(1) + ' cm';
+        mReal.textContent = state.h2.toFixed(2) + ' cm';
+        mApp.textContent = opt.h1.toFixed(2) + ' cm';
+        mShift.textContent = shift.toFixed(2) + ' cm';
+
+        if (state.angleDeg === 0) {
+          formulaLive.textContent = `h₂ / h₁ = ${state.h2.toFixed(2)} / ${opt.h1.toFixed(2)} = ${ratio.toFixed(2)}  (= n)`;
+          formulaSub.innerHTML = `લંબરૂપ અવલોકન (<b>θ = 0°</b>) માટે ગુણોત્તર <b>h₂ / h₁ = n</b> હંમેશા સચોટ મળે છે.`;
+        } else {
+          formulaLive.textContent = `h₂ / h₁ = ${state.h2.toFixed(2)} / ${opt.h1.toFixed(2)} = ${ratio.toFixed(2)}  (n = ${state.n.toFixed(2)})`;
+          formulaSub.innerHTML = `ત્રાંસી રીતે (<b>θ = ${state.angleDeg}°</b>) જોતાં આભાસી ઊંડાઈ (h₁) વધુ ઘટે છે; સૂત્ર <b>n = h₂ / h₁</b> લંબરૂપ અવલોકન (0°) માટે લાગુ પડે છે.`;
+        }
       }
 
       function syncPresetHighlights() {
@@ -1113,8 +1171,9 @@
         ctx.lineTo(lay.tankRight, lay.surfaceY);
         ctx.stroke();
 
-        // Air & Medium Labels
+        // Air, Formula Badge & Medium Labels
         drawPillLabel('હવા (n = 1.00)', lay.tankLeft + 6, lay.padTop - 10, '#ffffff', '#cbd5e1', '#334155', 'left', 11);
+        drawPillLabel('સૂત્ર: n = h₂ / h₁', width - 14, lay.padTop - 10, '#f0f9ff', '#7dd3fc', '#0369a1', 'right', 11.5);
         drawPillLabel(
           `${getMediumName(state.n)} (n = ${state.n.toFixed(2)})`,
           lay.tankLeft + 10,
@@ -1173,7 +1232,7 @@
           ctx.restore();
         }
 
-        // 4. Ray 1 (0..0.5 in medium, 0.5..1 in air)
+        // 4. Ray 1
         if (state.ray1Prog > 0) {
           const pMed = Math.min(1, state.ray1Prog * 2);
           const pAir = Math.max(0, (state.ray1Prog - 0.5) * 2);
@@ -1186,7 +1245,7 @@
           }
         }
 
-        // 5. Ray 2 (0..0.5 in medium, 0.5..1 in air)
+        // 5. Ray 2
         if (state.ray2Prog > 0) {
           const pMed = Math.min(1, state.ray2Prog * 2);
           const pAir = Math.max(0, (state.ray2Prog - 0.5) * 2);
@@ -1210,7 +1269,6 @@
           ctx.save();
           const rArc = 26;
 
-          // Incidence angle i (always shown once ray reaches surface)
           ctx.strokeStyle = '#059669';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
@@ -1225,7 +1283,6 @@
           ctx.fillStyle = '#047857';
           ctx.fillText(`i=${Math.abs(radToDeg(iAng)).toFixed(0)}°`, sx - 38, lay.surfaceY + 34);
 
-          // Refracted angle r (shown only after refraction begins)
           if (prog > 0.65) {
             ctx.strokeStyle = '#d97706';
             ctx.beginPath();
@@ -1261,7 +1318,6 @@
           ctx.restore();
 
           if (vp >= 0.98) {
-            // Horizontal guide line from O' to apparent depth arrow
             const h1ArrowX = lay.tankRight - (lay.isNarrow ? 28 : 48);
             ctx.save();
             ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)';
@@ -1273,7 +1329,6 @@
             ctx.stroke();
             ctx.restore();
 
-            // Apparent Depth (h1) double arrow & label inside tank
             drawDoubleArrowVertical(h1ArrowX, lay.surfaceY + 2, imgY, '#be123c');
             const h1MidY = (lay.surfaceY + imgY) / 2;
             const h1LabelX = h1ArrowX - 9;
@@ -1288,7 +1343,7 @@
               lay.isNarrow ? 10 : 11
             );
             drawPillLabel(
-              `h₁ = ${opt.h1.toFixed(1)} cm`,
+              `h₁ = ${opt.h1.toFixed(2)} cm`,
               h1LabelX,
               Math.max(lay.surfaceY + 35, h1MidY + 11),
               'rgba(255, 241, 242, 0.96)',
@@ -1298,7 +1353,6 @@
               lay.isNarrow ? 10 : 11
             );
 
-            // Virtual image dot O'
             ctx.save();
             ctx.beginPath();
             ctx.arc(imgX, imgY, 10, 0, Math.PI * 2);
@@ -1314,7 +1368,6 @@
             ctx.stroke();
             ctx.restore();
 
-            // Leader-line label for O' on the left side (never overlaps rays)
             const lblX = Math.max(lay.tankLeft + 86, imgX - 32);
             ctx.save();
             ctx.strokeStyle = '#e11d48';
@@ -1353,7 +1406,7 @@
           lay.isNarrow ? 9.5 : 11
         );
         drawPillLabel(
-          `h₂ = ${state.h2} cm`,
+          `h₂ = ${state.h2.toFixed(2)} cm`,
           h2ArrowX + 8,
           h2MidY + 11,
           '#eff6ff',
@@ -1422,7 +1475,6 @@
         if (!state.paused) {
           const rate = 0.72 * state.speed;
 
-          // Ray 1 progression
           if (state.ray1Active && state.ray1Prog < 1) {
             const prev = state.ray1Prog;
             let next = Math.min(1, state.ray1Prog + dt * rate);
@@ -1445,7 +1497,6 @@
             changed = true;
           }
 
-          // Ray 2 progression
           if (state.ray2Active && state.ray2Prog < 1) {
             const prev = state.ray2Prog;
             let next = Math.min(1, state.ray2Prog + dt * rate);
@@ -1468,7 +1519,6 @@
             changed = true;
           }
 
-          // Virtual image rays progression
           if (state.virtActive && state.virtProg < 1) {
             state.virtProg = Math.min(1, state.virtProg + dt * rate * 1.1);
             changed = true;
@@ -1478,7 +1528,6 @@
             }
           }
 
-          // Process autoQueue when no ray is active or waiting at surface
           if (
             !state.ray1Active && !state.ray2Active && !state.virtActive &&
             !state.ray1Waiting && !state.ray2Waiting &&
@@ -1611,7 +1660,6 @@
         }
       });
 
-      // Spacebar shortcut for "આગળ વધો" when waiting at surface
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space' && (state.ray1Waiting || state.ray2Waiting)) {
           e.preventDefault();
@@ -1678,7 +1726,7 @@
       chkAngles.addEventListener('change', () => { state.showAngles = chkAngles.checked; render(); });
       chkCaustic.addEventListener('change', () => { state.showCaustic = chkCaustic.checked; render(); });
 
-      // Pointer Interaction on Canvas (Drag Eye or Tap Object O)
+      // Pointer Interaction on Canvas
       function getCanvasPoint(e) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -1747,7 +1795,6 @@
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
 
-      // Safe ResizeObserver for crisp HiDPI rendering
       function resizeCanvas() {
         const rect = wrap.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return;
