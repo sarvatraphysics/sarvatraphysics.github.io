@@ -900,17 +900,11 @@
       const f2x = cx + f;        // 395
 
       // 1. Convex Lens Geometry:
-      // Sphere 1 centered at c1x (cx - R) has radius R + convexHalfThick so its right arc passes through cx + convexHalfThick.
-      // Sphere 2 centered at c2x (cx + R) has radius R + convexHalfThick so its left arc passes through cx - convexHalfThick.
-      // Both spheres intersect cleanly to form a crisp biconvex lens AND their circumferences align 100% with the lens surfaces!
       const convexHalfThick = 13;
       const defaultConvexR = R + convexHalfThick; // 123px
       const defaultConvexHalfH = Math.sqrt(defaultConvexR * defaultConvexR - R * R); // ~55px
 
       // 2. Concave Lens Geometry:
-      // Sphere 1 centered at c1x (cx - R) has radius R - concaveHalfThick so its right arc passes through cx - concaveHalfThick.
-      // Sphere 2 centered at c2x (cx + R) has radius R - concaveHalfThick so its left arc passes through cx + concaveHalfThick.
-      // Leaves a solid 12px glass bridge in the center so the concave lens is continuous and never splits!
       const concaveHalfThick = 6;
       const defaultConcaveR = R - concaveHalfThick; // 104px
       const defaultConcaveHalfH = 72;
@@ -966,7 +960,7 @@
       }
       ctx.restore();
 
-      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8) — Compact & 100% tangent/aligned with lens surfaces
+      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8) — Compact & aligned with lens surfaces
       if (currentStep === 1 || currentStep === 3 || currentStep === 8) {
         const sphereAlpha = currentStep === 8 ? 0.35 : 0.82 * t;
         ctx.save();
@@ -1033,7 +1027,7 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Dashed Radius Lines from C1 & C2 to O (Step 1) and to Curved Lens Surface (Step 3)
+      // 4. Dashed Radius Lines from C1 & C2 to O (Step 1)
       if (currentStep === 1) {
         ctx.save();
         ctx.setLineDash([5, 5]);
@@ -1053,49 +1047,7 @@
         ctx.restore();
       }
 
-      if (currentStep === 3 && t > 0.3) {
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1.8;
-        const surfAngle = 0.28;
-
-        if (lensType === 'convex') {
-          const sx1 = c1x + defaultConvexR * Math.cos(-surfAngle);
-          const sy1 = cy + defaultConvexR * Math.sin(-surfAngle);
-          ctx.strokeStyle = 'rgba(244, 114, 182, 0.8)';
-          ctx.beginPath();
-          ctx.moveTo(c1x, cy);
-          ctx.lineTo(c1x + (sx1 - c1x) * t, cy + (sy1 - cy) * t);
-          ctx.stroke();
-
-          const sx2 = c2x + defaultConvexR * Math.cos(Math.PI + surfAngle);
-          const sy2 = cy + defaultConvexR * Math.sin(Math.PI + surfAngle);
-          ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
-          ctx.beginPath();
-          ctx.moveTo(c2x, cy);
-          ctx.lineTo(c2x + (sx2 - c2x) * t, cy + (sy2 - cy) * t);
-          ctx.stroke();
-        } else {
-          const sx1 = c1x + defaultConcaveR * Math.cos(-surfAngle);
-          const sy1 = cy + defaultConcaveR * Math.sin(-surfAngle);
-          ctx.strokeStyle = 'rgba(244, 114, 182, 0.8)';
-          ctx.beginPath();
-          ctx.moveTo(c1x, cy);
-          ctx.lineTo(c1x + (sx1 - c1x) * t, cy + (sy1 - cy) * t);
-          ctx.stroke();
-
-          const sx2 = c2x + defaultConcaveR * Math.cos(Math.PI + surfAngle);
-          const sy2 = cy + defaultConcaveR * Math.sin(Math.PI + surfAngle);
-          ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
-          ctx.beginPath();
-          ctx.moveTo(c2x, cy);
-          ctx.lineTo(c2x + (sx2 - c2x) * t, cy + (sy2 - cy) * t);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // 5. Centres of Curvature Points (C1, C2) & Explicit Labels
+      // 5. Centres of Curvature Points (C1, C2) & Direct Labels Below (No extra dashed lines)
       if (currentStep >= 1) {
         ctx.save();
         ctx.fillStyle = 'rgba(244, 114, 182, 0.3)';
@@ -1121,10 +1073,10 @@
         drawPillLabel('C₂', c2x, cy + 21, '#c084fc', 'rgba(5,10,18,0.92)', 13.5);
         ctx.restore();
 
-        // Explicit Name Callout for Step 2 (વક્રતા કેન્દ્ર) outside the compact spheres
+        // Direct Name Labels directly below C1 and C2 in Step 2 (without extra dashed callout lines)
         if (currentStep === 1 && t > 0.2) {
-          drawCallout('વક્રતા કેન્દ્ર (C₁)', c1x, cy - 8, c1x - 115, cy - 68, '#f472b6', 12);
-          drawCallout('વક્રતા કેન્દ્ર (C₂)', c2x, cy - 8, c2x + 115, cy - 68, '#c084fc', 12);
+          drawPillLabel('વક્રતા કેન્દ્ર (C₁)', c1x, cy + 44, '#f472b6', 'rgba(5,10,18,0.95)', 11.5, 'rgba(244,114,182,0.45)');
+          drawPillLabel('વક્રતા કેન્દ્ર (C₂)', c2x, cy + 44, '#c084fc', 'rgba(5,10,18,0.95)', 11.5, 'rgba(192,132,252,0.45)');
         }
       }
 
@@ -1284,7 +1236,7 @@
         }
       }
 
-      // 10. Optical Centre (O) Point & Label
+      // 10. Optical Centre (O) Point & Cleanly Offset Label (Never overlaps or covers the lens)
       ctx.save();
       const pulseRadius = currentStep === 0 ? (6 + 6 * t) : 8.5;
       ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
@@ -1297,7 +1249,10 @@
       ctx.arc(cx, cy, 4.8, 0, Math.PI * 2);
       ctx.fill();
 
-      drawPillLabel('O', cx, cy + 21, '#38bdf8', 'rgba(5,10,18,0.94)', 13.5);
+      // Place 'O' cleanly outside the lens boundary (top-right of optical centre) so the lens remains 100% unobstructed
+      const oLabelX = lensType === 'convex' ? (cx + 24) : (cx + 20);
+      const oLabelY = cy - 17;
+      drawPillLabel('O', oLabelX, oLabelY, '#38bdf8', 'rgba(5,10,18,0.88)', 13);
 
       if (currentStep === 0) {
         drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 92, '#38bdf8', 12.5);
