@@ -2,1465 +2,1824 @@
 <html lang="gu">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>લેન્સના મુખ્ય પદો</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>આભાસી ઊંડાઈ સિમ્યુલેશન (Apparent Depth) - NCERT ધોરણ 12</title>
   <style>
     :root {
-      --bg-dark: #060b14;
-      --card-bg: #0d1626;
-      --border-color: #1e2f4a;
-      --accent-cyan: #06b6d4;
-      --accent-blue: #38bdf8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #e11d48;
+      --accent-soft: #ffe4e6;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --green-go: #16a34a;
+      --indigo: #4f46e5;
+      --indigo-soft: #e0e7ff;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Noto Sans Gujarati', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 1240px;
+      font-family: 'Noto Sans Gujarati', 'Shruti', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 14px;
     }
 
-    /* Header */
-    .header-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 14px 20px;
+    /* Always Left: Simulation, Right: Controls in a single screen */
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(280px, 31vw, 385px);
+      gap: 10px;
+      padding: 10px;
+      height: 100%;
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* LEFT: Simulation Area */
+    .sim-column {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .sim-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .logo-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
     }
 
-    .title-text h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #ffffff;
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
       line-height: 1.3;
     }
 
-    .title-text p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Main Workspace: Left = Simulation, Right = All Controls */
-    .main-workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-      align-items: stretch;
-    }
-
-    @media (min-width: 900px) {
-      .main-workspace {
-        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-      }
-    }
-
-    /* Left: Canvas Card */
-    .canvas-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      position: relative;
-      min-width: 0;
-    }
-
-    .canvas-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: #080f1c;
-      border: 1px solid var(--border-color);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #f8fafc;
-      max-width: 100%;
-    }
-
-    .badge-num {
-      width: 21px;
-      height: 21px;
+    .status-dot {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: rgba(6, 182, 212, 0.2);
-      color: #38bdf8;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.78rem;
+      background: var(--emerald);
       flex-shrink: 0;
     }
+    .status-dot.busy {
+      background: var(--amber);
+      animation: pulse 1.1s infinite;
+    }
+    .status-dot.wait {
+      background: var(--accent);
+      animation: pulse 0.9s infinite;
+    }
+    .status-dot.idle {
+      background: var(--primary);
+    }
 
-    .replay-btn {
-      background: #080f1c;
-      border: 1px solid var(--border-color);
-      color: #cbd5e1;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.38); opacity: 0.55; }
+    }
+
+    .hint-pill {
+      font-size: 0.75rem;
       font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s;
-      touch-action: manipulation;
-      flex-shrink: 0;
-      margin-left: auto;
-    }
-
-    .replay-btn:hover {
-      border-color: var(--accent-cyan);
-      color: #fff;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .canvas-wrapper {
-      width: 100%;
-      min-width: 0;
-      flex: 1 1 auto;
-      background: #050a12;
-      border-radius: 14px;
-      border: 1px solid #1b2a44;
-      overflow: hidden;
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      flex: 1;
+      min-height: 180px;
+      width: 100%;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      overflow: hidden;
+      touch-action: none;
     }
 
     canvas {
       display: block;
-      width: 100% !important;
-      max-width: 100% !important;
-      height: auto !important;
+      width: 100%;
+      height: 100%;
+      cursor: default;
     }
 
-    /* Right: All Controls Card */
-    .controls-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 16px;
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .act-btn:active { transform: scale(0.96); }
+    .act-btn:hover:not(:disabled) { filter: brightness(0.95); }
+
+    .btn-ray1 { background: #0284c7; color: #fff; }
+    .btn-ray2 { background: #0369a1; color: #fff; }
+    .btn-img  { background: #e11d48; color: #fff; }
+    .btn-both { background: #4f46e5; color: #fff; }
+    .btn-pause { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-clear { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+
+    .btn-next {
+      background: #e2e8f0;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+      cursor: not-allowed;
+    }
+    .btn-next.ready {
+      background: var(--green-go);
+      color: #ffffff;
+      border-color: #15803d;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+      animation: readyGlow 1.2s infinite;
+    }
+
+    @keyframes readyGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.28); }
+      50% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.14); }
+    }
+
+    .stop-chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .stop-chk-pill input {
+      accent-color: #dc2626;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* RIGHT: Control Panel */
+    .control-column {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 0;
       min-width: 0;
     }
 
-    .control-section {
+    .panel-header {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-header h1 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .panel-header p {
+      font-size: 0.72rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
-    .control-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.01em;
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
     }
 
-    /* Lens Type Toggle */
-    .lens-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #080f1c;
-      padding: 5px;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
       gap: 6px;
     }
 
-    .lens-btn {
-      padding: 9px 10px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      line-height: 1.35;
-      touch-action: manipulation;
-    }
-
-    .lens-btn.active {
-      background: linear-gradient(135deg, #06b6d4, #0284c7);
-      color: #04101d;
+    .card-title {
+      font-size: 0.78rem;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+      color: var(--text);
     }
 
-    /* Step Pills Grid in Right Panel */
-    .steps-grid {
+    .val-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .val-chip.green {
+      color: #065f46;
+      background: var(--emerald-soft);
+    }
+
+    .btn-group-3 {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
     }
 
-    .step-pill {
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: #080f1c;
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      font-weight: 600;
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 4px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
-      text-align: left;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      touch-action: manipulation;
-    }
-
-    .step-pill.full-span {
-      grid-column: span 2;
       text-align: center;
     }
-
-    .step-pill:hover {
-      border-color: var(--accent-cyan);
-      color: #fff;
+    .pill-btn:hover { background: #f1f5f9; }
+    .pill-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .pill-btn.active-green {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+    .pill-btn.active-indigo {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
     }
 
-    .step-pill.active {
-      background: rgba(6, 182, 212, 0.16);
-      border-color: var(--accent-cyan);
-      color: #38bdf8;
+    .slider-block {
+      margin-top: 7px;
     }
-
-    /* Interactive Sliders */
-    .slider-panel {
-      display: none;
-      background: #080f1c;
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px 14px;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .slider-panel.visible {
-      display: flex;
-    }
-
-    .slider-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      gap: 8px;
-    }
-
-    .slider-val {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      padding: 2px 10px;
-      border-radius: 6px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
+    .slider-block:first-child { margin-top: 0; }
 
     input[type="range"] {
-      flex: 1;
-      accent-color: #06b6d4;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      accent-color: var(--primary);
       cursor: pointer;
     }
 
-    /* Navigation Buttons */
-    .nav-row {
+    .checkbox-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
     }
 
-    .nav-btn {
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: #080f1c;
-      color: #f8fafc;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-      touch-action: manipulation;
-    }
-
-    .nav-btn:hover:not(:disabled) {
-      border-color: var(--accent-cyan);
-      background: #132036;
-    }
-
-    .nav-btn.primary {
-      background: linear-gradient(135deg, #06b6d4, #0284c7);
-      color: #04101d;
-      border: none;
-    }
-
-    .nav-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Bottom: Extra Information Card */
-    .info-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 18px 22px;
+    .chk-label {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .info-meta {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-label input {
+      accent-color: var(--primary);
+      width: 13px;
+      height: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .step-counter {
-      font-size: 0.85rem;
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .metric-box {
+      border-radius: 9px;
+      padding: 7px 5px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .metric-box.real { background: #eff6ff; border-color: #bfdbfe; }
+    .metric-box.app  { background: #fff1f2; border-color: #fecdd3; }
+    .metric-box.shift { background: #fefce8; border-color: #fde68a; }
+
+    .metric-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
       color: var(--text-muted);
-      font-weight: 600;
+      margin-bottom: 2px;
     }
+    .metric-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .metric-box.app .metric-val { color: #be123c; }
+    .metric-box.real .metric-val { color: #1d4ed8; }
+    .metric-box.shift .metric-val { color: #a16207; }
 
-    .symbol-chip {
-      background: rgba(6, 182, 212, 0.12);
-      border: 1px solid rgba(6, 182, 212, 0.35);
-      color: #38bdf8;
-      padding: 4px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
+    /* Live Formula Card */
+    .formula-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 1.5px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .formula-eq {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+    }
+    .frac-top {
+      border-bottom: 2px solid #0369a1;
+      padding: 0 5px 2px;
+      color: #1d4ed8;
+    }
+    .frac-bot {
+      padding: 2px 5px 0;
+      color: #be123c;
+    }
+    .formula-live {
+      font-size: 0.8rem;
       font-weight: 700;
+      color: #065f46;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #a7f3d0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      margin-top: 3px;
+    }
+    .formula-sub {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
     }
 
-    .info-title {
-      font-size: 1.32rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .info-subtitle {
-      font-size: 0.9rem;
-      color: #38bdf8;
-      font-weight: 600;
-      margin-top: -4px;
-    }
-
-    .info-desc {
-      font-size: 0.96rem;
-      line-height: 1.65;
-      color: #e2e8f0;
-    }
-
-    .highlight-note {
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: #fde68a;
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
+    /* Compact Left-Right Split on smaller / tablet / mobile screens */
+    @media (max-width: 820px) {
+      .app-layout {
+        grid-template-columns: minmax(0, 1.25fr) minmax(225px, 0.85fr);
+        gap: 6px;
+        padding: 6px;
+      }
+      .sim-topbar {
+        padding: 6px 8px;
+        gap: 5px;
+      }
+      .status-pill {
+        font-size: 0.72rem;
+        padding: 3px 8px;
+      }
+      .hint-pill {
+        font-size: 0.68rem;
+        padding: 3px 8px;
+      }
+      .action-bar {
+        padding: 6px;
+        gap: 5px;
+      }
+      .act-btn {
+        font-size: 0.72rem;
+        padding: 5px 8px;
+      }
+      .stop-chk-pill {
+        font-size: 0.7rem;
+        padding: 4px 7px;
+      }
+      .panel-header {
+        padding: 8px 9px;
+      }
+      .panel-header h1 {
+        font-size: 0.84rem;
+      }
+      .panel-header p {
+        font-size: 0.64rem;
+      }
+      .badge {
+        display: none;
+      }
+      .panel-scroll {
+        padding: 7px;
+        gap: 7px;
+      }
+      .card {
+        padding: 7px 8px;
+      }
+      .card-title {
+        font-size: 0.72rem;
+      }
+      .pill-btn {
+        font-size: 0.66rem;
+        padding: 5px 2px;
+      }
+      .chk-label {
+        font-size: 0.66rem;
+        padding: 4px 4px;
+      }
+      .metric-val {
+        font-size: 0.78rem;
+      }
+      .formula-eq {
+        font-size: 0.88rem;
+      }
+      .formula-live {
+        font-size: 0.72rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <div class="header-card">
-      <div class="title-row">
-        <div class="logo-box">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#04101d" stroke-width="2.4">
-            <path d="M12 2C15.5 6.5 15.5 17.5 12 22C8.5 17.5 8.5 6.5 12 2Z" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-          </svg>
+  <div class="app-layout">
+    <!-- LEFT: Simulation Canvas -->
+    <section class="sim-column">
+      <div class="sim-topbar">
+        <div class="status-pill">
+          <span class="status-dot idle" id="statusDot"></span>
+          <span id="statusText">વસ્તુ O પર ક્લિક કરો અથવા નીચેના બટનથી કિરણ છોડો.</span>
         </div>
-        <div class="title-text">
-          <h1>ગોળીય લેન્સના મુખ્ય પદો</h1>
-          <p>સ્ટેપ-બાય-સ્ટેપ વિઝ્યુઅલ લર્નિંગ સિમ્યુલેશન</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Split Workspace: Left = Simulation, Right = All Controls -->
-    <div class="main-workspace">
-      <!-- Left: Simulation Canvas Card -->
-      <div class="canvas-card">
-        <div class="canvas-top-bar">
-          <div class="badge-title">
-            <span class="badge-num" id="badgeNum">1</span>
-            <span id="badgeText">પ્રકાશીય કેન્દ્ર - O</span>
-          </div>
-          <button type="button" class="replay-btn" id="replayBtn">
-            ↻ ફરીથી જુઓ
-          </button>
-        </div>
-
-        <div class="canvas-wrapper">
-          <canvas id="simCanvas"></canvas>
-        </div>
+        <div class="hint-pill">👁️ આંખને ખેંચીને ખૂણો બદલો</div>
       </div>
 
-      <!-- Right: All Controls Panel -->
-      <div class="controls-card">
-        <div style="display: flex; flex-direction: column; gap: 14px;">
-          <!-- 1. Lens Type Toggle -->
-          <div class="control-section">
-            <span class="control-label">૧. લેન્સનો પ્રકાર પસંદ કરો:</span>
-            <div class="lens-toggle">
-              <button type="button" class="lens-btn active" id="btnConvex">
-                બહિર્ગોળ લેન્સ<br>(Convex)
-              </button>
-              <button type="button" class="lens-btn" id="btnConcave">
-                અંતર્ગોળ લેન્સ<br>(Concave)
-              </button>
-            </div>
-          </div>
+      <div class="canvas-wrapper" id="canvasWrap">
+        <canvas id="simCanvas"></canvas>
+      </div>
 
-          <!-- 2. Step Tabs Grid -->
-          <div class="control-section">
-            <span class="control-label">૨. ક્રમબદ્ધ પદો પસંદ કરો (Steps):</span>
-            <div class="steps-grid" id="stepsScroll"></div>
-          </div>
+      <div class="action-bar">
+        <button class="act-btn btn-ray1" id="btnRay1">↗ કિરણ 1</button>
+        <button class="act-btn btn-ray2" id="btnRay2">↗ કિરણ 2</button>
+        <button class="act-btn btn-next" id="btnNext" disabled>▶ આગળ વધો</button>
+        <button class="act-btn btn-img" id="btnImage">✦ પ્રતિબિંબ O'</button>
+        <button class="act-btn btn-both" id="btnBoth">⚡ બંને એકસાથે</button>
+        <label class="stop-chk-pill" title="ટિક કરેલું હોય તો કિરણ સપાટી પર અથડાઈને થોભશે">
+          <input type="checkbox" id="chkStopSurface" checked /> 🛑 સપાટી પર થોભો
+        </label>
+        <button class="act-btn btn-pause" id="btnPause">⏸ રોકો</button>
+        <button class="act-btn btn-clear" id="btnClear">✕ સાફ કરો</button>
+      </div>
+    </section>
 
-          <!-- 3. Dynamic Interactive Sliders (Steps 7 & 8) -->
-          <div class="slider-panel" id="paraxialSliderPanel">
-            <div class="slider-header">
-              <span>કિરણોની મુખ્ય અક્ષથી ઊંચાઈ (h):</span>
-              <span class="slider-val" id="paraxialVal">પેરેક્સિઅલ (નજીક)</span>
-            </div>
-            <div class="slider-row">
-              <span>નજીક (પેરેક્સિઅલ)</span>
-              <input type="range" id="paraxialRange" min="16" max="110" value="24">
-              <span>દૂર (માર્જિનલ)</span>
-            </div>
-          </div>
+    <!-- RIGHT: Controls -->
+    <aside class="control-column">
+      <div class="panel-header">
+        <div>
+          <h1>આભાસી ઊંડાઈ (Apparent Depth)</h1>
+          <p>NCERT ધોરણ 12 • પ્રકરણ 9 • આકૃતિ 9.10</p>
+        </div>
+        <span class="badge">શિક્ષક મોડ</span>
+      </div>
 
-          <div class="slider-panel" id="focalAnglePanel">
-            <div class="slider-header">
-              <span>કિરણોનો આપાત કોણ (θ):</span>
-              <span class="slider-val" id="angleVal">12°</span>
+      <div class="panel-scroll">
+        <!-- Viewing Angle Presets & Slider -->
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-title">અવલોકનની સ્થિતિ (Presets)</span>
+            <span class="val-chip" id="angleVal">0°</span>
+          </div>
+          <div class="btn-group-3">
+            <button class="pill-btn active" data-angle="0">(a) લંબરૂપે 0°</button>
+            <button class="pill-btn" data-angle="45">(b) ત્રાંસી 45°</button>
+            <button class="pill-btn" data-angle="65">વધુ ત્રાંસી 65°</button>
+          </div>
+          <div class="slider-block">
+            <div class="card-title-row" style="margin-bottom:3px;">
+              <span class="card-title" style="font-size:0.73rem;">અવલોકનકારનો ખૂણો (θ)</span>
             </div>
-            <div class="slider-row">
-              <span>-18°</span>
-              <input type="range" id="angleRange" min="-18" max="18" value="12">
-              <span>+18°</span>
-            </div>
+            <input type="range" id="angleSlider" min="0" max="70" step="1" value="0" />
           </div>
         </div>
 
-        <!-- 4. Bottom Navigation inside Controls -->
-        <div class="control-section">
-          <span class="control-label">૩. ક્રમશઃ આગળ / પાછળ જાઓ:</span>
-          <div class="nav-row">
-            <button type="button" class="nav-btn" id="prevBtn">← પાછળ</button>
-            <button type="button" class="nav-btn primary" id="nextBtn">આગળ →</button>
+        <!-- Depth & Ray Spread -->
+        <div class="card">
+          <div class="slider-block">
+            <div class="card-title-row">
+              <span class="card-title">વાસ્તવિક ઊંડાઈ (h₂)</span>
+              <span class="val-chip" id="depthVal">40 cm</span>
+            </div>
+            <input type="range" id="depthSlider" min="15" max="60" step="1" value="40" />
+          </div>
+
+          <div class="slider-block" style="margin-top:8px;">
+            <div class="card-title-row">
+              <span class="card-title">કિરણોનો ફેલાવો (Ray Spread)</span>
+              <span class="val-chip" id="spreadVal">26°</span>
+            </div>
+            <input type="range" id="spreadSlider" min="6" max="50" step="1" value="26" />
+          </div>
+        </div>
+
+        <!-- Medium & Refractive Index -->
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-title">માધ્યમ અને વક્રીભવનાંક (n)</span>
+            <span class="val-chip green" id="nVal">1.33 (પાણી)</span>
+          </div>
+          <div class="btn-group-3">
+            <button class="pill-btn active-green" data-n="1.33">પાણી (1.33)</button>
+            <button class="pill-btn" data-n="1.50">કાચ (1.50)</button>
+            <button class="pill-btn" data-n="2.42">હીરો (2.42)</button>
+          </div>
+          <div class="slider-block">
+            <input type="range" id="nSlider" min="1.10" max="2.50" step="0.01" value="1.33" />
+          </div>
+        </div>
+
+        <!-- Slow Motion Speed -->
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-title">કિરણની ઝડપ (સ્લો મોશન)</span>
+            <span class="val-chip" id="speedVal">0.5x</span>
+          </div>
+          <div class="btn-group-3">
+            <button class="pill-btn" data-speed="0.25">0.25x (અતિ ધીમું)</button>
+            <button class="pill-btn active-indigo" data-speed="0.5">0.5x (સ્લો)</button>
+            <button class="pill-btn" data-speed="1">1x (સામાન્ય)</button>
+          </div>
+        </div>
+
+        <!-- Visual Toggles -->
+        <div class="card">
+          <div class="card-title-row" style="margin-bottom:5px;">
+            <span class="card-title">દ્રશ્ય સહાયક વિકલ્પો</span>
+          </div>
+          <div class="checkbox-grid">
+            <label class="chk-label">
+              <input type="checkbox" id="chkNormal" checked /> લંબ (Normal)
+            </label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkAngles" /> ખૂણાઓ (i, r)
+            </label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkCaustic" /> O' નો માર્ગ
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Measurements -->
+        <div class="metrics-grid">
+          <div class="metric-box real">
+            <div class="metric-lbl">વાસ્તવિક (h₂)</div>
+            <div class="metric-val" id="mReal">40.00 cm</div>
+          </div>
+          <div class="metric-box app">
+            <div class="metric-lbl">આભાસી (h₁)</div>
+            <div class="metric-val" id="mApp">30.08 cm</div>
+          </div>
+          <div class="metric-box shift">
+            <div class="metric-lbl">ઊંચકાવ (Δh)</div>
+            <div class="metric-val" id="mShift">9.92 cm</div>
+          </div>
+        </div>
+
+        <!-- Prominent Formula Card: n = h2 / h1 -->
+        <div class="formula-card">
+          <div class="formula-eq">
+            <span>સૂત્ર: &nbsp; n =</span>
+            <span class="frac">
+              <span class="frac-top">h₂ (વાસ્તવિક ઊંડાઈ)</span>
+              <span class="frac-bot">h₁ (આભાસી ઊંડાઈ)</span>
+            </span>
+          </div>
+          <div class="formula-live" id="formulaLive">
+            h₂ / h₁ = 40.00 / 30.08 = 1.33 (= n)
+          </div>
+          <div class="formula-sub" id="formulaSub">
+            લંબરૂપ અવલોકન (θ = 0°) માટે હંમેશા <b>h₂ / h₁ = n</b> સચોટ મળે છે.
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Bottom: Extra Explanation Information Card -->
-    <div class="info-card">
-      <div class="info-meta">
-        <span class="step-counter" id="stepCounter">પદ 1 / 8</span>
-        <span class="symbol-chip" id="symbolChip">સંજ્ઞા: O</span>
-      </div>
-      <div class="info-title" id="infoTitle">પ્રકાશીય કેન્દ્ર - O</div>
-      <div class="info-subtitle" id="infoSubtitle">Optical Centre</div>
-      <div class="info-desc" id="infoDesc"></div>
-      <div class="highlight-note" id="infoNote"></div>
-    </div>
+    </aside>
   </div>
 
   <script>
-    const canvas = document.getElementById('simCanvas');
-    const ctx = canvas.getContext('2d');
+    (function () {
+      const canvas = document.getElementById('simCanvas');
+      const wrap = document.getElementById('canvasWrap');
+      const ctx = canvas.getContext('2d');
 
-    // Logical Coordinate System (Always 680 x 440, rendered at HiDPI resolution)
-    const LOGICAL_W = 680;
-    const LOGICAL_H = 440;
-    let currentEasedT = 1;
+      // UI Elements
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const angleSlider = document.getElementById('angleSlider');
+      const depthSlider = document.getElementById('depthSlider');
+      const spreadSlider = document.getElementById('spreadSlider');
+      const nSlider = document.getElementById('nSlider');
 
-    function setupCrispCanvas() {
-      const dpr = Math.max(window.devicePixelRatio || 1, 2.5);
-      const targetW = Math.round(LOGICAL_W * dpr);
-      const targetH = Math.round(LOGICAL_H * dpr);
+      const angleVal = document.getElementById('angleVal');
+      const depthVal = document.getElementById('depthVal');
+      const spreadVal = document.getElementById('spreadVal');
+      const nVal = document.getElementById('nVal');
+      const speedVal = document.getElementById('speedVal');
 
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
+      const chkNormal = document.getElementById('chkNormal');
+      const chkAngles = document.getElementById('chkAngles');
+      const chkCaustic = document.getElementById('chkCaustic');
+      const chkStopSurface = document.getElementById('chkStopSurface');
+
+      const mReal = document.getElementById('mReal');
+      const mApp = document.getElementById('mApp');
+      const mShift = document.getElementById('mShift');
+      const formulaLive = document.getElementById('formulaLive');
+      const formulaSub = document.getElementById('formulaSub');
+
+      const btnRay1 = document.getElementById('btnRay1');
+      const btnRay2 = document.getElementById('btnRay2');
+      const btnNext = document.getElementById('btnNext');
+      const btnImage = document.getElementById('btnImage');
+      const btnBoth = document.getElementById('btnBoth');
+      const btnPause = document.getElementById('btnPause');
+      const btnClear = document.getElementById('btnClear');
+
+      const anglePresetBtns = document.querySelectorAll('[data-angle]');
+      const nPresetBtns = document.querySelectorAll('[data-n]');
+      const speedBtns = document.querySelectorAll('[data-speed]');
+
+      // Simulation State
+      const state = {
+        angleDeg: 0,      // Viewing angle in air (0 to 70 deg)
+        h2: 40,           // Real depth in cm (15 to 60)
+        n: 1.33,          // Refractive index (1.10 to 2.50)
+        spreadDeg: 26,    // Visual angular spread between the two rays (6 to 50 deg)
+        speed: 0.5,       // Animation speed multiplier
+        paused: false,
+        stopAtSurface: true,
+        showNormal: true,
+        showAngles: false,
+        showCaustic: false,
+
+        // Animation progress (0 = hidden, 0..0.5 = in medium, 0.5 = at surface, 0.5..1 = in air)
+        ray1Prog: 0,
+        ray1Active: false,
+        ray1Waiting: false,
+        ray2Prog: 0,
+        ray2Active: false,
+        ray2Waiting: false,
+        virtProg: 0,
+        virtActive: false,
+        autoQueue: [],
+
+        // Interactive dragging
+        draggingEye: false,
+        eyePos: { x: 0, y: 0 },
+        objPos: { x: 0, y: 0 },
+        pulsePhase: 0
+      };
+
+      let width = 800;
+      let height = 500;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let lastTime = performance.now();
+
+      function degToRad(d) { return (d * Math.PI) / 180; }
+      function radToDeg(r) { return (r * 180) / Math.PI; }
+
+      function getMediumName(n) {
+        if (Math.abs(n - 1.33) < 0.015) return 'પાણી';
+        if (Math.abs(n - 1.50) < 0.015) return 'કાચ';
+        if (Math.abs(n - 2.42) < 0.02) return 'હીરો';
+        return 'માધ્યમ';
       }
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-    }
-
-    let lensType = 'convex'; // 'convex' or 'concave'
-    let currentStep = 0; // 0 to 8 (8 is Complete Summary)
-    let animProgress = 0;
-    let animReq = null;
-    let paraxialHeight = 24;
-    let incidentAngleDeg = 12;
-
-    const stepsData = [
-      {
-        tab: '૧. પ્રકાશીય કેન્દ્ર (O)',
-        num: '1',
-        title: 'પ્રકાશીય કેન્દ્ર - O',
-        subtitle: 'Optical Centre',
-        symbol: 'સંજ્ઞા: O',
-        descConvex: 'બહિર્ગોળ લેન્સના મુખ્ય અક્ષ પર આવેલા લેન્સના મધ્યબિંદુને પ્રકાશીય કેન્દ્ર (O) કહે છે. પાતળા લેન્સ માટે O માંથી પસાર થતું પ્રકાશનું કિરણ કોઈપણ પ્રકારના વિચલન વિના સીધું જ પસાર થાય છે.',
-        descConcave: 'અંતર્ગોળ લેન્સના મુખ્ય અક્ષ પર આવેલા લેન્સના મધ્યબિંદુને પ્રકાશીય કેન્દ્ર (O) કહે છે. પાતળા લેન્સ માટે O માંથી પસાર થતું પ્રકાશનું કિરણ વિચલન પામ્યા વિના સીધું પસાર થાય છે.',
-        note: 'તમામ અંતરો (જેમ કે વક્રતા ત્રિજ્યા R અને કેન્દ્રલંબાઈ f) હંમેશા પ્રકાશીય કેન્દ્ર O થી જ માપવામાં આવે છે.'
-      },
-      {
-        tab: '૨. વક્રતા કેન્દ્ર (C)',
-        num: '2',
-        title: 'વક્રતા કેન્દ્ર - C (C₁, C₂)',
-        subtitle: 'Centre of Curvature',
-        symbol: 'સંજ્ઞા: C₁, C₂',
-        descConvex: 'બહિર્ગોળ લેન્સની બંને વક્ર સપાટીઓ જે બે કાલ્પનિક પારદર્શક ગોળાઓનો ભાગ છે, તે ગોળાઓના કેન્દ્રોને લેન્સના વક્રતા કેન્દ્રો (C₁ અને C₂) કહે છે. અહીં બંને કાલ્પનિક ગોળાઓની પરિઘ બરાબર લેન્સની વક્ર સપાટીઓ પરથી પસાર થાય છે.',
-        descConcave: 'અંતર્ગોળ લેન્સની બંને અંદર તરફ વળેલી વક્ર સપાટીઓ જે બે કાલ્પનિક ગોળાઓનો ભાગ છે, તે ગોળાઓના કેન્દ્રોને વક્રતા કેન્દ્રો (C₁ અને C₂) કહે છે.',
-        note: 'પ્રકાશીય કેન્દ્ર O થી C₁ અને C₂ સુધીની તૂટક રેખાઓ દર્શાવે છે કે સમાન વક્રતા ધરાવતા લેન્સ માટે બંને વક્રતા કેન્દ્રો O થી સમાન અંતરે હોય છે.'
-      },
-      {
-        tab: '૩. મુખ્ય અક્ષ',
-        num: '3',
-        title: 'મુખ્ય અક્ષ',
-        subtitle: 'Principal Axis',
-        symbol: 'રેખા: C₁-O-C₂',
-        descConvex: 'લેન્સની બંને વક્ર સપાટીઓના વક્રતા કેન્દ્રો C₁ અને C₂ તેમજ પ્રકાશીય કેન્દ્ર O માંથી પસાર થતી કાલ્પનિક સીધી રેખાને મુખ્ય અક્ષ કહે છે.',
-        descConcave: 'અંતર્ગોળ લેન્સના બંને વક્રતા કેન્દ્રો C₁ અને C₂ તથા પ્રકાશીય કેન્દ્ર O માંથી પસાર થતી કાલ્પનિક સીધી રેખાને મુખ્ય અક્ષ કહે છે.',
-        note: 'મુખ્ય અક્ષ લેન્સની બંને સપાટીઓને પ્રકાશીય કેન્દ્ર O આગળ લંબ હોય છે.'
-      },
-      {
-        tab: '૪. વક્રતા ત્રિજ્યા (R)',
-        num: '4',
-        title: 'વક્રતા ત્રિજ્યા - R (-R₁, +R₂)',
-        subtitle: 'Radius of Curvature',
-        symbol: 'સંજ્ઞા: -R₁, +R₂',
-        descConvex: 'લેન્સની વક્ર સપાટી જે ગોળાનો ભાગ હોય તે ગોળાની ત્રિજ્યાને વક્રતા ત્રિજ્યા (R) કહે છે. પાતળા લેન્સ માટે પ્રકાશીય કેન્દ્ર O થી C₁ અને C₂ સુધીના અંતરને વક્રતા ત્રિજ્યા ગણવામાં આવે છે.',
-        descConcave: 'અંતર્ગોળ લેન્સની વક્ર સપાટી જે ગોળાનો ભાગ હોય તે ગોળાની ત્રિજ્યાને વક્રતા ત્રિજ્યા (R) કહે છે. તે પ્રકાશીય કેન્દ્ર O થી C₁ અને C₂ સુધીનું અંતર છે.',
-        note: 'કાર્ટેઝિયન સંજ્ઞા પ્રણાલી મુજબ O થી ડાબી બાજુની વક્રતા ત્રિજ્યા ઋણ (-R₁) અને જમણી બાજુની વક્રતા ત્રિજ્યા ધન (+R₂) લેવામાં આવે છે.'
-      },
-      {
-        tab: '૫. મુખ્ય કેન્દ્ર (F)',
-        num: '5',
-        title: 'મુખ્ય કેન્દ્ર - F (F₁, F₂)',
-        subtitle: 'Principal Focus',
-        symbol: 'સંજ્ઞા: F₁, F₂',
-        descConvex: 'મુખ્ય અક્ષને સમાંતર આપાત થતા પ્રકાશના કિરણો બહિર્ગોળ લેન્સ દ્વારા વક્રીભવન પામી મુખ્ય અક્ષ પર જે બિંદુએ કેન્દ્રિત (અભિસરણ) થાય છે, તે બિંદુને દ્વિતીય મુખ્ય કેન્દ્ર (F₂) કહે છે. તે જ રીતે ડાબી બાજુ પ્રથમ મુખ્ય કેન્દ્ર (F₁) આવેલું હોય છે.',
-        descConcave: 'મુખ્ય અક્ષને સમાંતર આપાત થતા પ્રકાશના કિરણો અંતર્ગોળ લેન્સ દ્વારા વક્રીભવન પામી વિકેન્દ્રિત થાય છે. આ કિરણોને પાછળ તરફ લંબાવતા મુખ્ય અક્ષ પર જે બિંદુમાંથી આવતા હોય તેવો ભાસ થાય છે, તેને પ્રથમ મુખ્ય કેન્દ્ર (F₁ - આભાસી) કહે છે.',
-        note: 'દરેક ગોળીય લેન્સને બંને બાજુએ એક-એક એમ કુલ બે મુખ્ય કેન્દ્રો (F₁ અને F₂) હોય છે.'
-      },
-      {
-        tab: '૬. કેન્દ્રલંબાઈ (f)',
-        num: '6',
-        title: 'કેન્દ્રલંબાઈ - f (-f₁, +f₂)',
-        subtitle: 'Focal Length',
-        symbol: 'સંજ્ઞા: -f₁, +f₂',
-        descConvex: 'લેન્સના પ્રકાશીય કેન્દ્ર (O) અને મુખ્ય કેન્દ્ર (F) વચ્ચેના અંતરને લેન્સની કેન્દ્રલંબાઈ (f) કહે છે. સંજ્ઞા પ્રણાલી મુજબ O થી ડાબી બાજુ ઋણ (-f₁) અને જમણી બાજુ ધન (+f₂) કેન્દ્રલંબાઈ દર્શાવાય છે.',
-        descConcave: 'અંતર્ગોળ લેન્સના પ્રકાશીય કેન્દ્ર (O) અને મુખ્ય કેન્દ્ર (F) વચ્ચેના અંતરને કેન્દ્રલંબાઈ (f) કહે છે. અંતર્ગોળ લેન્સની અસરકારક કેન્દ્રલંબાઈ ઋણ (-f₁) લેવામાં આવે છે.',
-        note: 'સમાન વક્રતા ધરાવતા કાચના પાતળા લેન્સ (n ≈ 1.5) માટે વક્રતા ત્રિજ્યા અને કેન્દ્રલંબાઈ વચ્ચે R = 2f સંબંધ હોય છે.'
-      },
-      {
-        tab: '૭. પેરેક્સિઅલ કિરણો',
-        num: '7',
-        title: 'પેરેક્સિઅલ કિરણો',
-        subtitle: 'Paraxial Rays',
-        symbol: 'નજીકના કિરણો',
-        descConvex: 'મુખ્ય અક્ષની ખૂબ જ નજીક અને મુખ્ય અક્ષને સમાંતર (અથવા ખૂબ નાનો કોણ બનાવતા) આપાત થતા પ્રકાશના કિરણોને પેરેક્સિઅલ કિરણો કહે છે. આ કિરણો વક્રીભવન બાદ બરાબર મુખ્ય કેન્દ્ર F પર જ ભેગા થાય છે.',
-        descConcave: 'મુખ્ય અક્ષની ખૂબ જ નજીક આપાત થતા સમાંતર કિરણોને પેરેક્સિઅલ કિરણો કહે છે. અંતર્ગોળ લેન્સમાંથી વક્રીભવન પામ્યા બાદ તે બરાબર F₁ માંથી આવતા હોય તેવો ભાસ થાય છે.',
-        note: 'જમણી બાજુના સ્લાઇડર વડે કિરણોને મુખ્ય અક્ષથી દૂર (માર્જિનલ) લઈ જઈને જુઓ: કિનારી પાસેના કિરણો F કરતાં થોડા નજીક (લેન્સની બહાર) વળે છે — જેને ગોળીય વિપથન કહે છે.'
-      },
-      {
-        tab: '૮. ફોકલ પ્લેન',
-        num: '8',
-        title: 'ફોકલ પ્લેન (કેન્દ્રતલ)',
-        subtitle: 'Focal Plane',
-        symbol: 'લંબ સમતલ',
-        descConvex: 'લેન્સના મુખ્ય કેન્દ્ર (F₂) માંથી પસાર થતા અને મુખ્ય અક્ષને લંબ એવા કાલ્પનિક સમતલને ફોકલ પ્લેન કહે છે. મુખ્ય અક્ષ સાથે કોઈ ખૂણે આવતા સમાંતર કિરણો વક્રીભવન પામી ફોકલ પ્લેન પરના બિંદુ F′ પર કેન્દ્રિત થાય છે.',
-        descConcave: 'અંતર્ગોળ લેન્સના આભાસી મુખ્ય કેન્દ્ર (F₁) માંથી પસાર થતા અને મુખ્ય અક્ષને લંબ એવા કાલ્પનિક સમતલને ફોકલ પ્લેન કહે છે. ત્રાંસા સમાંતર કિરણો ફોકલ પ્લેન પરના બિંદુ F′ માંથી વિકેન્દ્રિત થતા હોય તેવો ભાસ થાય છે.',
-        note: 'જમણી બાજુના સ્લાઇડર વડે આપાત કિરણોનો ખૂણો બદલીને જુઓ કે કેન્દ્રિત બિંદુ F′ હંમેશા ફોકલ પ્લેન પર જ રહે છે.'
-      },
-      {
-        tab: '★ સંપૂર્ણ આકૃતિ',
-        num: '★',
-        title: 'બધા જ પદોનો સારાંશ',
-        subtitle: 'Complete Lens Terminology Overview',
-        symbol: 'O, C, F, R, f',
-        descConvex: 'અહીં બહિર્ગોળ લેન્સના બધા જ મુખ્ય પદો (O, C₁, C₂, F₁, F₂, -R₁, +R₂, -f₁, +f₂ અને ફોકલ પ્લેન) એકસાથે દર્શાવ્યા છે.',
-        descConcave: 'અહીં અંતર્ગોળ લેન્સના બધા જ મુખ્ય પદો (O, C₁, C₂, F₁, F₂, -R₁, +R₂, -f₁, +f₂ અને ફોકલ પ્લેન) એકસાથે દર્શાવ્યા છે.',
-        note: 'તમે જમણી બાજુના કોઈપણ બટન પર ક્લિક કરીને ફરીથી તે ચોક્કસ પદનું એનિમેશન વિદ્યાર્થીઓને બતાવી શકો છો.'
+      function setStatus(text, mode) {
+        statusText.textContent = text;
+        statusDot.className = 'status-dot ' + (mode || 'idle');
       }
-    ];
 
-    function bindInstantTap(el, handler) {
-      let handledByPointer = false;
-      el.addEventListener('pointerdown', (e) => {
-        if (el.disabled) return;
-        handledByPointer = true;
-        e.preventDefault();
-        handler();
-      });
-      el.addEventListener('click', (e) => {
-        if (el.disabled) return;
-        if (handledByPointer) {
-          handledByPointer = false;
-          return;
+      function updateNextButton() {
+        const waiting = state.ray1Waiting || state.ray2Waiting;
+        btnNext.disabled = !waiting;
+        btnNext.classList.toggle('ready', waiting);
+      }
+
+      /**
+       * Exact Paraxial-to-Eye Optics:
+       * Physically, the observer's eye pupil is very small, so the image O'(xImg, h1)
+       * is strictly determined by the viewing angle θ (independent of visual ray spread):
+       *   At θ = 0° (normal viewing): h1 = h2 / n  =>  h2 / h1 = n  EXACTLY!
+       *   At θ > 0° (oblique viewing): h1 = (h2 * cos³θ) / (n * cos³i), where sin(i) = sin(θ)/n.
+       * The two visual rays are drawn through surface points x1, x2 such that their
+       * backward extensions intersect EXACTLY at O'(xImg, h1) for any visual spreadDeg!
+       */
+      function computeOptics(angleDeg, h2, n, spreadDeg) {
+        const th = degToRad(angleDeg);
+        const iTh = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(th) / n)));
+
+        // Exact image position O'(xImg, h1)
+        const h1 = (h2 * Math.pow(Math.cos(th), 3)) / (n * Math.pow(Math.cos(iTh), 3));
+        const x0 = h2 * Math.tan(iTh); // Central ray hit point on surface
+        const xImg = x0 - h1 * Math.tan(th);
+
+        // Visual ray spread around the central hit point x0 so rays are clearly visible
+        // while ALWAYS converging back to the exact image O'(xImg, h1)
+        const halfSpreadRad = degToRad(spreadDeg / 2);
+        const dx = h1 * Math.tan(halfSpreadRad) * Math.max(0.45, Math.cos(th));
+
+        const x1 = x0 - dx;
+        const x2 = x0 + dx;
+
+        // Incident angles inside medium (from O(0, h2) to (xk, 0))
+        const i1 = Math.atan2(x1, h2);
+        const i2 = Math.atan2(x2, h2);
+
+        // Refracted angles in air (from O'(xImg, h1) through (xk, 0))
+        // Backward extension of ray from (xk, 0) at angle rk hits (xImg, h1) EXACTLY!
+        const r1 = Math.atan2(x1 - xImg, h1);
+        const r2 = Math.atan2(x2 - xImg, h1);
+
+        return { r1, r2, i1, i2, x1, x2, xImg, h1, th, iTh };
+      }
+
+      // Compute layout mapping (cm -> canvas pixels) with dynamic horizontal fit for wide spreads
+      function getLayout(opt) {
+        const isNarrow = width < 520;
+        const padLeft = isNarrow ? 20 : 38;
+        const padRight = isNarrow ? 94 : 138;
+        const padTop = isNarrow ? 32 : 40;
+        const padBottom = isNarrow ? 34 : 42;
+
+        const availW = Math.max(200, width - padLeft - padRight);
+        const availH = Math.max(180, height - padTop - padBottom);
+
+        const surfaceY = padTop + availH * 0.48;
+        const maxTankH = availH * 0.50;
+        let pxPerCm = Math.min(maxTankH / 60, availW / 115);
+
+        const tankLeft = padLeft;
+        const tankRight = width - padRight;
+        const tankW = tankRight - tankLeft;
+
+        const objX = tankLeft + tankW * 0.38;
+
+        if (opt) {
+          const maxLeftCm = Math.max(0, -opt.x1);
+          const maxRightCm = Math.max(0, opt.x2);
+          const spaceLeftPx = Math.max(30, objX - tankLeft - 14);
+          const spaceRightPx = Math.max(30, tankRight - objX - 14);
+          if (maxLeftCm > 0.1) pxPerCm = Math.min(pxPerCm, spaceLeftPx / maxLeftCm);
+          if (maxRightCm > 0.1) pxPerCm = Math.min(pxPerCm, spaceRightPx / maxRightCm);
         }
-        handler();
-      });
-    }
 
-    function initTabs() {
-      const container = document.getElementById('stepsScroll');
-      container.innerHTML = '';
-      stepsData.forEach((step, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'step-pill' + (idx === currentStep ? ' active' : '') + (idx === stepsData.length - 1 ? ' full-span' : '');
-        btn.textContent = step.tab;
-        btn.title = step.tab;
-        bindInstantTap(btn, () => selectStep(idx));
-        container.appendChild(btn);
-      });
-    }
+        const tankH = state.h2 * pxPerCm;
+        const bottomY = surfaceY + tankH;
+        const objY = bottomY;
 
-    function setLensType(type) {
-      lensType = type;
-      document.getElementById('btnConvex').classList.toggle('active', type === 'convex');
-      document.getElementById('btnConcave').classList.toggle('active', type === 'concave');
-      updateUI();
-      replayAnim();
-    }
-
-    function selectStep(idx) {
-      currentStep = idx;
-      updateUI();
-      replayAnim();
-    }
-
-    function changeStep(delta) {
-      const next = currentStep + delta;
-      if (next >= 0 && next < stepsData.length) {
-        selectStep(next);
-      }
-    }
-
-    function updateParaxial(val) {
-      paraxialHeight = parseInt(val, 10);
-      const label = document.getElementById('paraxialVal');
-      if (paraxialHeight <= 40) {
-        label.textContent = 'પેરેક્સિઅલ (નજીક)';
-        label.style.color = '#34d399';
-      } else if (paraxialHeight <= 76) {
-        label.textContent = 'મધ્યમ અંતર';
-        label.style.color = '#fbbf24';
-      } else {
-        label.textContent = 'માર્જિનલ (દૂર - વિપથન)';
-        label.style.color = '#f87171';
-      }
-      currentEasedT = 1;
-      drawScene(1);
-    }
-
-    function updateAngle(val) {
-      incidentAngleDeg = parseInt(val, 10);
-      document.getElementById('angleVal').textContent = (incidentAngleDeg > 0 ? '+' : '') + incidentAngleDeg + '°';
-      currentEasedT = 1;
-      drawScene(1);
-    }
-
-    function updateUI() {
-      const data = stepsData[currentStep];
-      document.querySelectorAll('.step-pill').forEach((p, i) => {
-        p.classList.toggle('active', i === currentStep);
-      });
-
-      document.getElementById('badgeNum').textContent = data.num;
-      document.getElementById('badgeText').textContent = data.title;
-      document.getElementById('stepCounter').textContent = currentStep < 8 ? `પદ ${currentStep + 1} / 8` : 'સારાંશ';
-      document.getElementById('symbolChip').textContent = data.symbol;
-      document.getElementById('infoTitle').textContent = data.title;
-      document.getElementById('infoSubtitle').textContent = data.subtitle;
-      document.getElementById('infoDesc').textContent = lensType === 'convex' ? data.descConvex : data.descConcave;
-      document.getElementById('infoNote').innerHTML = `<span>💡</span><span>${data.note}</span>`;
-
-      document.getElementById('paraxialSliderPanel').classList.toggle('visible', currentStep === 6);
-      document.getElementById('focalAnglePanel').classList.toggle('visible', currentStep === 7);
-
-      document.getElementById('prevBtn').disabled = currentStep === 0;
-      document.getElementById('nextBtn').disabled = currentStep === stepsData.length - 1;
-    }
-
-    function replayAnim() {
-      if (animReq) cancelAnimationFrame(animReq);
-      animProgress = 0;
-      currentEasedT = 0.08;
-      drawScene(currentEasedT);
-
-      const startTime = performance.now();
-      const duration = 850;
-
-      function tick(now) {
-        const elapsed = now - startTime;
-        animProgress = Math.min(1, elapsed / duration);
-        const eased = 1 - Math.pow(1 - animProgress, 3);
-        currentEasedT = eased;
-        drawScene(eased);
-        if (animProgress < 1) {
-          animReq = requestAnimationFrame(tick);
-        }
-      }
-      animReq = requestAnimationFrame(tick);
-    }
-
-    // Geometry Helpers
-    function drawGrid() {
-      ctx.strokeStyle = 'rgba(42, 62, 92, 0.45)';
-      ctx.lineWidth = 1;
-      const step = 28;
-      for (let x = 0; x <= LOGICAL_W; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, LOGICAL_H);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= LOGICAL_H; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(LOGICAL_W, y);
-        ctx.stroke();
-      }
-    }
-
-    function drawArrowHead(x, y, angle, size = 8.5, color = '#94a3b8') {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-size, -size * 0.55);
-      ctx.lineTo(-size * 0.75, 0);
-      ctx.lineTo(-size, size * 0.55);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawDoubleArrowLine(x1, y1, x2, y2, color) {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      const angle = Math.atan2(y2 - y1, x2 - x1);
-      drawArrowHead(x2, y2, angle, 7.5, color);
-      drawArrowHead(x1, y1, angle + Math.PI, 7.5, color);
-      ctx.restore();
-    }
-
-    function drawPillLabel(text, x, y, textColor, bgColor = 'rgba(5, 10, 18, 0.94)', fontSize = 13.5, borderColor = null) {
-      ctx.save();
-      ctx.font = `700 ${fontSize}px "Noto Sans Gujarati", sans-serif`;
-      const metrics = ctx.measureText(text);
-      const padX = 8;
-      const w = metrics.width + padX * 2;
-      const h = fontSize + 8;
-
-      if (bgColor && bgColor !== 'transparent') {
-        ctx.fillStyle = bgColor;
-        ctx.beginPath();
-        ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
-        ctx.fill();
+        return {
+          pxPerCm, surfaceY, bottomY, tankH,
+          tankLeft, tankRight, tankW,
+          objX, objY, padTop, isNarrow
+        };
       }
 
-      if (borderColor) {
-        ctx.strokeStyle = borderColor;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
+      function updateMetrics() {
+        const opt = computeOptics(state.angleDeg, state.h2, state.n, state.spreadDeg);
+        const shift = Math.max(0, state.h2 - opt.h1);
+        const ratio = state.h2 / opt.h1;
 
-      ctx.fillStyle = textColor;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, x, y + 1);
-      ctx.restore();
-    }
+        angleVal.textContent = state.angleDeg + '°';
+        depthVal.textContent = state.h2 + ' cm';
+        spreadVal.textContent = state.spreadDeg + '°';
+        nVal.textContent = state.n.toFixed(2) + ' (' + getMediumName(state.n) + ')';
+        speedVal.textContent = state.speed + 'x';
 
-    function drawCallout(text, targetX, targetY, labelX, labelY, color, fontSize = 12) {
-      ctx.save();
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(targetX, targetY);
-      ctx.lineTo(labelX, labelY);
-      ctx.stroke();
-      ctx.restore();
+        mReal.textContent = state.h2.toFixed(2) + ' cm';
+        mApp.textContent = opt.h1.toFixed(2) + ' cm';
+        mShift.textContent = shift.toFixed(2) + ' cm';
 
-      drawPillLabel(text, labelX, labelY, color, 'rgba(5, 10, 18, 0.95)', fontSize, color + '66');
-    }
-
-    function drawScene(t) {
-      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
-      drawGrid();
-
-      const cx = LOGICAL_W / 2;   // 340
-      const cy = 202;            // Principal axis Y
-
-      // Compact, well-proportioned sphere radius R = 110px
-      const R = 110;
-      const f = R / 2;           // 55px
-      const c1x = cx - R;        // 230 (Left Centre of Curvature)
-      const c2x = cx + R;        // 450 (Right Centre of Curvature)
-      const f1x = cx - f;        // 285
-      const f2x = cx + f;        // 395
-
-      // 1. Convex Lens Geometry:
-      const convexHalfThick = 13;
-      const defaultConvexR = R + convexHalfThick; // 123px
-      const defaultConvexHalfH = Math.sqrt(defaultConvexR * defaultConvexR - R * R); // ~55px
-
-      // 2. Concave Lens Geometry:
-      const concaveHalfThick = 6;
-      const defaultConcaveR = R - concaveHalfThick; // 104px
-      const defaultConcaveHalfH = 72;
-
-      // Dynamic aperture expansion ONLY during Step 7 (index 6) when marginal rays are tested
-      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 16) : 0;
-
-      let rDrawConvex = defaultConvexR;
-      let sphere1CenterX = c1x;
-      let sphere2CenterX = c2x;
-      let actualConvexHalfH = defaultConvexHalfH;
-
-      if (currentStep === 6 && requiredHalfH > defaultConvexHalfH) {
-        actualConvexHalfH = Math.min(126, requiredHalfH);
-        const maxThinHalfThick = 15;
-        rDrawConvex = (actualConvexHalfH * actualConvexHalfH + maxThinHalfThick * maxThinHalfThick) / (2 * maxThinHalfThick);
-        const dx = rDrawConvex - maxThinHalfThick;
-        sphere1CenterX = cx - dx;
-        sphere2CenterX = cx + dx;
-      }
-      const alphaMax = Math.asin(Math.min(0.95, actualConvexHalfH / rDrawConvex));
-
-      let rDrawConcave = defaultConcaveR;
-      let concSphere1X = c1x;
-      let concSphere2X = c2x;
-      let concHalfHeight = defaultConcaveHalfH;
-
-      if (currentStep === 6 && requiredHalfH > defaultConcaveHalfH) {
-        concHalfHeight = Math.min(126, requiredHalfH);
-        rDrawConcave = (concHalfHeight * concHalfHeight) / 30;
-        concSphere1X = cx - rDrawConcave - concaveHalfThick;
-        concSphere2X = cx + rDrawConcave + concaveHalfThick;
-      }
-      const concAlphaMax = Math.asin(Math.min(0.95, concHalfHeight / rDrawConcave));
-
-      // 1. Principal Axis
-      const isAxisHighlighted = (currentStep === 2);
-      ctx.save();
-      ctx.strokeStyle = isAxisHighlighted ? '#22d3ee' : 'rgba(180, 198, 220, 0.65)';
-      ctx.lineWidth = isAxisHighlighted ? 3.0 : 1.7;
-      const axisSpan = isAxisHighlighted ? 285 * t : 285;
-      ctx.beginPath();
-      ctx.moveTo(cx - axisSpan, cy);
-      ctx.lineTo(cx + axisSpan, cy);
-      ctx.stroke();
-
-      if (axisSpan > 20) {
-        drawArrowHead(cx + axisSpan, cy, 0, 8.5, isAxisHighlighted ? '#22d3ee' : '#cbd5e1');
-        drawArrowHead(cx - axisSpan, cy, Math.PI, 8.5, isAxisHighlighted ? '#22d3ee' : '#cbd5e1');
-      }
-      if (isAxisHighlighted && t > 0.25) {
-        drawPillLabel('મુખ્ય અક્ષ (Principal Axis)', cx + 175, cy - 22, '#22d3ee', 'rgba(5,10,18,0.95)', 12.5, 'rgba(34,211,238,0.45)');
-      }
-      ctx.restore();
-
-      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8) — Compact & aligned with lens surfaces
-      if (currentStep === 1 || currentStep === 3 || currentStep === 8) {
-        const sphereAlpha = currentStep === 8 ? 0.35 : 0.82 * t;
-        ctx.save();
-        ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 1.9;
-
-        if (lensType === 'convex') {
-          ctx.strokeStyle = `rgba(244, 114, 182, ${sphereAlpha})`;
-          ctx.beginPath();
-          ctx.arc(sphere1CenterX, cy, rDrawConvex, 0, Math.PI * 2 * t);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(192, 132, 252, ${sphereAlpha})`;
-          ctx.beginPath();
-          ctx.arc(sphere2CenterX, cy, rDrawConvex, Math.PI, Math.PI + Math.PI * 2 * t);
-          ctx.stroke();
+        if (state.angleDeg === 0) {
+          formulaLive.textContent = `h₂ / h₁ = ${state.h2.toFixed(2)} / ${opt.h1.toFixed(2)} = ${ratio.toFixed(2)}  (= n)`;
+          formulaSub.innerHTML = `લંબરૂપ અવલોકન (<b>θ = 0°</b>) માટે ગુણોત્તર <b>h₂ / h₁ = n</b> હંમેશા સચોટ મળે છે.`;
         } else {
-          ctx.strokeStyle = `rgba(244, 114, 182, ${sphereAlpha})`;
-          ctx.beginPath();
-          ctx.arc(concSphere1X, cy, rDrawConcave, 0, Math.PI * 2 * t);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(192, 132, 252, ${sphereAlpha})`;
-          ctx.beginPath();
-          ctx.arc(concSphere2X, cy, rDrawConcave, Math.PI, Math.PI + Math.PI * 2 * t);
-          ctx.stroke();
+          formulaLive.textContent = `h₂ / h₁ = ${state.h2.toFixed(2)} / ${opt.h1.toFixed(2)} = ${ratio.toFixed(2)}  (n = ${state.n.toFixed(2)})`;
+          formulaSub.innerHTML = `ત્રાંસી રીતે (<b>θ = ${state.angleDeg}°</b>) જોતાં આભાસી ઊંડાઈ (h₁) વધુ ઘટે છે; સૂત્ર <b>n = h₂ / h₁</b> લંબરૂપ અવલોકન (0°) માટે લાગુ પડે છે.`;
         }
-        ctx.restore();
       }
 
-      // 3. Draw Glass Lens Body
-      ctx.save();
-      const grad = ctx.createLinearGradient(cx - 22, cy, cx + 22, cy);
-      grad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
-      grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.14)');
-      grad.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
-      ctx.fillStyle = grad;
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.6;
+      function syncPresetHighlights() {
+        anglePresetBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.angle) === state.angleDeg);
+        });
+        nPresetBtns.forEach(btn => {
+          btn.classList.toggle('active-green', Math.abs(Number(btn.dataset.n) - state.n) < 0.015);
+        });
+        speedBtns.forEach(btn => {
+          btn.classList.toggle('active-indigo', Number(btn.dataset.speed) === state.speed);
+        });
+      }
 
-      ctx.beginPath();
-      if (lensType === 'convex') {
-        ctx.arc(sphere1CenterX, cy, rDrawConvex, -alphaMax, alphaMax, false);
-        ctx.arc(sphere2CenterX, cy, rDrawConvex, Math.PI - alphaMax, Math.PI + alphaMax, false);
+      // Drawing helpers
+      function drawArrowHead(x, y, angle, size, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-size, -size * 0.52);
+        ctx.lineTo(-size * 0.78, 0);
+        ctx.lineTo(-size, size * 0.52);
         ctx.closePath();
-      } else {
-        ctx.arc(concSphere1X, cy, rDrawConcave, -concAlphaMax, concAlphaMax, false);
-        const rightBottomX = concSphere2X - rDrawConcave * Math.cos(concAlphaMax);
-        ctx.lineTo(rightBottomX, cy + concHalfHeight);
-        ctx.arc(concSphere2X, cy, rDrawConcave, Math.PI - concAlphaMax, Math.PI + concAlphaMax, false);
-        ctx.closePath();
-      }
-      ctx.fill();
-      ctx.stroke();
-
-      // Thin lens central vertical dashed line
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(180, 198, 220, 0.55)';
-      ctx.lineWidth = 1.4;
-      const vHalf = lensType === 'convex' ? actualConvexHalfH : concHalfHeight;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - vHalf);
-      ctx.lineTo(cx, cy + vHalf);
-      ctx.stroke();
-      ctx.restore();
-
-      // 4. Dashed Radius Lines from C1 & C2 to O (Step 1)
-      if (currentStep === 1) {
-        ctx.save();
-        ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 2.2;
-
-        ctx.strokeStyle = '#f472b6';
-        ctx.beginPath();
-        ctx.moveTo(c1x, cy);
-        ctx.lineTo(c1x + (cx - c1x) * t, cy);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#c084fc';
-        ctx.beginPath();
-        ctx.moveTo(c2x, cy);
-        ctx.lineTo(c2x - (c2x - cx) * t, cy);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 5. Centres of Curvature Points (C1, C2) & Direct Labels Below (No extra dashed lines)
-      if (currentStep >= 1) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(244, 114, 182, 0.3)';
-        ctx.beginPath();
-        ctx.arc(c1x, cy, 9.5, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.fillStyle = '#f472b6';
-        ctx.beginPath();
-        ctx.arc(c1x, cy, 4.8, 0, Math.PI * 2);
-        ctx.fill();
-        drawPillLabel('C₁', c1x, cy + 21, '#f472b6', 'rgba(5,10,18,0.92)', 13.5);
-
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.3)';
-        ctx.beginPath();
-        ctx.arc(c2x, cy, 9.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#c084fc';
-        ctx.beginPath();
-        ctx.arc(c2x, cy, 4.8, 0, Math.PI * 2);
-        ctx.fill();
-        drawPillLabel('C₂', c2x, cy + 21, '#c084fc', 'rgba(5,10,18,0.92)', 13.5);
-        ctx.restore();
-
-        // Direct Name Labels directly below C1 and C2 in Step 2 (without extra dashed callout lines)
-        if (currentStep === 1 && t > 0.2) {
-          drawPillLabel('વક્રતા કેન્દ્ર (C₁)', c1x, cy + 44, '#f472b6', 'rgba(5,10,18,0.95)', 11.5, 'rgba(244,114,182,0.45)');
-          drawPillLabel('વક્રતા કેન્દ્ર (C₂)', c2x, cy + 44, '#c084fc', 'rgba(5,10,18,0.95)', 11.5, 'rgba(192,132,252,0.45)');
-        }
-      }
-
-      // 6. Radius of Curvature (-R1 and +R2) Measurement Lines cleanly below the compact spheres
-      if (currentStep === 3 || currentStep === 8) {
-        const dimY = currentStep === 8 ? cy + 144 : cy + 134;
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(180, 198, 220, 0.55)';
-        ctx.lineWidth = 1.4;
-
-        [c1x, cx, c2x].forEach(px => {
-          ctx.beginPath();
-          ctx.moveTo(px, cy + 6);
-          ctx.lineTo(px, dimY + 6);
-          ctx.stroke();
-        });
-        ctx.restore();
-
-        const leftEnd = cx - (cx - c1x) * t;
-        if (Math.abs(cx - leftEnd) > 15) {
-          drawDoubleArrowLine(cx - 3, dimY, leftEnd + 3, dimY, '#f472b6');
-          if (t > 0.4) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (-R₁)', (cx + c1x) / 2 - 22, dimY + 21, '#f472b6', 'rgba(5,10,18,0.94)', 12);
-          }
-        }
-
-        const rightEnd = cx + (c2x - cx) * t;
-        if (Math.abs(rightEnd - cx) > 15) {
-          drawDoubleArrowLine(cx + 3, dimY, rightEnd - 3, dimY, '#c084fc');
-          if (t > 0.4) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (+R₂)', (cx + c2x) / 2 + 22, dimY + 21, '#c084fc', 'rgba(5,10,18,0.94)', 12);
-          }
-        }
-      }
-
-      // 7. Principal Focus (F1, F2) & Rays
-      if (currentStep >= 4) {
-        ctx.save();
-        [f1x, f2x].forEach((fx) => {
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.3)';
-          ctx.beginPath();
-          ctx.arc(fx, cy, 9, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.arc(fx, cy, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        drawPillLabel('F₁', f1x - 10, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
-        drawPillLabel('F₂', f2x + 10, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
-
-        // Place '(આભાસી મુખ્ય કેન્દ્ર)' above F1 in open space so virtual dashed ray below never crosses it
-        if (lensType === 'concave' && (currentStep === 4 || currentStep === 5)) {
-          drawPillLabel('(આભાસી મુખ્ય કેન્દ્ર)', f1x - 52, cy - 22, '#fde68a', 'rgba(5,10,18,0.94)', 11);
-        }
-
-        // Explicit Name Callouts for BOTH Principal Foci (F1 and F2) positioned cleanly in open space without touching rays
-        if (currentStep === 4 && t > 0.25) {
-          drawCallout('પ્રથમ મુખ્ય કેન્દ્ર (F₁)', f1x, cy - 8, f1x - 75, cy - 86, '#fbbf24', 11.5);
-          drawCallout('દ્વિતીય મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, cx + 38, cy - 120, '#fbbf24', 11.5);
-        }
         ctx.restore();
       }
 
-      if (currentStep === 4 || currentStep === 5 || currentStep === 6 || currentStep === 8) {
-        const rayHeights = currentStep === 6 ? [-paraxialHeight, paraxialHeight] : [-40, 40];
-        const aberrationShift = (currentStep === 6 && paraxialHeight > 40)
-          ? ((paraxialHeight - 40) / 70) * 14
-          : 0;
-
-        rayHeights.forEach(h => {
-          drawParallelRefractedRay(cx, cy, f1x, f2x, h, aberrationShift, t);
-        });
-
-        if (currentStep === 6 && t > 0.25) {
-          const rayLabel = paraxialHeight <= 40 ? 'પેરેક્સિઅલ કિરણો' : (paraxialHeight <= 76 ? 'મધ્યમ કિરણો' : 'માર્જિનલ કિરણો');
-          const rayColor = paraxialHeight <= 40 ? '#34d399' : (paraxialHeight <= 76 ? '#fbbf24' : '#f87171');
-          const labelY = Math.max(30, cy - paraxialHeight - 22);
-          drawPillLabel(rayLabel, 155, labelY, rayColor, 'rgba(5,10,18,0.94)', 12);
-        }
-
-        if (currentStep === 6 && aberrationShift > 3 && t > 0.55) {
-          const actualFx = lensType === 'convex' ? f2x - aberrationShift : f1x + aberrationShift;
-          ctx.save();
-          ctx.fillStyle = '#f87171';
-          ctx.beginPath();
-          ctx.arc(actualFx, cy, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          // Place spherical aberration callout high above the principal axis so it never overlaps 'O'
-          const calloutX = lensType === 'convex' ? (actualFx + 55) : (actualFx - 55);
-          drawCallout('ગોળીય વિપથન (F થી નજીક)', actualFx, cy - 6, calloutX, cy - 42, '#fca5a5', 11);
-          ctx.restore();
-        }
-      }
-
-      // 8. Focal Length (-f1 and +f2) Horizontal Measurement Arrows
-      if (currentStep === 5 || currentStep === 8) {
-        const fDimY = currentStep === 8 ? cy + 92 : cy + 92;
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
-        ctx.lineWidth = 1.4;
-
-        [f1x, cx, f2x].forEach(px => {
-          ctx.beginPath();
-          ctx.moveTo(px, cy + 6);
-          ctx.lineTo(px, fDimY + 6);
-          ctx.stroke();
-        });
-        ctx.restore();
-
-        const fLeftEnd = cx - (cx - f1x) * t;
-        if (Math.abs(cx - fLeftEnd) > 10) {
-          drawDoubleArrowLine(cx - 2, fDimY, fLeftEnd + 2, fDimY, '#34d399');
-          if (t > 0.4) {
-            drawPillLabel('-f₁', (cx + f1x) / 2, fDimY - 15, '#34d399', 'rgba(5,10,18,0.94)', 12.5);
-          }
-        }
-
-        const fRightEnd = cx + (f2x - cx) * t;
-        if (Math.abs(fRightEnd - cx) > 10) {
-          drawDoubleArrowLine(cx + 2, fDimY, fRightEnd - 2, fDimY, '#34d399');
-          if (t > 0.4) {
-            drawPillLabel('+f₂', (cx + f2x) / 2, fDimY - 15, '#34d399', 'rgba(5,10,18,0.94)', 12.5);
-          }
-        }
-
-        if (t > 0.45 && currentStep === 5) {
-          drawPillLabel('કેન્દ્રલંબાઈ (-f₁ અને +f₂)', cx, fDimY + 22, '#6ee7b7', 'rgba(5,10,18,0.94)', 13);
-        }
-      }
-
-      // 9. Focal Plane
-      if (currentStep === 7 || currentStep === 8) {
-        const planeX = lensType === 'convex' ? f2x : f1x;
-        ctx.save();
-        const planeGrad = ctx.createLinearGradient(planeX - 10, 0, planeX + 10, 0);
-        planeGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
-        planeGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.25)');
-        planeGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
-        ctx.fillStyle = planeGrad;
-        ctx.fillRect(planeX - 10, 45, 20, 315);
-
-        ctx.setLineDash([6, 5]);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(planeX, 45);
-        ctx.lineTo(planeX, 360);
-        ctx.stroke();
-
-        drawPillLabel('ફોકલ પ્લેન', planeX, 32, '#fbbf24', 'rgba(5,10,18,0.94)', 12.5);
-        ctx.restore();
-
-        if (currentStep === 7) {
-          drawObliqueFocalPlaneRays(cx, cy, f1x, f2x, incidentAngleDeg, t);
-        }
-      }
-
-      // 10. Optical Centre (O) Point & Label right at the center of the lens (transparent bg so lens isn't covered)
-      ctx.save();
-      const pulseRadius = currentStep === 0 ? (6 + 6 * t) : 8.5;
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
-      ctx.beginPath();
-      ctx.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Drawn directly at the center below the O dot with no dark box so the lens body remains completely visible
-      drawPillLabel('O', cx, cy + 16, '#38bdf8', 'transparent', 13.5);
-
-      if (currentStep === 0) {
-        drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 92, '#38bdf8', 12.5);
-      }
-      ctx.restore();
-
-      // Thin lens note at bottom right with dark backing so rays never obscure it
-      if (currentStep >= 4) {
-        ctx.save();
-        drawPillLabel(
-          'નોંધ: પાતળા લેન્સ માટે વક્રીભવન મધ્ય અક્ષ પર થતું દર્શાવાય છે.',
-          LOGICAL_W - 185,
-          LOGICAL_H - 14,
-          'rgba(203, 213, 225, 0.9)',
-          'rgba(5, 10, 18, 0.92)',
-          11
-        );
-        ctx.restore();
-      }
-    }
-
-    function drawParallelRefractedRay(cx, cy, f1x, f2x, h, aberrationShift, t) {
-      const startX = 65;
-      const hitY = cy + h;
-      const rayColor = '#fbbf24';
-
-      ctx.save();
-      ctx.strokeStyle = rayColor;
-      ctx.lineWidth = 2.5;
-
-      const totalIn = cx - startX;
-      const curInX = startX + totalIn * Math.min(1, t * 2);
-      ctx.beginPath();
-      ctx.moveTo(startX, hitY);
-      ctx.lineTo(curInX, hitY);
-      ctx.stroke();
-
-      if (t > 0.25) {
-        drawArrowHead((startX + curInX) / 2, hitY, 0, 7.5, rayColor);
-      }
-
-      if (t > 0.5) {
-        const tOut = (t - 0.5) * 2;
-        if (lensType === 'convex') {
-          const targetFx = f2x - aberrationShift;
-          const dx = targetFx - cx;
-          const dy = cy - hitY;
-          const endX = 615;
-          const scale = (endX - cx) / dx;
-          const endY = hitY + dy * scale;
-
-          const curOutX = cx + (endX - cx) * tOut;
-          const curOutY = hitY + (endY - hitY) * tOut;
-
-          ctx.beginPath();
-          ctx.moveTo(cx, hitY);
-          ctx.lineTo(curOutX, curOutY);
-          ctx.stroke();
-
-          if (tOut > 0.4) {
-            const angle = Math.atan2(endY - hitY, endX - cx);
-            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, angle, 7.5, rayColor);
-          }
-        } else {
-          const virtualFx = f1x + aberrationShift;
-          const dx = cx - virtualFx;
-          const dy = hitY - cy;
-          const endX = 615;
-          const scale = (endX - cx) / dx;
-          const endY = hitY + dy * scale;
-
-          const curOutX = cx + (endX - cx) * tOut;
-          const curOutY = hitY + (endY - hitY) * tOut;
-
-          ctx.beginPath();
-          ctx.moveTo(cx, hitY);
-          ctx.lineTo(curOutX, curOutY);
-          ctx.stroke();
-
-          if (tOut > 0.4) {
-            const angle = Math.atan2(endY - hitY, endX - cx);
-            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, angle, 7.5, rayColor);
-          }
-
-          ctx.save();
-          ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-          ctx.lineWidth = 1.8;
-          const backX = cx - (cx - virtualFx) * tOut;
-          const backY = hitY - (hitY - cy) * tOut;
-          ctx.beginPath();
-          ctx.moveTo(cx, hitY);
-          ctx.lineTo(backX, backY);
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-    }
-
-    function drawObliqueFocalPlaneRays(cx, cy, f1x, f2x, angleDeg, t) {
-      const rad = (angleDeg * Math.PI) / 180;
-      const slope = Math.tan(rad);
-      const planeX = lensType === 'convex' ? f2x : f1x;
-      const fPrimeY = cy + (planeX - cx) * slope;
-
-      const hitOffsets = [-46, 0, 46];
-      const startX = 65;
-
-      hitOffsets.forEach((offsetY, idx) => {
-        const hitY = cy + offsetY;
-        const inStartY = hitY - (cx - startX) * slope;
-        const isCenterRay = idx === 1;
-        const color = isCenterRay ? '#38bdf8' : '#fbbf24';
+      function drawSegmentWithArrow(x1, y1, x2, y2, prog, color, lineWidth, showArrow) {
+        if (prog <= 0) return;
+        const p = Math.min(1, prog);
+        const cx = x1 + (x2 - x1) * p;
+        const cy = y1 + (y2 - y1) * p;
 
         ctx.save();
         ctx.strokeStyle = color;
-        ctx.lineWidth = isCenterRay ? 2.6 : 2.2;
-
-        const curInX = startX + (cx - startX) * Math.min(1, t * 2);
-        const curInY = inStartY + (hitY - inStartY) * Math.min(1, t * 2);
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(startX, inStartY);
-        ctx.lineTo(curInX, curInY);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(cx, cy);
         ctx.stroke();
 
-        if (t > 0.25) {
-          drawArrowHead((startX + curInX) / 2, (inStartY + curInY) / 2, rad, 7.5, color);
+        if (showArrow && p > 0.35) {
+          const mx = x1 + (x2 - x1) * Math.min(0.55, p * 0.85);
+          const my = y1 + (y2 - y1) * Math.min(0.55, p * 0.85);
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          drawArrowHead(mx, my, ang, 9, color);
+        }
+        ctx.restore();
+      }
+
+      function drawWaitingRing(x, y) {
+        const r = 8 + 4 * Math.sin(state.pulsePhase);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDoubleArrowVertical(x, yTop, yBot, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.8;
+
+        ctx.beginPath();
+        ctx.moveTo(x - 6, yTop);
+        ctx.lineTo(x + 6, yTop);
+        ctx.moveTo(x - 6, yBot);
+        ctx.lineTo(x + 6, yBot);
+        ctx.moveTo(x, yTop + 3);
+        ctx.lineTo(x, yBot - 3);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(x - 4.5, yTop + 7);
+        ctx.lineTo(x + 4.5, yTop + 7);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x, yBot);
+        ctx.lineTo(x - 4.5, yBot - 7);
+        ctx.lineTo(x + 4.5, yBot - 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPillLabel(text, x, y, bg, borderColor, textColor, align, fontSize) {
+        ctx.save();
+        ctx.font = `700 ${fontSize || 12}px 'Noto Sans Gujarati', system-ui, sans-serif`;
+        const metrics = ctx.measureText(text);
+        const padX = 7;
+        const h = (fontSize || 12) + 9;
+        const w = metrics.width + padX * 2;
+
+        let bx = x - w / 2;
+        if (align === 'left') bx = x;
+        if (align === 'right') bx = x - w;
+        const by = y - h / 2;
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, w, h, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + w / 2, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawEye(ex, ey, lookAtX, lookAtY, isDragging) {
+        const ang = Math.atan2(lookAtY - ey, lookAtX - ex);
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(ang);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, isDragging ? 26 : 22, 0, Math.PI * 2);
+        ctx.fillStyle = isDragging ? 'rgba(2, 132, 199, 0.16)' : 'rgba(2, 132, 199, 0.07)';
+        ctx.fill();
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.4;
+        for (let a = -0.9; a <= 0.91; a += 0.36) {
+          const rIn = 15;
+          const rOut = 20;
+          ctx.beginPath();
+          ctx.moveTo(-Math.cos(a) * rIn, Math.sin(a) * rIn);
+          ctx.lineTo(-Math.cos(a) * rOut, Math.sin(a) * rOut);
+          ctx.stroke();
         }
 
-        if (t > 0.5) {
-          const tOut = (t - 0.5) * 2;
-          const endX = 615;
-          let endY;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.quadraticCurveTo(0, -14, 13, -7);
+        ctx.quadraticCurveTo(17, 0, 13, 7);
+        ctx.quadraticCurveTo(0, 14, -14, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-          if (lensType === 'convex') {
-            const outSlope = (fPrimeY - hitY) / (planeX - cx);
-            endY = hitY + (endX - cx) * outSlope;
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.ellipse(9, 0, 3.6, 5.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(10.2, 0, 1.9, 3.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(9.4, -1.8, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+
+        const opt = computeOptics(state.angleDeg, state.h2, state.n, state.spreadDeg);
+        const lay = getLayout(opt);
+
+        const s1x = lay.objX + opt.x1 * lay.pxPerCm;
+        const s2x = lay.objX + opt.x2 * lay.pxPerCm;
+        const imgX = lay.objX + opt.xImg * lay.pxPerCm;
+        const imgY = lay.surfaceY + opt.h1 * lay.pxPerCm;
+
+        // Midpoint ray in air to place the observer's eye naturally
+        const midSurfX = (s1x + s2x) / 2;
+        const airAngle = degToRad(state.angleDeg);
+        const maxAirDistY = lay.surfaceY - lay.padTop - 16;
+        const maxAirDistX = lay.tankRight - midSurfX + 20;
+        let airLen = Math.min(maxAirDistY / Math.max(0.25, Math.cos(airAngle)), 190);
+        if (Math.sin(airAngle) > 0.05) {
+          airLen = Math.min(airLen, maxAirDistX / Math.sin(airAngle));
+        }
+        airLen = Math.max(72, airLen);
+
+        const eyeX = Math.max(lay.tankLeft + 26, Math.min(width - 42, midSurfX + airLen * Math.sin(airAngle)));
+        const eyeY = Math.max(lay.padTop + 14, lay.surfaceY - airLen * Math.cos(airAngle));
+
+        state.eyePos = { x: eyeX, y: eyeY };
+        state.objPos = { x: lay.objX, y: lay.objY };
+
+        const airTopDist1 = Math.max(55, (lay.surfaceY - eyeY + 10) / Math.max(0.18, Math.cos(opt.r1)));
+        const airTopDist2 = Math.max(55, (lay.surfaceY - eyeY + 10) / Math.max(0.18, Math.cos(opt.r2)));
+        const len1 = Math.min(airTopDist1, airLen + 24);
+        const len2 = Math.min(airTopDist2, airLen + 24);
+
+        const r1EndX = s1x + len1 * Math.sin(opt.r1);
+        const r1EndY = lay.surfaceY - len1 * Math.cos(opt.r1);
+        const r2EndX = s2x + len2 * Math.sin(opt.r2);
+        const r2EndY = lay.surfaceY - len2 * Math.cos(opt.r2);
+
+        // 1. Medium Tank Fill
+        const grad = ctx.createLinearGradient(0, lay.surfaceY, 0, lay.bottomY);
+        if (Math.abs(state.n - 1.50) < 0.02) {
+          grad.addColorStop(0, 'rgba(186, 230, 253, 0.42)');
+          grad.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        } else if (Math.abs(state.n - 2.42) < 0.03) {
+          grad.addColorStop(0, 'rgba(224, 231, 255, 0.50)');
+          grad.addColorStop(1, 'rgba(199, 210, 254, 0.45)');
+        } else {
+          grad.addColorStop(0, 'rgba(186, 230, 253, 0.46)');
+          grad.addColorStop(1, 'rgba(125, 211, 252, 0.34)');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(lay.tankLeft, lay.surfaceY, lay.tankW, lay.tankH);
+
+        // Water surface line
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(lay.tankLeft, lay.surfaceY);
+        ctx.lineTo(lay.tankRight, lay.surfaceY);
+        ctx.stroke();
+
+        // Tank walls & bottom
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lay.tankLeft, lay.surfaceY);
+        ctx.lineTo(lay.tankLeft, lay.bottomY);
+        ctx.lineTo(lay.tankRight, lay.bottomY);
+        ctx.lineTo(lay.tankRight, lay.surfaceY);
+        ctx.stroke();
+
+        // Air, Formula Badge & Medium Labels
+        drawPillLabel('હવા (n = 1.00)', lay.tankLeft + 6, lay.padTop - 10, '#ffffff', '#cbd5e1', '#334155', 'left', 11);
+        drawPillLabel('સૂત્ર: n = h₂ / h₁', width - 14, lay.padTop - 10, '#f0f9ff', '#7dd3fc', '#0369a1', 'right', 11.5);
+        drawPillLabel(
+          `${getMediumName(state.n)} (n = ${state.n.toFixed(2)})`,
+          lay.tankLeft + 10,
+          lay.bottomY - 17,
+          'rgba(255,255,255,0.90)',
+          '#94a3b8',
+          '#0f172a',
+          'left',
+          11
+        );
+
+        // 2. Caustic path of O' (optional)
+        if (state.showCaustic) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          for (let a = 0; a <= 70; a += 2) {
+            const c = computeOptics(a, state.h2, state.n, state.spreadDeg);
+            const px = lay.objX + c.xImg * lay.pxPerCm;
+            const py = lay.surfaceY + c.h1 * lay.pxPerCm;
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Normal lines (optional)
+        if (state.showNormal) {
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([5, 5]);
+
+          if (state.ray1Prog >= 0.48) {
+            ctx.beginPath();
+            ctx.moveTo(s1x, lay.surfaceY - 46);
+            ctx.lineTo(s1x, lay.surfaceY + 46);
+            ctx.stroke();
+          }
+          if (state.ray2Prog >= 0.48) {
+            ctx.beginPath();
+            ctx.moveTo(s2x, lay.surfaceY - 46);
+            ctx.lineTo(s2x, lay.surfaceY + 46);
+            ctx.stroke();
+          }
+          if (state.angleDeg === 0) {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(lay.objX, lay.surfaceY - 54);
+            ctx.lineTo(lay.objX, lay.bottomY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 4. Ray 1
+        if (state.ray1Prog > 0) {
+          const pMed = Math.min(1, state.ray1Prog * 2);
+          const pAir = Math.max(0, (state.ray1Prog - 0.5) * 2);
+          drawSegmentWithArrow(lay.objX, lay.objY, s1x, lay.surfaceY, pMed, '#0284c7', 2.4, true);
+          if (pAir > 0) {
+            drawSegmentWithArrow(s1x, lay.surfaceY, r1EndX, r1EndY, pAir, '#0284c7', 2.4, true);
+          }
+          if (state.ray1Waiting) {
+            drawWaitingRing(s1x, lay.surfaceY);
+          }
+        }
+
+        // 5. Ray 2
+        if (state.ray2Prog > 0) {
+          const pMed = Math.min(1, state.ray2Prog * 2);
+          const pAir = Math.max(0, (state.ray2Prog - 0.5) * 2);
+          drawSegmentWithArrow(lay.objX, lay.objY, s2x, lay.surfaceY, pMed, '#0369a1', 2.4, true);
+          if (pAir > 0) {
+            drawSegmentWithArrow(s2x, lay.surfaceY, r2EndX, r2EndY, pAir, '#0369a1', 2.4, true);
+          }
+          if (state.ray2Waiting) {
+            drawWaitingRing(s2x, lay.surfaceY);
+          }
+        }
+
+        // 6. Angles i and r (optional)
+        if (state.showAngles && (state.ray2Prog >= 0.49 || state.ray1Prog >= 0.49)) {
+          const useRay2 = state.ray2Prog >= 0.49;
+          const sx = useRay2 ? s2x : s1x;
+          const rAng = useRay2 ? opt.r2 : opt.r1;
+          const iAng = useRay2 ? opt.i2 : opt.i1;
+          const prog = useRay2 ? state.ray2Prog : state.ray1Prog;
+
+          ctx.save();
+          const rArc = 26;
+
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          if (iAng >= 0) {
+            ctx.arc(sx, lay.surfaceY, rArc, Math.PI / 2, Math.PI / 2 + iAng);
           } else {
-            const outSlope = (hitY - fPrimeY) / (cx - planeX);
-            endY = hitY + (endX - cx) * outSlope;
+            ctx.arc(sx, lay.surfaceY, rArc, Math.PI / 2 + iAng, Math.PI / 2);
+          }
+          ctx.stroke();
 
-            if (!isCenterRay) {
-              ctx.save();
-              ctx.setLineDash([4, 4]);
-              ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-              ctx.lineWidth = 1.8;
-              const bx = cx - (cx - planeX) * tOut;
-              const by = hitY - (hitY - fPrimeY) * tOut;
-              ctx.beginPath();
-              ctx.moveTo(cx, hitY);
-              ctx.lineTo(bx, by);
-              ctx.stroke();
-              ctx.restore();
+          ctx.font = '700 11px system-ui, sans-serif';
+          ctx.fillStyle = '#047857';
+          ctx.fillText(`i=${Math.abs(radToDeg(iAng)).toFixed(0)}°`, sx - 38, lay.surfaceY + 34);
+
+          if (prog > 0.65) {
+            ctx.strokeStyle = '#d97706';
+            ctx.beginPath();
+            if (rAng >= 0) {
+              ctx.arc(sx, lay.surfaceY, rArc, -Math.PI / 2, -Math.PI / 2 + rAng);
+            } else {
+              ctx.arc(sx, lay.surfaceY, rArc, -Math.PI / 2 + rAng, -Math.PI / 2);
+            }
+            ctx.stroke();
+            ctx.fillStyle = '#b45309';
+            ctx.fillText(`r=${Math.abs(radToDeg(rAng)).toFixed(0)}°`, sx + 10, lay.surfaceY - 30);
+          }
+          ctx.restore();
+        }
+
+        // 7. Virtual Rays & Virtual Image O'
+        if (state.virtProg > 0) {
+          const vp = Math.min(1, state.virtProg);
+          ctx.save();
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([6, 5]);
+
+          ctx.beginPath();
+          ctx.moveTo(s1x, lay.surfaceY);
+          ctx.lineTo(s1x + (imgX - s1x) * vp, lay.surfaceY + (imgY - lay.surfaceY) * vp);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(s2x, lay.surfaceY);
+          ctx.lineTo(s2x + (imgX - s2x) * vp, lay.surfaceY + (imgY - lay.surfaceY) * vp);
+          ctx.stroke();
+          ctx.restore();
+
+          if (vp >= 0.98) {
+            const h1ArrowX = lay.tankRight - (lay.isNarrow ? 28 : 48);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)';
+            ctx.lineWidth = 1.3;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(imgX + 8, imgY);
+            ctx.lineTo(h1ArrowX, imgY);
+            ctx.stroke();
+            ctx.restore();
+
+            drawDoubleArrowVertical(h1ArrowX, lay.surfaceY + 2, imgY, '#be123c');
+            const h1MidY = (lay.surfaceY + imgY) / 2;
+            const h1LabelX = h1ArrowX - 9;
+            drawPillLabel(
+              `આભાસી ઊંડાઈ`,
+              h1LabelX,
+              Math.max(lay.surfaceY + 16, h1MidY - 11),
+              'rgba(255, 241, 242, 0.96)',
+              '#fda4af',
+              '#be123c',
+              'right',
+              lay.isNarrow ? 10 : 11
+            );
+            drawPillLabel(
+              `h₁ = ${opt.h1.toFixed(2)} cm`,
+              h1LabelX,
+              Math.max(lay.surfaceY + 35, h1MidY + 11),
+              'rgba(255, 241, 242, 0.96)',
+              '#fda4af',
+              '#9f1239',
+              'right',
+              lay.isNarrow ? 10 : 11
+            );
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(imgX, imgY, 10, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(225, 29, 72, 0.22)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(imgX, imgY, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.restore();
+
+            const lblX = Math.max(lay.tankLeft + 86, imgX - 32);
+            ctx.save();
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(imgX - 7, imgY);
+            ctx.lineTo(lblX, imgY);
+            ctx.stroke();
+            ctx.restore();
+
+            drawPillLabel(
+              "O' (પ્રતિબિંબ)",
+              lblX - 2,
+              imgY,
+              '#ffffff',
+              '#fb7185',
+              '#be123c',
+              'right',
+              11
+            );
+          }
+        }
+
+        // 8. Real Depth (h2) double arrow & label outside right of tank
+        const h2ArrowX = lay.tankRight + 14;
+        drawDoubleArrowVertical(h2ArrowX, lay.surfaceY, lay.bottomY, '#1d4ed8');
+        const h2MidY = (lay.surfaceY + lay.bottomY) / 2;
+        drawPillLabel(
+          'વાસ્તવિક ઊંડાઈ',
+          h2ArrowX + 8,
+          h2MidY - 12,
+          '#eff6ff',
+          '#93c5fd',
+          '#1e40af',
+          'left',
+          lay.isNarrow ? 9.5 : 11
+        );
+        drawPillLabel(
+          `h₂ = ${state.h2.toFixed(2)} cm`,
+          h2ArrowX + 8,
+          h2MidY + 11,
+          '#eff6ff',
+          '#93c5fd',
+          '#1d4ed8',
+          'left',
+          lay.isNarrow ? 9.5 : 11
+        );
+
+        // 9. Object O at bottom of tank
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lay.objX, lay.objY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(lay.objX, lay.objY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+
+        drawPillLabel(
+          'O (વસ્તુ)',
+          lay.objX,
+          lay.bottomY + 19,
+          '#ffffff',
+          '#94a3b8',
+          '#0f172a',
+          'center',
+          11.5
+        );
+
+        // 10. Observer Eye
+        drawEye(eyeX, eyeY, midSurfX, lay.surfaceY, state.draggingEye);
+
+        const eyeLblSide = eyeX > width - 135 ? 'right' : 'left';
+        const eyeLblX = eyeLblSide === 'left' ? eyeX + 24 : eyeX - 24;
+        drawPillLabel(
+          'અવલોકનકાર',
+          eyeLblX,
+          eyeY,
+          '#ffffff',
+          '#bae6fd',
+          '#0369a1',
+          eyeLblSide,
+          11
+        );
+      }
+
+      // Animation Loop
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        let changed = false;
+
+        if (state.ray1Waiting || state.ray2Waiting) {
+          state.pulsePhase += dt * 5.2;
+          changed = true;
+        }
+
+        if (!state.paused) {
+          const rate = 0.72 * state.speed;
+
+          if (state.ray1Active && state.ray1Prog < 1) {
+            const prev = state.ray1Prog;
+            let next = Math.min(1, state.ray1Prog + dt * rate);
+
+            if (state.stopAtSurface && prev < 0.5 && next >= 0.5) {
+              state.ray1Prog = 0.5;
+              state.ray1Active = false;
+              state.ray1Waiting = true;
+              updateNextButton();
+              setStatus("કિરણ 1 સપાટી પર આપાત થયું! વક્રીભવન જોવા '▶ આગળ વધો' દબાવો.", 'wait');
+            } else {
+              state.ray1Prog = next;
+              if (state.ray1Prog >= 1) {
+                state.ray1Active = false;
+                if (state.autoQueue.length === 0 && !state.ray2Waiting) {
+                  setStatus('કિરણ 1 વક્રીભવન પામી આંખ સુધી પહોંચ્યું. હવે કિરણ 2 છોડો.', 'idle');
+                }
+              }
+            }
+            changed = true;
+          }
+
+          if (state.ray2Active && state.ray2Prog < 1) {
+            const prev = state.ray2Prog;
+            let next = Math.min(1, state.ray2Prog + dt * rate);
+
+            if (state.stopAtSurface && prev < 0.5 && next >= 0.5) {
+              state.ray2Prog = 0.5;
+              state.ray2Active = false;
+              state.ray2Waiting = true;
+              updateNextButton();
+              setStatus("કિરણ 2 સપાટી પર આપાત થયું! વક્રીભવન જોવા '▶ આગળ વધો' દબાવો.", 'wait');
+            } else {
+              state.ray2Prog = next;
+              if (state.ray2Prog >= 1) {
+                state.ray2Active = false;
+                if (state.autoQueue.length === 0 && !state.ray1Waiting) {
+                  setStatus("બંને કિરણો તૈયાર છે. હવે 'પ્રતિબિંબ O'' બટન દબાવો.", 'idle');
+                }
+              }
+            }
+            changed = true;
+          }
+
+          if (state.virtActive && state.virtProg < 1) {
+            state.virtProg = Math.min(1, state.virtProg + dt * rate * 1.1);
+            changed = true;
+            if (state.virtProg >= 1) {
+              state.virtActive = false;
+              setStatus("આભાસી પ્રતિબિંબ O' તૈયાર છે! હવે આંખને ખેંચીને O' નું સ્થાન બદલાતું જુઓ.", 'done');
             }
           }
 
-          const curOutX = cx + (endX - cx) * tOut;
-          const curOutY = hitY + (endY - hitY) * tOut;
-          ctx.beginPath();
-          ctx.moveTo(cx, hitY);
-          ctx.lineTo(curOutX, curOutY);
-          ctx.stroke();
-
-          if (tOut > 0.4) {
-            const outAngle = Math.atan2(endY - hitY, endX - cx);
-            drawArrowHead((cx + curOutX) / 2, (hitY + curOutY) / 2, outAngle, 7.5, color);
+          if (
+            !state.ray1Active && !state.ray2Active && !state.virtActive &&
+            !state.ray1Waiting && !state.ray2Waiting &&
+            state.autoQueue.length > 0
+          ) {
+            const nextStep = state.autoQueue.shift();
+            if (nextStep === 'ray2') startRay2(false);
+            else if (nextStep === 'virt') startVirtual(false);
           }
         }
-        ctx.restore();
+
+        if (changed) render();
+        requestAnimationFrame(tick);
+      }
+
+      // Command Triggers
+      function startRay1(clearQueue = true) {
+        if (clearQueue) state.autoQueue = [];
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        state.ray1Prog = 0.001;
+        state.ray1Active = true;
+        state.ray1Waiting = false;
+        updateNextButton();
+        setStatus('કિરણ 1 વસ્તુ O માંથી નીકળી સપાટી તરફ આગળ વધી રહ્યું છે...', 'busy');
+        render();
+      }
+
+      function startRay2(clearQueue = true) {
+        if (clearQueue) state.autoQueue = [];
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        state.ray2Prog = 0.001;
+        state.ray2Active = true;
+        state.ray2Waiting = false;
+        updateNextButton();
+        setStatus('કિરણ 2 વસ્તુ O માંથી નીકળી સપાટી તરફ આગળ વધી રહ્યું છે...', 'busy');
+        render();
+      }
+
+      function continueFromSurface() {
+        if (!state.ray1Waiting && !state.ray2Waiting) return;
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+
+        if (state.ray1Waiting) {
+          state.ray1Waiting = false;
+          state.ray1Prog = 0.501;
+          state.ray1Active = true;
+          setStatus('કિરણ 1 નું હવામાં વક્રીભવન થઈ રહ્યું છે...', 'busy');
+        }
+        if (state.ray2Waiting) {
+          state.ray2Waiting = false;
+          state.ray2Prog = 0.501;
+          state.ray2Active = true;
+          setStatus('કિરણ 2 નું હવામાં વક્રીભવન થઈ રહ્યું છે...', 'busy');
+        }
+        updateNextButton();
+        render();
+      }
+
+      function startVirtual(clearQueue = true) {
+        if (clearQueue) state.autoQueue = [];
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        if (state.ray1Prog < 1) state.ray1Prog = 1;
+        if (state.ray2Prog < 1) state.ray2Prog = 1;
+        state.ray1Active = false;
+        state.ray2Active = false;
+        state.ray1Waiting = false;
+        state.ray2Waiting = false;
+        updateNextButton();
+        state.virtProg = 0.001;
+        state.virtActive = true;
+        setStatus("વક્રીભૂત કિરણોને પાછળ લંબાવતાં આભાસી પ્રતિબિંબ O' રચાઈ રહ્યું છે...", 'busy');
+        render();
+      }
+
+      function startBothSequential() {
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        state.ray1Prog = 0.001;
+        state.ray2Prog = 0;
+        state.virtProg = 0;
+        state.ray1Active = true;
+        state.ray2Active = false;
+        state.ray1Waiting = false;
+        state.ray2Waiting = false;
+        state.virtActive = false;
+        state.autoQueue = ['ray2', 'virt'];
+        updateNextButton();
+        setStatus('તબક્કો 1: કિરણ 1 નીકળી રહ્યું છે...', 'busy');
+        render();
+      }
+
+      function clearRays() {
+        state.autoQueue = [];
+        state.ray1Prog = 0;
+        state.ray2Prog = 0;
+        state.virtProg = 0;
+        state.ray1Active = false;
+        state.ray2Active = false;
+        state.ray1Waiting = false;
+        state.ray2Waiting = false;
+        state.virtActive = false;
+        state.paused = false;
+        btnPause.textContent = '⏸ રોકો';
+        updateNextButton();
+        setStatus('વસ્તુ O પર ક્લિક કરો અથવા નીચેના બટનથી કિરણ છોડો.', 'idle');
+        render();
+      }
+
+      // Event Listeners: Buttons
+      btnRay1.addEventListener('click', () => startRay1(true));
+      btnRay2.addEventListener('click', () => startRay2(true));
+      btnNext.addEventListener('click', continueFromSurface);
+      btnImage.addEventListener('click', () => startVirtual(true));
+      btnBoth.addEventListener('click', startBothSequential);
+      btnClear.addEventListener('click', clearRays);
+
+      btnPause.addEventListener('click', () => {
+        state.paused = !state.paused;
+        btnPause.textContent = state.paused ? '▶ ચાલુ કરો' : '⏸ રોકો';
       });
 
-      if (t > 0.5) {
-        ctx.save();
-        ctx.fillStyle = '#f43f5e';
-        ctx.beginPath();
-        ctx.arc(planeX, fPrimeY, 6, 0, Math.PI * 2);
-        ctx.fill();
+      chkStopSurface.addEventListener('change', () => {
+        state.stopAtSurface = chkStopSurface.checked;
+        if (!state.stopAtSurface && (state.ray1Waiting || state.ray2Waiting)) {
+          continueFromSurface();
+        }
+      });
 
-        const labelOffsetX = lensType === 'convex' ? 22 : -22;
-        drawPillLabel("F′", planeX + labelOffsetX, fPrimeY, '#fda4af', 'rgba(5,10,18,0.95)', 13.5);
-        ctx.restore();
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && (state.ray1Waiting || state.ray2Waiting)) {
+          e.preventDefault();
+          continueFromSurface();
+        }
+      });
+
+      // Sliders & Presets
+      angleSlider.addEventListener('input', () => {
+        state.angleDeg = Number(angleSlider.value);
+        updateMetrics();
+        syncPresetHighlights();
+        render();
+      });
+
+      depthSlider.addEventListener('input', () => {
+        state.h2 = Number(depthSlider.value);
+        updateMetrics();
+        render();
+      });
+
+      spreadSlider.addEventListener('input', () => {
+        state.spreadDeg = Number(spreadSlider.value);
+        updateMetrics();
+        render();
+      });
+
+      nSlider.addEventListener('input', () => {
+        state.n = Number(nSlider.value);
+        updateMetrics();
+        syncPresetHighlights();
+        render();
+      });
+
+      anglePresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.angleDeg = Number(btn.dataset.angle);
+          angleSlider.value = state.angleDeg;
+          updateMetrics();
+          syncPresetHighlights();
+          render();
+        });
+      });
+
+      nPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.n = Number(btn.dataset.n);
+          nSlider.value = state.n;
+          updateMetrics();
+          syncPresetHighlights();
+          render();
+        });
+      });
+
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed);
+          updateMetrics();
+          syncPresetHighlights();
+        });
+      });
+
+      chkNormal.addEventListener('change', () => { state.showNormal = chkNormal.checked; render(); });
+      chkAngles.addEventListener('change', () => { state.showAngles = chkAngles.checked; render(); });
+      chkCaustic.addEventListener('change', () => { state.showCaustic = chkCaustic.checked; render(); });
+
+      // Pointer Interaction on Canvas
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
       }
-    }
 
-    // Bind static buttons & sliders
-    bindInstantTap(document.getElementById('replayBtn'), replayAnim);
-    bindInstantTap(document.getElementById('btnConvex'), () => setLensType('convex'));
-    bindInstantTap(document.getElementById('btnConcave'), () => setLensType('concave'));
-    bindInstantTap(document.getElementById('prevBtn'), () => changeStep(-1));
-    bindInstantTap(document.getElementById('nextBtn'), () => changeStep(1));
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        const distEye = Math.hypot(pt.x - state.eyePos.x, pt.y - state.eyePos.y);
+        const distObj = Math.hypot(pt.x - state.objPos.x, pt.y - state.objPos.y);
 
-    document.getElementById('paraxialRange').addEventListener('input', (e) => updateParaxial(e.target.value));
-    document.getElementById('angleRange').addEventListener('input', (e) => updateAngle(e.target.value));
+        if (distEye <= 36) {
+          state.draggingEye = true;
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+          render();
+        } else if (distObj <= 30) {
+          if (state.ray1Waiting || state.ray2Waiting) {
+            continueFromSurface();
+          } else if (state.ray1Prog < 0.99 && !state.ray1Active) {
+            startRay1(true);
+          } else if (state.ray2Prog < 0.99 && !state.ray2Active) {
+            startRay2(true);
+          } else if (state.virtProg < 0.99 && !state.virtActive) {
+            startVirtual(true);
+          } else {
+            clearRays();
+            startRay1(true);
+          }
+        }
+      });
 
-    window.addEventListener('resize', () => {
-      setupCrispCanvas();
-      drawScene(currentEasedT);
-    });
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasPoint(e);
+        if (state.draggingEye) {
+          const opt = computeOptics(state.angleDeg, state.h2, state.n, state.spreadDeg);
+          const lay = getLayout(opt);
+          const dx = pt.x - lay.objX;
+          const dy = Math.max(15, lay.surfaceY - pt.y);
+          let deg = Math.round(radToDeg(Math.atan2(dx, dy)));
+          deg = Math.max(0, Math.min(70, deg));
+          if (deg !== state.angleDeg) {
+            state.angleDeg = deg;
+            angleSlider.value = deg;
+            updateMetrics();
+            syncPresetHighlights();
+            render();
+          }
+        } else {
+          const distEye = Math.hypot(pt.x - state.eyePos.x, pt.y - state.eyePos.y);
+          const distObj = Math.hypot(pt.x - state.objPos.x, pt.y - state.objPos.y);
+          canvas.style.cursor = distEye <= 36 ? 'grab' : (distObj <= 30 ? 'pointer' : 'default');
+        }
+      });
 
-    // Initialize
-    setupCrispCanvas();
-    initTabs();
-    updateUI();
-    replayAnim();
+      function endDrag(e) {
+        if (state.draggingEye) {
+          state.draggingEye = false;
+          canvas.style.cursor = 'default';
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          render();
+        }
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      function resizeCanvas() {
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(wrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      // Initialize
+      updateMetrics();
+      syncPresetHighlights();
+      updateNextButton();
+      resizeCanvas();
+      requestAnimationFrame(tick);
+    })();
   </script>
 </body>
 </html>
