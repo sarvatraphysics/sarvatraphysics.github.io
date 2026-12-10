@@ -852,10 +852,12 @@
       const w = metrics.width + padX * 2;
       const h = fontSize + 8;
 
-      ctx.fillStyle = bgColor;
-      ctx.beginPath();
-      ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
-      ctx.fill();
+      if (bgColor && bgColor !== 'transparent') {
+        ctx.fillStyle = bgColor;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+        ctx.fill();
+      }
 
       if (borderColor) {
         ctx.strokeStyle = borderColor;
@@ -1131,14 +1133,15 @@
         drawPillLabel('F₁', f1x - 10, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
         drawPillLabel('F₂', f2x + 10, cy + 20, '#fbbf24', 'rgba(5,10,18,0.92)', 13.5);
 
+        // Place '(આભાસી મુખ્ય કેન્દ્ર)' above F1 in open space so virtual dashed ray below never crosses it
         if (lensType === 'concave' && (currentStep === 4 || currentStep === 5)) {
-          drawPillLabel('(આભાસી મુખ્ય કેન્દ્ર)', f1x - 16, cy + 41, '#fde68a', 'rgba(5,10,18,0.94)', 11.5);
+          drawPillLabel('(આભાસી મુખ્ય કેન્દ્ર)', f1x - 52, cy - 22, '#fde68a', 'rgba(5,10,18,0.94)', 11);
         }
 
-        // Explicit Name Callouts for BOTH Principal Foci (F1 and F2) positioned cleanly in open space above rays
+        // Explicit Name Callouts for BOTH Principal Foci (F1 and F2) positioned cleanly in open space without touching rays
         if (currentStep === 4 && t > 0.25) {
           drawCallout('પ્રથમ મુખ્ય કેન્દ્ર (F₁)', f1x, cy - 8, f1x - 75, cy - 86, '#fbbf24', 11.5);
-          drawCallout('દ્વિતીય મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, f2x + 36, cy - 118, '#fbbf24', 11.5);
+          drawCallout('દ્વિતીય મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, cx + 38, cy - 120, '#fbbf24', 11.5);
         }
         ctx.restore();
       }
@@ -1167,7 +1170,9 @@
           ctx.beginPath();
           ctx.arc(actualFx, cy, 4.5, 0, Math.PI * 2);
           ctx.fill();
-          drawPillLabel('ગોળીય વિપથન (F થી નજીક)', actualFx, cy - 22, '#fca5a5', 'rgba(5,10,18,0.94)', 11.5);
+          // Place spherical aberration callout high above the principal axis so it never overlaps 'O'
+          const calloutX = lensType === 'convex' ? (actualFx + 55) : (actualFx - 55);
+          drawCallout('ગોળીય વિપથન (F થી નજીક)', actualFx, cy - 6, calloutX, cy - 42, '#fca5a5', 11);
           ctx.restore();
         }
       }
@@ -1236,7 +1241,7 @@
         }
       }
 
-      // 10. Optical Centre (O) Point & Cleanly Offset Label (Never overlaps or covers the lens)
+      // 10. Optical Centre (O) Point & Label right at the center of the lens (transparent bg so lens isn't covered)
       ctx.save();
       const pulseRadius = currentStep === 0 ? (6 + 6 * t) : 8.5;
       ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
@@ -1249,23 +1254,25 @@
       ctx.arc(cx, cy, 4.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Place 'O' cleanly outside the lens boundary (top-right of optical centre) so the lens remains 100% unobstructed
-      const oLabelX = lensType === 'convex' ? (cx + 24) : (cx + 20);
-      const oLabelY = cy - 17;
-      drawPillLabel('O', oLabelX, oLabelY, '#38bdf8', 'rgba(5,10,18,0.88)', 13);
+      // Drawn directly at the center below the O dot with no dark box so the lens body remains completely visible
+      drawPillLabel('O', cx, cy + 16, '#38bdf8', 'transparent', 13.5);
 
       if (currentStep === 0) {
         drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 92, '#38bdf8', 12.5);
       }
       ctx.restore();
 
-      // Thin lens note at bottom right for ray diagrams
+      // Thin lens note at bottom right with dark backing so rays never obscure it
       if (currentStep >= 4) {
         ctx.save();
-        ctx.fillStyle = 'rgba(203, 213, 225, 0.8)';
-        ctx.font = '600 11.5px "Noto Sans Gujarati", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('નોંધ: પાતળા લેન્સ માટે વક્રીભવન મધ્ય અક્ષ પર થતું દર્શાવાય છે.', LOGICAL_W - 14, LOGICAL_H - 12);
+        drawPillLabel(
+          'નોંધ: પાતળા લેન્સ માટે વક્રીભવન મધ્ય અક્ષ પર થતું દર્શાવાય છે.',
+          LOGICAL_W - 185,
+          LOGICAL_H - 14,
+          'rgba(203, 213, 225, 0.9)',
+          'rgba(5, 10, 18, 0.92)',
+          11
+        );
         ctx.restore();
       }
     }
