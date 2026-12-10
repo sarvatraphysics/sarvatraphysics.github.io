@@ -813,7 +813,7 @@
       ctx.restore();
     }
 
-    function drawPillLabel(text, x, y, textColor, bgColor = 'rgba(5, 10, 18, 0.94)', fontSize = 13.5) {
+    function drawPillLabel(text, x, y, textColor, bgColor = 'rgba(5, 10, 18, 0.94)', fontSize = 13.5, borderColor = null) {
       ctx.save();
       ctx.font = `700 ${fontSize}px "Noto Sans Gujarati", sans-serif`;
       const metrics = ctx.measureText(text);
@@ -826,11 +826,31 @@
       ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
       ctx.fill();
 
+      if (borderColor) {
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
       ctx.fillStyle = textColor;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, x, y + 1);
       ctx.restore();
+    }
+
+    function drawCallout(text, targetX, targetY, labelX, labelY, color, fontSize = 12) {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(targetX, targetY);
+      ctx.lineTo(labelX, labelY);
+      ctx.stroke();
+      ctx.restore();
+
+      drawPillLabel(text, labelX, labelY, color, 'rgba(5, 10, 18, 0.95)', fontSize, color + '66');
     }
 
     function drawScene(t) {
@@ -888,7 +908,7 @@
         drawArrowHead(cx - axisSpan, cy, Math.PI, 8.5, isAxisHighlighted ? '#22d3ee' : '#cbd5e1');
       }
       if (isAxisHighlighted && t > 0.6) {
-        drawPillLabel('મુખ્ય અક્ષ (Principal Axis)', cx + 175, cy - 20, '#22d3ee', 'rgba(5,10,18,0.94)', 12.5);
+        drawPillLabel('મુખ્ય અક્ષ (Principal Axis)', cx + 175, cy - 22, '#22d3ee', 'rgba(5,10,18,0.95)', 12.5, 'rgba(34,211,238,0.45)');
       }
       ctx.restore();
 
@@ -979,7 +999,7 @@
         ctx.restore();
       }
 
-      // 5. Centres of Curvature Points (C1, C2)
+      // 5. Centres of Curvature Points (C1, C2) & Explicit Labels
       if (currentStep >= 1) {
         ctx.save();
         ctx.fillStyle = 'rgba(244, 114, 182, 0.3)';
@@ -1004,6 +1024,12 @@
         ctx.fill();
         drawPillLabel('C₂', c2x, cy + 21, '#c084fc', 'rgba(5,10,18,0.92)', 13.5);
         ctx.restore();
+
+        // Explicit Name Callout for Step 2 (વક્રતા કેન્દ્ર)
+        if (currentStep === 1 && t > 0.5) {
+          drawCallout('વક્રતા કેન્દ્ર (C₁)', c1x, cy - 8, c1x - 20, cy - 52, '#f472b6', 12);
+          drawCallout('વક્રતા કેન્દ્ર (C₂)', c2x, cy - 8, c2x + 20, cy - 52, '#c084fc', 12);
+        }
       }
 
       // 6. Radius of Curvature (-R1 and +R2) Measurement Lines
@@ -1060,6 +1086,15 @@
         if (lensType === 'concave' && (currentStep === 4 || currentStep === 5)) {
           drawPillLabel('(આભાસી મુખ્ય કેન્દ્ર)', f1x - 16, cy + 41, '#fde68a', 'rgba(5,10,18,0.94)', 11.5);
         }
+
+        // Explicit Name Callout for Step 5 (મુખ્ય કેન્દ્ર) in clear open space above rays
+        if (currentStep === 4 && t > 0.5) {
+          if (lensType === 'convex') {
+            drawCallout('મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, f2x + 56, cy - 88, '#fbbf24', 12);
+          } else {
+            drawCallout('મુખ્ય કેન્દ્ર (F₁)', f1x, cy - 8, f1x - 58, cy - 88, '#fbbf24', 12);
+          }
+        }
         ctx.restore();
       }
 
@@ -1073,6 +1108,14 @@
         rayHeights.forEach(h => {
           drawParallelRefractedRay(cx, cy, f1x, f2x, h, aberrationShift, t);
         });
+
+        // Explicit Ray Name Callout for Step 7 (પેરેક્સિઅલ / માર્જિનલ કિરણો)
+        if (currentStep === 6 && t > 0.35) {
+          const rayLabel = paraxialHeight <= 42 ? 'પેરેક્સિઅલ કિરણો' : (paraxialHeight <= 80 ? 'મધ્યમ કિરણો' : 'માર્જિનલ કિરણો');
+          const rayColor = paraxialHeight <= 42 ? '#34d399' : (paraxialHeight <= 80 ? '#fbbf24' : '#f87171');
+          const labelY = Math.max(30, cy - paraxialHeight - 22);
+          drawPillLabel(rayLabel, 155, labelY, rayColor, 'rgba(5,10,18,0.94)', 12);
+        }
 
         if (currentStep === 6 && aberrationShift > 4 && t > 0.7) {
           const actualFx = lensType === 'convex' ? f2x - aberrationShift : f1x + aberrationShift;
@@ -1163,6 +1206,11 @@
       ctx.fill();
 
       drawPillLabel('O', cx, cy + 21, '#38bdf8', 'rgba(5,10,18,0.94)', 13.5);
+
+      // Explicit Name Callout for Step 1 (પ્રકાશીય કેન્દ્ર)
+      if (currentStep === 0 && t > 0.45) {
+        drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 102, '#38bdf8', 12.5);
+      }
       ctx.restore();
 
       // Thin lens note at bottom right for ray diagrams
