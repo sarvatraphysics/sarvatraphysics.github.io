@@ -552,7 +552,6 @@
     function setupCrispCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
       const displayW = Math.max(260, Math.floor(rect.width || LOGICAL_W));
-      const displayH = Math.round(displayW * (LOGICAL_H / LOGICAL_W));
       const dpr = Math.max(window.devicePixelRatio || 1, 2.5);
 
       const targetW = Math.round(LOGICAL_W * dpr);
@@ -847,19 +846,28 @@
       const f1x = cx - f;        // 257.5
       const f2x = cx + f;        // 422.5
 
-      // Exact geometric lens surfaces touching the spheres
-      const convexHalfThick = 16;
-      const sphere1CenterX = cx - R + convexHalfThick;
-      const sphere2CenterX = cx + R - convexHalfThick;
-      const intersectDx = (sphere2CenterX - sphere1CenterX) / 2;
-      const lensHalfHeight = Math.sqrt(R * R - intersectDx * intersectDx);
-      const alphaMax = Math.asin(lensHalfHeight / R);
+      // Dynamic Lens Aperture Scaling so marginal rays never overshoot the lens
+      const defaultConvexHalfH = 71;
+      const defaultConcaveHalfH = 96;
+      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 20) : 0;
 
+      const lensHalfHeight = (currentStep === 6)
+        ? Math.max(defaultConvexHalfH, Math.min(135, requiredHalfH))
+        : defaultConvexHalfH;
+
+      // Keep sphere centers fixed at C1/C2 equivalent and compute exact arc geometry for dynamic aperture
+      const intersectDx = Math.sqrt(Math.max(100, R * R - lensHalfHeight * lensHalfHeight));
+      const sphere1CenterX = cx - intersectDx;
+      const sphere2CenterX = cx + intersectDx;
+      const alphaMax = Math.asin(Math.min(0.95, lensHalfHeight / R));
+
+      const concHalfHeight = (currentStep === 6)
+        ? Math.max(defaultConcaveHalfH, Math.min(135, requiredHalfH))
+        : defaultConcaveHalfH;
       const concaveHalfThick = 8;
       const concSphere1X = cx - R - concaveHalfThick;
       const concSphere2X = cx + R + concaveHalfThick;
-      const concHalfHeight = 96;
-      const concAlphaMax = Math.asin(concHalfHeight / R);
+      const concAlphaMax = Math.asin(Math.min(0.95, concHalfHeight / R));
 
       // 1. Principal Axis
       const isAxisHighlighted = (currentStep === 2);
@@ -914,7 +922,7 @@
 
       // 3. Draw Glass Lens Body
       ctx.save();
-      const grad = ctx.createLinearGradient(cx - 25, cy, cx + 25, cy);
+      const grad = ctx.createLinearGradient(cx - 45, cy, cx + 45, cy);
       grad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
       grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.14)');
       grad.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
