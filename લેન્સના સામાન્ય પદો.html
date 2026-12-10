@@ -508,7 +508,7 @@
             </div>
             <div class="slider-row">
               <span>નજીક (પેરેક્સિઅલ)</span>
-              <input type="range" id="paraxialRange" min="18" max="115" value="28">
+              <input type="range" id="paraxialRange" min="16" max="110" value="24">
               <span>દૂર (માર્જિનલ)</span>
             </div>
           </div>
@@ -578,7 +578,7 @@
     let currentStep = 0; // 0 to 8 (8 is Complete Summary)
     let animProgress = 0;
     let animReq = null;
-    let paraxialHeight = 28;
+    let paraxialHeight = 24;
     let incidentAngleDeg = 12;
 
     const stepsData = [
@@ -730,10 +730,10 @@
     function updateParaxial(val) {
       paraxialHeight = parseInt(val, 10);
       const label = document.getElementById('paraxialVal');
-      if (paraxialHeight <= 42) {
+      if (paraxialHeight <= 40) {
         label.textContent = 'પેરેક્સિઅલ (નજીક)';
         label.style.color = '#34d399';
-      } else if (paraxialHeight <= 80) {
+      } else if (paraxialHeight <= 76) {
         label.textContent = 'મધ્યમ અંતર';
         label.style.color = '#fbbf24';
       } else {
@@ -889,37 +889,60 @@
       drawGrid();
 
       const cx = LOGICAL_W / 2;   // 340
-      const cy = 205;            // Principal axis Y
-      const R = 118;             // Compact Radius of Curvature so imaginary spheres fit nicely inside canvas
-      const f = 59;              // Focal length = R / 2
-      const c1x = cx - R;        // 222
-      const c2x = cx + R;        // 458
-      const f1x = cx - f;        // 281
-      const f2x = cx + f;        // 399
+      const cy = 200;            // Principal axis Y
 
-      // Thin Lens Aperture Scaling: keeps lens slender (half-thickness <= 15px) even when tall for marginal rays
-      const defaultConvexHalfH = 66;
-      const defaultConcaveHalfH = 84;
-      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 16) : 0;
+      // True Proportional Sphere Radius R = 96px so both spheres fit compactly inside canvas
+      // and C1, C2 match the exact geometric centers of the spheres!
+      const R = 96;
+      const f = R / 2;           // 48px
+      const c1x = cx - R;        // 244 (Left Sphere Center)
+      const c2x = cx + R;        // 436 (Right Sphere Center)
+      const f1x = cx - f;        // 292
+      const f2x = cx + f;        // 388
+
+      // Exact geometric parameters matching C1 and C2
+      // For Step 6 (Paraxial/Marginal rays), scale lens aperture smoothly while keeping thin lens profile
+      const defaultConvexHalfH = 52;
+      const defaultConcaveHalfH = 62;
+      const requiredHalfH = (currentStep === 6) ? (paraxialHeight + 14) : 0;
 
       const lensHalfHeight = (currentStep === 6)
-        ? Math.max(defaultConvexHalfH, Math.min(132, requiredHalfH))
+        ? Math.max(defaultConvexHalfH, Math.min(126, requiredHalfH))
         : defaultConvexHalfH;
 
-      const maxThinHalfThick = 15;
-      const rDrawConvex = Math.max(R, (lensHalfHeight * lensHalfHeight + maxThinHalfThick * maxThinHalfThick) / (2 * maxThinHalfThick));
-      const intersectDx = rDrawConvex - maxThinHalfThick;
-      const sphere1CenterX = cx - intersectDx;
-      const sphere2CenterX = cx + intersectDx;
-      const alphaMax = Math.asin(Math.min(0.95, lensHalfHeight / rDrawConvex));
+      let rDrawConvex, sphere1CenterX, sphere2CenterX;
+      if (currentStep === 6 && lensHalfHeight > defaultConvexHalfH) {
+        const maxThinHalfThick = 15;
+        rDrawConvex = (lensHalfHeight * lensHalfHeight + maxThinHalfThick * maxThinHalfThick) / (2 * maxThinHalfThick);
+        const dx = rDrawConvex - maxThinHalfThick;
+        sphere1CenterX = cx - dx;
+        sphere2CenterX = cx + dx;
+      } else {
+        // Exact match with C1 (cx - R) and C2 (cx + R)
+        rDrawConvex = R;
+        sphere1CenterX = c1x;
+        sphere2CenterX = c2x;
+      }
+      const intersectDx = (sphere2CenterX - sphere1CenterX) / 2;
+      const actualConvexHalfH = Math.sqrt(Math.max(100, rDrawConvex * rDrawConvex - intersectDx * intersectDx));
+      const alphaMax = Math.asin(Math.min(0.95, actualConvexHalfH / rDrawConvex));
 
       const concHalfHeight = (currentStep === 6)
-        ? Math.max(defaultConcaveHalfH, Math.min(132, requiredHalfH))
+        ? Math.max(defaultConcaveHalfH, Math.min(126, requiredHalfH))
         : defaultConcaveHalfH;
-      const rDrawConcave = Math.max(R, (concHalfHeight * concHalfHeight) / 34);
-      const concaveHalfThick = 6;
-      const concSphere1X = cx - rDrawConcave - concaveHalfThick;
-      const concSphere2X = cx + rDrawConcave + concaveHalfThick;
+
+      let rDrawConcave, concSphere1X, concSphere2X;
+      const concaveHalfThick = 5;
+      if (currentStep === 6 && concHalfHeight > defaultConcaveHalfH) {
+        rDrawConcave = (concHalfHeight * concHalfHeight) / 30;
+        concSphere1X = cx - rDrawConcave - concaveHalfThick;
+        concSphere2X = cx + rDrawConcave + concaveHalfThick;
+      } else {
+        // Exact match with C1 (cx - R) and C2 (cx + R)
+        rDrawConcave = R;
+        concSphere1X = c1x;
+        concSphere2X = c2x;
+      }
       const concAlphaMax = Math.asin(Math.min(0.95, concHalfHeight / rDrawConcave));
 
       // 1. Principal Axis
@@ -942,9 +965,9 @@
       }
       ctx.restore();
 
-      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8) — Compact & cleanly aligned with lens surfaces
+      // 2. Imaginary Spheres (Step 1, Step 3, Summary 8) — Compact (R = 96px) & centered at C1, C2
       if (currentStep === 1 || currentStep === 3 || currentStep === 8) {
-        const sphereAlpha = currentStep === 8 ? 0.35 : 0.78 * t;
+        const sphereAlpha = currentStep === 8 ? 0.35 : 0.82 * t;
         ctx.save();
         ctx.setLineDash([5, 5]);
         ctx.lineWidth = 1.9;
@@ -975,7 +998,7 @@
 
       // 3. Draw Glass Lens Body
       ctx.save();
-      const grad = ctx.createLinearGradient(cx - 25, cy, cx + 25, cy);
+      const grad = ctx.createLinearGradient(cx - 22, cy, cx + 22, cy);
       grad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
       grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.14)');
       grad.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
@@ -1002,14 +1025,14 @@
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = 'rgba(180, 198, 220, 0.55)';
       ctx.lineWidth = 1.4;
-      const vHalf = lensType === 'convex' ? lensHalfHeight : concHalfHeight;
+      const vHalf = lensType === 'convex' ? actualConvexHalfH : concHalfHeight;
       ctx.beginPath();
       ctx.moveTo(cx, cy - vHalf);
       ctx.lineTo(cx, cy + vHalf);
       ctx.stroke();
       ctx.restore();
 
-      // 4. Dashed lines from C1 and C2 to Optical Centre O (Step 1)
+      // 4. Dashed Radius Lines from C1 & C2 to O (Step 1) and to Sphere Surface (Step 3)
       if (currentStep === 1) {
         ctx.save();
         ctx.setLineDash([5, 5]);
@@ -1026,6 +1049,52 @@
         ctx.moveTo(c2x, cy);
         ctx.lineTo(c2x - (c2x - cx) * t, cy);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      if (currentStep === 3 && t > 0.3) {
+        // Show angled dashed radius lines from C1 and C2 to the curved lens surface so R is visually unmistakable
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.8;
+        const surfAngle = 0.34; // ~19.5 deg inside lens aperture
+
+        if (lensType === 'convex') {
+          // C1 (left center) -> right curved surface
+          const sx1 = c1x + R * Math.cos(-surfAngle);
+          const sy1 = cy + R * Math.sin(-surfAngle);
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.75)';
+          ctx.beginPath();
+          ctx.moveTo(c1x, cy);
+          ctx.lineTo(c1x + (sx1 - c1x) * t, cy + (sy1 - cy) * t);
+          ctx.stroke();
+
+          // C2 (right center) -> left curved surface
+          const sx2 = c2x + R * Math.cos(Math.PI + surfAngle);
+          const sy2 = cy + R * Math.sin(Math.PI + surfAngle);
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.75)';
+          ctx.beginPath();
+          ctx.moveTo(c2x, cy);
+          ctx.lineTo(c2x + (sx2 - c2x) * t, cy + (sy2 - cy) * t);
+          ctx.stroke();
+        } else {
+          // Concave: C1 -> left inner surface, C2 -> right inner surface
+          const sx1 = c1x + R * Math.cos(-surfAngle);
+          const sy1 = cy + R * Math.sin(-surfAngle);
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.75)';
+          ctx.beginPath();
+          ctx.moveTo(c1x, cy);
+          ctx.lineTo(c1x + (sx1 - c1x) * t, cy + (sy1 - cy) * t);
+          ctx.stroke();
+
+          const sx2 = c2x + R * Math.cos(Math.PI + surfAngle);
+          const sy2 = cy + R * Math.sin(Math.PI + surfAngle);
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.75)';
+          ctx.beginPath();
+          ctx.moveTo(c2x, cy);
+          ctx.lineTo(c2x + (sx2 - c2x) * t, cy + (sy2 - cy) * t);
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
@@ -1055,16 +1124,16 @@
         drawPillLabel('C₂', c2x, cy + 21, '#c084fc', 'rgba(5,10,18,0.92)', 13.5);
         ctx.restore();
 
-        // Explicit Name Callout for Step 2 (વક્રતા કેન્દ્ર)
+        // Explicit Name Callout for Step 2 (વક્રતા કેન્દ્ર) outside the compact spheres
         if (currentStep === 1 && t > 0.2) {
-          drawCallout('વક્રતા કેન્દ્ર (C₁)', c1x, cy - 8, c1x - 24, cy - 48, '#f472b6', 12);
-          drawCallout('વક્રતા કેન્દ્ર (C₂)', c2x, cy - 8, c2x + 24, cy - 48, '#c084fc', 12);
+          drawCallout('વક્રતા કેન્દ્ર (C₁)', c1x, cy - 8, c1x - 102, cy - 58, '#f472b6', 12);
+          drawCallout('વક્રતા કેન્દ્ર (C₂)', c2x, cy - 8, c2x + 102, cy - 58, '#c084fc', 12);
         }
       }
 
-      // 6. Radius of Curvature (-R1 and +R2) Measurement Lines
+      // 6. Radius of Curvature (-R1 and +R2) Measurement Lines cleanly below the compact spheres
       if (currentStep === 3 || currentStep === 8) {
-        const dimY = currentStep === 8 ? cy + 125 : cy + 115;
+        const dimY = currentStep === 8 ? cy + 132 : cy + 116;
         ctx.save();
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = 'rgba(180, 198, 220, 0.55)';
@@ -1082,7 +1151,7 @@
         if (Math.abs(cx - leftEnd) > 15) {
           drawDoubleArrowLine(cx - 3, dimY, leftEnd + 3, dimY, '#f472b6');
           if (t > 0.4) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (-R₁)', (cx + c1x) / 2 - 12, dimY + 21, '#f472b6', 'rgba(5,10,18,0.94)', 12);
+            drawPillLabel('વક્રતા ત્રિજ્યા (-R₁)', (cx + c1x) / 2 - 22, dimY + 21, '#f472b6', 'rgba(5,10,18,0.94)', 12);
           }
         }
 
@@ -1090,7 +1159,7 @@
         if (Math.abs(rightEnd - cx) > 15) {
           drawDoubleArrowLine(cx + 3, dimY, rightEnd - 3, dimY, '#c084fc');
           if (t > 0.4) {
-            drawPillLabel('વક્રતા ત્રિજ્યા (+R₂)', (cx + c2x) / 2 + 12, dimY + 21, '#c084fc', 'rgba(5,10,18,0.94)', 12);
+            drawPillLabel('વક્રતા ત્રિજ્યા (+R₂)', (cx + c2x) / 2 + 22, dimY + 21, '#c084fc', 'rgba(5,10,18,0.94)', 12);
           }
         }
       }
@@ -1119,16 +1188,16 @@
 
         // Explicit Name Callouts for BOTH Principal Foci (F1 and F2) in Step 5
         if (currentStep === 4 && t > 0.25) {
-          drawCallout('પ્રથમ મુખ્ય કેન્દ્ર (F₁)', f1x, cy - 8, f1x - 62, cy - 88, '#fbbf24', 11.5);
-          drawCallout('દ્વિતીય મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, f2x + 66, cy - 88, '#fbbf24', 11.5);
+          drawCallout('પ્રથમ મુખ્ય કેન્દ્ર (F₁)', f1x, cy - 8, f1x - 68, cy - 86, '#fbbf24', 11.5);
+          drawCallout('દ્વિતીય મુખ્ય કેન્દ્ર (F₂)', f2x, cy - 8, f2x + 72, cy - 86, '#fbbf24', 11.5);
         }
         ctx.restore();
       }
 
       if (currentStep === 4 || currentStep === 5 || currentStep === 6 || currentStep === 8) {
-        const rayHeights = currentStep === 6 ? [-paraxialHeight, paraxialHeight] : [-48, 48];
-        const aberrationShift = (currentStep === 6 && paraxialHeight > 45)
-          ? ((paraxialHeight - 45) / 70) * 16
+        const rayHeights = currentStep === 6 ? [-paraxialHeight, paraxialHeight] : [-42, 42];
+        const aberrationShift = (currentStep === 6 && paraxialHeight > 40)
+          ? ((paraxialHeight - 40) / 70) * 14
           : 0;
 
         rayHeights.forEach(h => {
@@ -1136,8 +1205,8 @@
         });
 
         if (currentStep === 6 && t > 0.25) {
-          const rayLabel = paraxialHeight <= 42 ? 'પેરેક્સિઅલ કિરણો' : (paraxialHeight <= 80 ? 'મધ્યમ કિરણો' : 'માર્જિનલ કિરણો');
-          const rayColor = paraxialHeight <= 42 ? '#34d399' : (paraxialHeight <= 80 ? '#fbbf24' : '#f87171');
+          const rayLabel = paraxialHeight <= 40 ? 'પેરેક્સિઅલ કિરણો' : (paraxialHeight <= 76 ? 'મધ્યમ કિરણો' : 'માર્જિનલ કિરણો');
+          const rayColor = paraxialHeight <= 40 ? '#34d399' : (paraxialHeight <= 76 ? '#fbbf24' : '#f87171');
           const labelY = Math.max(30, cy - paraxialHeight - 22);
           drawPillLabel(rayLabel, 155, labelY, rayColor, 'rgba(5,10,18,0.94)', 12);
         }
@@ -1156,7 +1225,7 @@
 
       // 8. Focal Length (-f1 and +f2) Horizontal Measurement Arrows
       if (currentStep === 5 || currentStep === 8) {
-        const fDimY = currentStep === 8 ? cy + 82 : cy + 92;
+        const fDimY = currentStep === 8 ? cy + 84 : cy + 92;
         ctx.save();
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
@@ -1234,7 +1303,7 @@
       drawPillLabel('O', cx, cy + 21, '#38bdf8', 'rgba(5,10,18,0.94)', 13.5);
 
       if (currentStep === 0) {
-        drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 98, '#38bdf8', 12.5);
+        drawCallout('પ્રકાશીય કેન્દ્ર (O)', cx, cy - 8, cx, cy - 92, '#38bdf8', 12.5);
       }
       ctx.restore();
 
@@ -1334,7 +1403,7 @@
       const planeX = lensType === 'convex' ? f2x : f1x;
       const fPrimeY = cy + (planeX - cx) * slope;
 
-      const hitOffsets = [-52, 0, 52];
+      const hitOffsets = [-46, 0, 46];
       const startX = 65;
 
       hitOffsets.forEach((offsetY, idx) => {
