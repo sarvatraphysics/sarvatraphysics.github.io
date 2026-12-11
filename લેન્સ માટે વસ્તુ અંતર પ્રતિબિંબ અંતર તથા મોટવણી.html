@@ -4,16 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>સર્વત્ર ફિઝિક્સ – ઇન્ટરેક્ટિવ લેન્સ સિમ્યુલેશન (NCERT)</title>
-  <!-- Google Fonts for Gujarati -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- React & ReactDOM CDN -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <!-- Babel Standalone for JSX -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     body {
@@ -27,20 +23,20 @@
   <script type="text/babel">
     const { useState, useRef, useMemo, useEffect } = React;
 
-    const MIN_U = -100; // cm (ડાબી બાજુ મહત્તમ અંતર)
-    const MAX_U = -2.5; // cm (લેન્સની સપાટીની બહાર લઘુત્તમ અંતર)
+    const MIN_U = -100; // cm
+    const MAX_U = -2.5; // cm
     const MIN_H = 1.0;  // cm
-    const MAX_H = 10.0; // cm (લેન્સના દર્શક છિદ્ર 11.5 cm ની અંદર)
-    const LENS_HALF_HEIGHT_CM = 11.5; // cm (સ્થિર દર્શક છિદ્ર)
+    const MAX_H = 12.0; // cm (લેન્સના દર્શક છિદ્રની અંદર)
+    const LENS_HALF_HEIGHT_CM = 20.0; // cm (મોટી અને સ્પષ્ટ લેન્સ સાઈઝ)
     const MAX_F = 40;
     const MIN_F = 5;
 
-    // સ્થિર સ્કેલ કેનવાસ (Fixed-Scale Canvas)
+    // સ્થિર સ્કેલ કેનવાસ (મોટા લેન્સ અને દૂરના વસ્તુ અંતર બંને માટે સંતુલિત)
     const SVG_W = 880;
     const SVG_H = 420;
-    const ORIGIN_X = 460;
+    const ORIGIN_X = 520;
     const ORIGIN_Y = 215;
-    const PX_PER_CM = 10.2;
+    const PX_PER_CM = 6.2;
 
     // ધીમી અને શાંત એનિમેશન ઝડપ
     const INCIDENT_SPEED = 0.42;
@@ -159,22 +155,13 @@
       };
     }
 
-    /**
-     * કિરણોની ભૌમિતિક ગણતરી:
-     * - બહિર્ગોળ લેન્સ માટે કિરણ 2:
-     *   વસ્તુ A(u, h) માંથી નીકળી પ્રથમ મુખ્ય કેન્દ્ર F₁(-absF, 0) માંથી પસાર થતી રેખા:
-     *   ઢાળ m = (0 - h) / (-absF - u) = -h / (-absF - u) = h / (u + absF).
-     *   જ્યારે u < -absF હોય ત્યારે (u + absF) < 0, તેથી x = 0 આગળ:
-     *   y(0) = h + m * (0 - u) = h - (h * u) / (u + absF) = (h * absF) / (u + absF) < 0 (મુખ્ય અક્ષની નીચે).
-     *   લેન્સ પર આપાત થયા બાદ કિરણ વક્રીભવન પામીને મુખ્ય અક્ષને સમાંતર (y = hitY2, જે ઋણ/નીચે છે) આગળ વધે છે!
-     */
     function buildPrincipalRays(lensType, physics, u, h) {
       const f = physics.f;
       const absF = Math.abs(f);
       const rays = [];
 
       if (physics.isInfiniteObject) {
-        const heights = [6.5, 0, -6.5];
+        const heights = [8.5, 0, -8.5];
         const colors = ["#dc2626", "#2563eb", "#059669"];
         const titles = [
           "કિરણ 1: મુખ્ય અક્ષને સમાંતર (ઉપર)",
@@ -182,18 +169,18 @@
           "કિરણ 3: મુખ્ય અક્ષને સમાંતર (નીચે)",
         ];
         heights.forEach((yStart, idx) => {
-          const startPt = { x: -72, y: yStart };
+          const startPt = { x: -100, y: yStart };
           const hitPt = { x: 0, y: yStart };
           let endPt;
           let virtualExt = null;
 
           if (lensType === "convex") {
             const slope = (0 - yStart) / absF;
-            const xEnd = 78;
+            const xEnd = 85;
             endPt = { x: xEnd, y: yStart + slope * xEnd };
           } else {
             const slope = (yStart - 0) / (0 - -absF);
-            const xEnd = 78;
+            const xEnd = 85;
             endPt = { x: xEnd, y: yStart + slope * xEnd };
             virtualExt = { from: { x: -absF, y: 0 }, to: hitPt };
           }
@@ -222,14 +209,14 @@
 
       if (lensType === "convex") {
         const slope1 = (0 - h) / absF;
-        const xEnd1 = 78;
+        const xEnd1 = 85;
         end1 = { x: xEnd1, y: h + slope1 * xEnd1 };
         if (!physics.isReal && Number.isFinite(physics.v)) {
           ext1 = { from: { x: physics.v, y: physics.hPrime }, to: hit1 };
         }
       } else {
         const slope1 = (h - 0) / (0 - -absF);
-        const xEnd1 = 78;
+        const xEnd1 = 85;
         end1 = { x: xEnd1, y: h + slope1 * xEnd1 };
         if (Number.isFinite(physics.v)) {
           ext1 = { from: { x: physics.v, y: physics.hPrime }, to: hit1 };
@@ -260,8 +247,6 @@
         let passThroughPt = null;
 
         if (lensType === "convex") {
-          // A(u, h) થી F₁(-absF, 0) માંથી પસાર થતી સીધી રેખા:
-          // x = 0 પર y(0) = (h * absF) / (u + absF)  (જ્યાં u < -absF હોવાથી y(0) < 0 એટલે કે મુખ્ય અક્ષની નીચે)
           const denomF1 = u + absF;
           hitY2 = denomF1 < -0.01 ? (h * absF) / denomF1 : -LENS_HALF_HEIGHT_CM * 2;
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
@@ -269,11 +254,10 @@
           passThroughPt = { x: -absF, y: 0 };
 
           if (outOfAperture) {
-            const xEnd2 = 78;
+            const xEnd2 = 85;
             end2 = { x: xEnd2, y: h + slope2 * (xEnd2 - u) };
           } else {
-            // લેન્સ પર નીચેના ભાગમાં આપાત થયા બાદ મુખ્ય અક્ષની નીચે મુખ્ય અક્ષને સમાંતર (y = hitY2) આગળ વધે છે
-            end2 = { x: 78, y: hitY2 };
+            end2 = { x: 85, y: hitY2 };
             if (!physics.isReal && Number.isFinite(physics.v)) {
               ext2 = { from: { x: physics.v, y: physics.hPrime }, to: { x: 0, y: hitY2 } };
             }
@@ -284,10 +268,10 @@
           const slope2 = (0 - h) / (absF - u);
 
           if (outOfAperture) {
-            const xEnd2 = 78;
+            const xEnd2 = 85;
             end2 = { x: xEnd2, y: h + slope2 * (xEnd2 - u) };
           } else {
-            end2 = { x: 78, y: hitY2 };
+            end2 = { x: 85, y: hitY2 };
             if (Number.isFinite(physics.v)) {
               ext2 = { from: { x: physics.v, y: hitY2 }, to: { x: 0, y: hitY2 } };
             }
@@ -310,7 +294,7 @@
       // કિરણ 3: ઓપ્ટિકલ સેન્ટર O(0, 0) માંથી પસાર થતું કિરણ (લીલો)
       const slope3 = (0 - h) / (0 - u);
       const hit3 = { x: 0, y: 0 };
-      const xEnd3 = 78;
+      const xEnd3 = 85;
       const end3 = { x: xEnd3, y: slope3 * xEnd3 };
       let ext3 = null;
       if (!physics.isReal && Number.isFinite(physics.v)) {
@@ -615,11 +599,10 @@
             </div>
           </header>
 
-          {/* Main Split Layout: Simulation + Live Calculations on Left, Scrollable Controls on Right */}
+          {/* Main Split Layout */}
           <main className="max-w-[1440px] mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-            {/* LEFT COLUMN: Calculations Card at Top + Fixed-Scale SVG Canvas (Single-Screen View) */}
+            {/* LEFT COLUMN: Calculations Card at Top + Fixed-Scale SVG Canvas */}
             <section className="lg:col-span-8 flex flex-col gap-2">
-              {/* Live Calculations Card right above Canvas so both are visible together on screen */}
               <div className="bg-white rounded-xl border border-slate-200 p-2.5 shadow-xs space-y-1.5">
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
                   <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
@@ -631,7 +614,7 @@
                   <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
                     <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબનું સ્થાન (v)</div>
                     <div className="text-sm font-bold text-indigo-700">
-                      {Number.isFinite(physics.v) ? `${formatSigned(physics.v, 2)} cm` : "∞"}
+                      {hasFiniteImg ? (Number.isFinite(physics.v) ? `${formatSigned(physics.v, 2)} cm` : "∞") : "—"}
                     </div>
                   </div>
                   <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
@@ -645,13 +628,13 @@
                   <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
                     <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબ ઊંચાઈ (h&apos;)</div>
                     <div className="text-sm font-bold text-purple-700">
-                      {Number.isFinite(physics.hPrime) ? `${formatSigned(physics.hPrime, 2)} cm` : "∞"}
+                      {hasFiniteImg ? (Number.isFinite(physics.hPrime) ? `${formatSigned(physics.hPrime, 2)} cm` : "∞") : "—"}
                     </div>
                   </div>
                   <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
                     <div className="text-[11px] text-slate-500 font-semibold">મોટાવણી (m)</div>
                     <div className="text-sm font-bold text-emerald-700">
-                      {Number.isFinite(physics.m) ? formatSigned(physics.m, 2) : "∞"}
+                      {hasFiniteImg ? (Number.isFinite(physics.m) ? formatSigned(physics.m, 2) : "∞") : "—"}
                     </div>
                   </div>
                 </div>
@@ -659,15 +642,15 @@
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
                   <div>
                     <span className="text-slate-500 font-semibold">પ્રતિબિંબનો પ્રકાર અને દિશા: </span>
-                    <span className="font-bold text-indigo-900">{physics.natureText}</span>
+                    <span className="font-bold text-indigo-900">{hasFiniteImg ? physics.natureText : "—"}</span>
                   </div>
                   <div>
                     <span className="text-slate-500 font-semibold">પ્રતિબિંબનું કદ: </span>
-                    <span className="font-bold text-slate-900">{physics.sizeText}</span>
+                    <span className="font-bold text-slate-900">{hasFiniteImg ? physics.sizeText : "—"}</span>
                   </div>
                   <div>
                     <span className="text-slate-500 font-semibold">સ્થાન: </span>
-                    <span className="font-bold text-slate-900">{physics.positionText}</span>
+                    <span className="font-bold text-slate-900">{hasFiniteImg ? physics.positionText : "—"}</span>
                   </div>
                 </div>
               </div>
@@ -684,9 +667,9 @@
                   onPointerCancel={handleSvgPointerUp}
                 >
                   <defs>
-                    <pattern id="gridPattern" width={PX_PER_CM * 5} height={PX_PER_CM * 5} patternUnits="userSpaceOnUse">
+                    <pattern id="gridPattern" width={PX_PER_CM * 10} height={PX_PER_CM * 10} patternUnits="userSpaceOnUse">
                       <path
-                        d={`M ${PX_PER_CM * 5} 0 L 0 0 0 ${PX_PER_CM * 5}`}
+                        d={`M ${PX_PER_CM * 10} 0 L 0 0 0 ${PX_PER_CM * 10}`}
                         fill="none"
                         stroke="#f1f5f9"
                         strokeWidth="1"
@@ -707,23 +690,23 @@
 
                   {/* Principal Axis */}
                   <line
-                    x1="20"
+                    x1="16"
                     y1={ORIGIN_Y}
-                    x2={SVG_W - 20}
+                    x2={SVG_W - 16}
                     y2={ORIGIN_Y}
                     stroke="#334155"
                     strokeWidth="2"
                   />
-                  <text x={SVG_W - 24} y={ORIGIN_Y - 8} textAnchor="end" fontSize="12" fontWeight="700" fill="#334155">
+                  <text x={SVG_W - 20} y={ORIGIN_Y - 8} textAnchor="end" fontSize="12" fontWeight="700" fill="#334155">
                     મુખ્ય અક્ષ
                   </text>
 
                   {/* Lens Vertical Optical Plane */}
                   <line
                     x1={ORIGIN_X}
-                    y1={lensTopY - 12}
+                    y1={lensTopY - 10}
                     x2={ORIGIN_X}
-                    y2={lensBotY + 12}
+                    y2={lensBotY + 10}
                     stroke="#94a3b8"
                     strokeWidth="1.2"
                     strokeDasharray="4 4"
@@ -733,25 +716,25 @@
                   {lensType === "convex" ? (
                     <path
                       d={`M ${ORIGIN_X} ${lensTopY}
-                          Q ${ORIGIN_X + 22} ${ORIGIN_Y} ${ORIGIN_X} ${lensBotY}
-                          Q ${ORIGIN_X - 22} ${ORIGIN_Y} ${ORIGIN_X} ${lensTopY} Z`}
+                          Q ${ORIGIN_X + 18} ${ORIGIN_Y} ${ORIGIN_X} ${lensBotY}
+                          Q ${ORIGIN_X - 18} ${ORIGIN_Y} ${ORIGIN_X} ${lensTopY} Z`}
                       fill="rgba(56, 189, 248, 0.18)"
                       stroke="#0284c7"
                       strokeWidth="2.4"
                     />
                   ) : (
                     <path
-                      d={`M ${ORIGIN_X - 14} ${lensTopY}
-                          Q ${ORIGIN_X + 4} ${ORIGIN_Y} ${ORIGIN_X - 14} ${lensBotY}
-                          L ${ORIGIN_X + 14} ${lensBotY}
-                          Q ${ORIGIN_X - 4} ${ORIGIN_Y} ${ORIGIN_X + 14} ${lensTopY} Z`}
+                      d={`M ${ORIGIN_X - 12} ${lensTopY}
+                          Q ${ORIGIN_X + 3} ${ORIGIN_Y} ${ORIGIN_X - 12} ${lensBotY}
+                          L ${ORIGIN_X + 12} ${lensBotY}
+                          Q ${ORIGIN_X - 3} ${ORIGIN_Y} ${ORIGIN_X + 12} ${lensTopY} Z`}
                       fill="rgba(56, 189, 248, 0.18)"
                       stroke="#0284c7"
                       strokeWidth="2.4"
                     />
                   )}
 
-                  <text x={ORIGIN_X} y={lensTopY - 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#0369a1">
+                  <text x={ORIGIN_X} y={lensTopY - 14} textAnchor="middle" fontSize="13" fontWeight="700" fill="#0369a1">
                     {lensType === "convex" ? "બહિર્ગોળ લેન્સ" : "અંતર્ગોળ લેન્સ"}
                   </text>
 
@@ -768,10 +751,10 @@
                     { x: twoF1X, label: "2F₁" },
                     { x: twoF2X, label: "2F₂" },
                   ].map((pt) => {
-                    if (pt.x < 25 || pt.x > SVG_W - 25) return null;
+                    if (pt.x < 16 || pt.x > SVG_W - 16) return null;
                     return (
                       <g key={pt.label}>
-                        <circle cx={pt.x} cy={ORIGIN_Y} r="3.5" fill="#1e293b" />
+                        <circle cx={pt.x} cy={ORIGIN_Y} r="3.2" fill="#1e293b" />
                         <line x1={pt.x} y1={ORIGIN_Y - 5} x2={pt.x} y2={ORIGIN_Y + 5} stroke="#1e293b" strokeWidth="1.5" />
                         <text x={pt.x} y={ORIGIN_Y + 17} textAnchor="middle" fontSize="12" fontWeight="700" fill="#1e293b">
                           {pt.label}
@@ -790,25 +773,25 @@
                         x1={objX}
                         y1={objBaseY}
                         x2={objX}
-                        y2={objTipY + 8}
+                        y2={objTipY + 7}
                         stroke="#d97706"
-                        strokeWidth="4.5"
+                        strokeWidth="4.2"
                         strokeLinecap="round"
                       />
                       <polygon
-                        points={`${objX},${objTipY} ${objX - 5.5},${objTipY + 9} ${objX + 5.5},${objTipY + 9}`}
+                        points={`${objX},${objTipY} ${objX - 5.5},${objTipY + 8.5} ${objX + 5.5},${objTipY + 8.5}`}
                         fill="#d97706"
                       />
 
-                      <text x={objX - 10} y={objTipY + 4} textAnchor="end" fontSize="14" fontWeight="800" fill="#b45309">
+                      <text x={objX - 8} y={objTipY + 4} textAnchor="end" fontSize="13.5" fontWeight="800" fill="#b45309">
                         A
                       </text>
-                      <text x={objX - 10} y={objBaseY + 15} textAnchor="end" fontSize="14" fontWeight="800" fill="#b45309">
+                      <text x={objX - 8} y={objBaseY + 15} textAnchor="end" fontSize="13.5" fontWeight="800" fill="#b45309">
                         B
                       </text>
 
-                      <rect x={objX - 34} y={objTipY - 26} width="68" height="19" rx="4" fill="#fef3c7" stroke="#f59e0b" strokeWidth="1" />
-                      <text x={objX} y={objTipY - 13} textAnchor="middle" fontSize="11" fontWeight="700" fill="#92400e">
+                      <rect x={objX - 33} y={objTipY - 25} width="66" height="18" rx="4" fill="#fef3c7" stroke="#f59e0b" strokeWidth="1" />
+                      <text x={objX} y={objTipY - 12} textAnchor="middle" fontSize="11" fontWeight="700" fill="#92400e">
                         વસ્તુ (AB)
                       </text>
 
@@ -816,12 +799,12 @@
                         <circle
                           cx={objX}
                           cy={objTipY}
-                          r="8"
+                          r="7.5"
                           fill="#ffffff"
                           stroke="#d97706"
-                          strokeWidth="2.5"
+                          strokeWidth="2.4"
                         />
-                        <circle cx={objX} cy={objTipY} r="2.5" fill="#d97706" />
+                        <circle cx={objX} cy={objTipY} r="2.3" fill="#d97706" />
                       </g>
                     </g>
                   )}
@@ -845,7 +828,6 @@
                     const refProgress = anim.mode === "refracted_anim" ? anim.t : anim.mode === "done" ? 1 : 0;
                     const refCurrent = lerpPt(pHit, pEnd, refProgress);
 
-                    // બહિર્ગોળ લેન્સના કિરણ 2 માટે: A થી F₁ થઈ લેન્સના નીચેના ભાગ સુધીની સીધી રેખા
                     const hasF1Segment = lensType === "convex" && ray.id === 2 && ray.passThroughPt;
                     const pF1 = hasF1Segment ? { x: toPxX(ray.passThroughPt.x), y: toPxY(ray.passThroughPt.y) } : null;
 
@@ -868,7 +850,7 @@
                                     x2={curPt.x}
                                     y2={curPt.y}
                                     stroke={ray.color}
-                                    strokeWidth="2.4"
+                                    strokeWidth="2.3"
                                     markerEnd={markerId}
                                   />
                                 );
@@ -881,7 +863,7 @@
                                       x2={pF1.x}
                                       y2={pF1.y}
                                       stroke={ray.color}
-                                      strokeWidth="2.4"
+                                      strokeWidth="2.3"
                                     />
                                     <line
                                       x1={pF1.x}
@@ -889,7 +871,7 @@
                                       x2={incCurrent.x}
                                       y2={incCurrent.y}
                                       stroke={ray.color}
-                                      strokeWidth="2.4"
+                                      strokeWidth="2.3"
                                       markerEnd={!showRef ? markerId : undefined}
                                     />
                                   </>
@@ -904,7 +886,7 @@
                             x2={incCurrent.x}
                             y2={incCurrent.y}
                             stroke={ray.color}
-                            strokeWidth="2.4"
+                            strokeWidth="2.3"
                             markerEnd={!showRef ? markerId : undefined}
                           />
                         )}
@@ -913,7 +895,7 @@
                           <circle
                             cx={pHit.x}
                             cy={pHit.y}
-                            r="5"
+                            r="4.5"
                             fill={ray.color}
                             stroke="#ffffff"
                             strokeWidth="1.5"
@@ -928,7 +910,7 @@
                               x2={refCurrent.x}
                               y2={refCurrent.y}
                               stroke={ray.color}
-                              strokeWidth="2.4"
+                              strokeWidth="2.3"
                               markerEnd={markerId}
                             />
 
@@ -955,7 +937,7 @@
                     <g>
                       {(() => {
                         const isInverted = physics.hPrime < 0;
-                        const tipOffset = isInverted ? -8 : 8;
+                        const tipOffset = isInverted ? -7 : 7;
                         return (
                           <>
                             <line
@@ -970,19 +952,19 @@
                             />
                             {isInverted ? (
                               <polygon
-                                points={`${imgX},${imgTipY} ${imgX - 5.5},${imgTipY - 9} ${imgX + 5.5},${imgTipY - 9}`}
+                                points={`${imgX},${imgTipY} ${imgX - 5.5},${imgTipY - 8.5} ${imgX + 5.5},${imgTipY - 8.5}`}
                                 fill={physics.isReal ? "#7c3aed" : "#0d9488"}
                               />
                             ) : (
                               <polygon
-                                points={`${imgX},${imgTipY} ${imgX - 5.5},${imgTipY + 9} ${imgX + 5.5},${imgTipY + 9}`}
+                                points={`${imgX},${imgTipY} ${imgX - 5.5},${imgTipY + 8.5} ${imgX + 5.5},${imgTipY + 8.5}`}
                                 fill={physics.isReal ? "#7c3aed" : "#0d9488"}
                               />
                             )}
 
                             <text
-                              x={imgX + 9}
-                              y={isInverted ? imgTipY + 12 : imgTipY + 4}
+                              x={imgX + 8}
+                              y={isInverted ? imgTipY + 11 : imgTipY + 4}
                               fontSize="13.5"
                               fontWeight="800"
                               fill={physics.isReal ? "#6d28d9" : "#0f766e"}
@@ -990,7 +972,7 @@
                               A&apos;
                             </text>
                             <text
-                              x={imgX + 9}
+                              x={imgX + 8}
                               y={isInverted ? ORIGIN_Y - 6 : ORIGIN_Y + 15}
                               fontSize="13.5"
                               fontWeight="800"
@@ -1001,9 +983,9 @@
 
                             <rect
                               x={imgX - 38}
-                              y={isInverted ? imgTipY + 18 : imgTipY - 26}
+                              y={isInverted ? imgTipY + 16 : imgTipY - 25}
                               width="76"
-                              height="19"
+                              height="18"
                               rx="4"
                               fill={physics.isReal ? "#ede9fe" : "#ccfbf1"}
                               stroke={physics.isReal ? "#8b5cf6" : "#14b8a6"}
@@ -1011,7 +993,7 @@
                             />
                             <text
                               x={imgX}
-                              y={isInverted ? imgTipY + 31 : imgTipY - 13}
+                              y={isInverted ? imgTipY + 28 : imgTipY - 13}
                               textAnchor="middle"
                               fontSize="11"
                               fontWeight="700"
@@ -1044,7 +1026,7 @@
               </div>
             </section>
 
-            {/* RIGHT COLUMN: All Controls Together in a Single Scrollable Panel */}
+            {/* RIGHT COLUMN: Scrollable Controls */}
             <aside className="lg:col-span-4 lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto pr-0.5 flex flex-col gap-3">
               {/* 1. લેન્સની પસંદગી અને કેન્દ્રલંબાઈ (f) */}
               <div className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-3">
