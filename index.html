@@ -81,44 +81,6 @@
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
-
-/* Big Visitor Counter Section */
-.visitor-counter-section {
-  padding: 28px 0 36px;
-}
-.visitor-counter-card {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 20px 24px;
-  border-radius: 16px;
-  border: 1px solid rgba(99, 228, 255, 0.28);
-  background: linear-gradient(145deg, rgba(16, 25, 53, 0.85), rgba(10, 15, 34, 0.92));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-}
-.visitor-counter-label {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #aeb9cd;
-}
-.visitor-counter-number {
-  font-size: 36px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: #edf3ff;
-  font-variant-numeric: tabular-nums;
-}
-.visitor-counter-sub {
-  font-size: 12px;
-  color: #93a3be;
-}
 </style>
 </head>
 <body>
@@ -159,13 +121,6 @@
 </div>
 <div class="chapter-panel" id="panel11"><div class="panel-head"><div><h2>ધોરણ 11 ભૌતિકવિજ્ઞાન</h2></div><button class="close-panel">×</button></div><div class="chapters" id="chapters11"></div></div>
 <div class="chapter-panel" id="panel12"><div class="panel-head"><div><h2>ધોરણ 12 ભૌતિકવિજ્ઞાન</h2></div><button class="close-panel">×</button></div><div class="chapters" id="chapters12"></div></div>
-</section>
-<section class="visitor-counter-section container" aria-label="Visitor count">
-  <div class="visitor-counter-card">
-    <span class="visitor-counter-label">Total Visitors</span>
-    <span id="visitorCount" class="visitor-counter-number">—</span>
-    <span id="visitorStatus" class="visitor-counter-sub">Sarvatra Physics Virtual Lab</span>
-  </div>
 </section>
 </main>
 <footer><div class="container"><img src="logo.png" alt="Sarvatra Physics"><span>Sarvatra Physics</span><small>Created by Maulik Patel for the Love of Physics</small></div></footer>
@@ -291,40 +246,6 @@ function closeMedia() {
   document.body.style.overflow = '';
 }
 
-async function initVisitorCounter() {
-  const countEl = document.getElementById('visitorCount');
-  const statusEl = document.getElementById('visitorStatus');
-  if (!countEl) return;
-
-  const namespace = 'sarvatraphysics.github.io';
-  const key = 'visits';
-  const apiUrl = `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`;
-
-  try {
-    const res = await fetch(apiUrl, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const val = typeof data.count === 'number' ? data.count : Number(data.count);
-    if (!Number.isNaN(val)) {
-      countEl.textContent = val.toLocaleString();
-      if (statusEl) statusEl.textContent = 'Live Total Visits';
-      return;
-    }
-    throw new Error('Invalid count');
-  } catch (_) {
-    try {
-      const localKey = 'sarvatra_local_visits';
-      const nextLocal = (Number(localStorage.getItem(localKey)) || 0) + 1;
-      localStorage.setItem(localKey, String(nextLocal));
-      countEl.textContent = nextLocal.toLocaleString();
-      if (statusEl) statusEl.textContent = 'Offline / Blocked fallback (this device)';
-    } catch (_) {
-      countEl.textContent = '1';
-      if (statusEl) statusEl.textContent = 'Counter unavailable on this network';
-    }
-  }
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   const p11 = document.getElementById('panel11');
   const p12 = document.getElementById('panel12');
@@ -347,7 +268,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('mediaModal').addEventListener('click', e => { if (e.target.id === 'mediaModal') closeMedia(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMedia(); });
   renderChapters();
-  initVisitorCounter();
 });
 </script>
 
