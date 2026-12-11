@@ -22,7 +22,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Mobile-first natural vertical layout (no forced single-screen compression on mobile) */
+    /* Mobile-first natural vertical layout */
     .container {
       width: 100%;
       max-width: 1520px;
@@ -121,7 +121,7 @@
 
     @media (min-width: 900px) {
       .workspace-grid {
-        grid-template-columns: 7.2fr 4.8fr;
+        grid-template-columns: 7.1fr 4.9fr;
         gap: 6px;
         flex: 1 1 auto;
         min-height: 0;
@@ -165,7 +165,7 @@
     @media (min-width: 900px) {
       .card {
         border-radius: 9px;
-        padding: 6px 8px;
+        padding: 5px 8px;
       }
       .sim-card {
         flex: 1 1 auto;
@@ -173,6 +173,9 @@
         flex-direction: column;
         justify-content: space-between;
         min-height: 0;
+      }
+      .right-top-controls {
+        flex-shrink: 0;
       }
       .right-rays-card {
         flex: 1 1 auto;
@@ -194,7 +197,7 @@
       padding: 3px;
       border-radius: 8px;
       gap: 4px;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
 
     .toggle-btn {
@@ -202,7 +205,7 @@
       background: transparent;
       padding: 6px 6px;
       border-radius: 6px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #475569;
       cursor: pointer;
@@ -212,7 +215,7 @@
 
     @media (min-width: 900px) {
       .mirror-toggle { padding: 2px; margin-bottom: 4px; }
-      .toggle-btn { padding: 3.5px 6px; font-size: 0.75rem; }
+      .toggle-btn { padding: 3px 5px; font-size: 0.73rem; }
     }
 
     .toggle-btn.active {
@@ -221,25 +224,25 @@
       box-shadow: 0 1px 3px rgba(37, 99, 235, 0.28);
     }
 
-    /* Toolbar */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    @media (min-width: 900px) {
-      .toolbar { gap: 4px; margin-bottom: 4px; }
-    }
-
-    .toolbar-left {
+    /* Right Top Action Controls */
+    .ctrl-btn-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .ctrl-chk-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (min-width: 900px) {
+      .ctrl-btn-row { gap: 4px; margin-bottom: 4px; }
+      .ctrl-chk-row { gap: 3.5px; }
     }
 
     .btn-animate {
@@ -247,13 +250,13 @@
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.75rem;
+      padding: 5px 10px;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);
     }
 
@@ -262,13 +265,13 @@
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.75rem;
+      padding: 5px 10px;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       box-shadow: 0 1px 4px rgba(217, 119, 6, 0.35);
       animation: pulseProceed 1.35s infinite;
     }
@@ -291,13 +294,13 @@
       color: #0f172a;
       border: 1.5px solid #94a3b8;
       border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 0.73rem;
+      padding: 4px 8px;
+      font-size: 0.71rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       transition: all 0.15s;
     }
 
@@ -308,22 +311,15 @@
       box-shadow: 0 1px 4px rgba(13, 148, 136, 0.35);
     }
 
-    .toolbar-checks {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-
     .pill-check {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3.5px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 0.74rem;
+      border-radius: 6px;
+      padding: 3.5px 7px;
+      font-size: 0.72rem;
       font-weight: 600;
       color: #334155;
       cursor: pointer;
@@ -331,10 +327,9 @@
     }
 
     @media (min-width: 900px) {
-      .btn-animate, .btn-proceed { padding: 3px 10px; font-size: 0.71rem; }
-      .btn-cartesian { padding: 2.5px 8px; font-size: 0.7rem; }
-      .toolbar-checks { gap: 3.5px; }
-      .pill-check { padding: 2px 6px; font-size: 0.7rem; border-radius: 6px; }
+      .btn-animate, .btn-proceed { padding: 3px 9px; font-size: 0.69rem; }
+      .btn-cartesian { padding: 2.5px 8px; font-size: 0.68rem; }
+      .pill-check { padding: 2px 5.5px; font-size: 0.67rem; border-radius: 5px; }
     }
 
     .pill-check.pause-active {
@@ -346,12 +341,12 @@
 
     .pill-check input[type="checkbox"] {
       accent-color: #2563eb;
-      width: 13.5px;
-      height: 13.5px;
+      width: 13px;
+      height: 13px;
       cursor: pointer;
     }
 
-    /* Notice Strip ABOVE Canvas (Non-overlapping on both Mobile and Desktop!) */
+    /* Notice Strip ABOVE Canvas */
     .status-strip {
       display: flex;
       flex-direction: column;
@@ -403,7 +398,7 @@
       .surface-hold-strip, .f-warning-strip { font-size: 0.69rem; padding: 2.5px 8px; }
     }
 
-    /* Canvas Container — clean unobstructed drawing area */
+    /* Canvas Container */
     .canvas-wrapper {
       position: relative;
       width: 100%;
@@ -412,7 +407,7 @@
       border-radius: 9px;
       overflow: hidden;
       touch-action: none;
-      height: 310px;
+      height: 315px;
     }
 
     canvas {
@@ -426,10 +421,10 @@
       .canvas-wrapper {
         flex: 1 1 auto;
         height: auto;
-        min-height: 185px;
+        min-height: 210px;
       }
       canvas {
-        min-height: 185px;
+        min-height: 210px;
       }
     }
 
@@ -495,10 +490,10 @@
 
     /* Section Headings */
     .section-title {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -507,7 +502,7 @@
     }
 
     @media (min-width: 900px) {
-      .section-title { font-size: 0.76rem; margin-bottom: 4px; }
+      .section-title { font-size: 0.73rem; margin-bottom: 3px; }
     }
 
     .btn-clear-rays {
@@ -515,18 +510,18 @@
       color: #b91c1c;
       border: 1px solid #fecaca;
       border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.71rem;
+      padding: 2.5px 7px;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    /* Ray Checkboxes Grid */
+    /* Compact Ray Checkboxes Grid */
     .rays-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 6px;
+      gap: 5px;
     }
 
     @media (min-width: 600px) and (max-width: 899px) {
@@ -537,7 +532,7 @@
 
     @media (min-width: 900px) {
       .rays-grid {
-        gap: 4px;
+        gap: 3.5px;
         flex: 1 1 auto;
       }
     }
@@ -545,9 +540,9 @@
     .ray-card {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 7px;
       border: 1.5px solid #e2e8f0;
       background: #f8fafc;
       cursor: pointer;
@@ -556,7 +551,7 @@
     }
 
     @media (min-width: 900px) {
-      .ray-card { padding: 4px 7px; gap: 6px; border-radius: 7px; }
+      .ray-card { padding: 3px 6px; gap: 5px; border-radius: 6px; }
     }
 
     .ray-card.checked {
@@ -565,14 +560,14 @@
     }
 
     .ray-card input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
       cursor: pointer;
     }
 
     @media (min-width: 900px) {
-      .ray-card input[type="checkbox"] { width: 14px; height: 14px; }
+      .ray-card input[type="checkbox"] { width: 13.5px; height: 13.5px; }
     }
 
     .ray-info {
@@ -584,44 +579,44 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.8rem;
+      font-size: 0.77rem;
       font-weight: 700;
       color: #0f172a;
     }
 
     .ray-dot {
-      width: 9px;
-      height: 9px;
+      width: 8.5px;
+      height: 8.5px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     .ray-desc {
-      font-size: 0.71rem;
+      font-size: 0.68rem;
       color: #475569;
-      margin-top: 1px;
-      line-height: 1.25;
+      margin-top: 0.5px;
+      line-height: 1.2;
     }
 
     @media (min-width: 900px) {
-      .ray-header { font-size: 0.73rem; }
-      .ray-desc { font-size: 0.65rem; line-height: 1.18; }
+      .ray-header { font-size: 0.7rem; }
+      .ray-desc { font-size: 0.61rem; line-height: 1.14; margin-top: 0; }
     }
 
     /* Position Presets & Sliders */
     .presets-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      margin-bottom: 8px;
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
     .preset-btn {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 6px 4px;
-      font-size: 0.75rem;
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 0.73rem;
       font-weight: 700;
       color: #334155;
       cursor: pointer;
@@ -631,8 +626,8 @@
     }
 
     @media (min-width: 900px) {
-      .presets-grid { gap: 3.5px; margin-bottom: 5px; }
-      .preset-btn { padding: 3.5px 3px; font-size: 0.69rem; border-radius: 6px; }
+      .presets-grid { gap: 3px; margin-bottom: 4px; }
+      .preset-btn { padding: 3px 3px; font-size: 0.67rem; border-radius: 5px; }
     }
 
     .preset-btn.active {
@@ -644,42 +639,42 @@
     .sliders-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 7px;
+      gap: 6px;
     }
 
     @media (min-width: 600px) {
       .sliders-grid {
         grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        gap: 5px;
       }
     }
 
     @media (min-width: 900px) {
-      .sliders-grid { gap: 4px; }
+      .sliders-grid { gap: 3.5px; }
     }
 
     .slider-box {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 6px 8px;
+      border-radius: 7px;
+      padding: 5px 7px;
     }
 
     .slider-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #334155;
-      margin-bottom: 3px;
-      gap: 4px;
+      margin-bottom: 2px;
+      gap: 3px;
     }
 
     .slider-val {
       color: #2563eb;
       font-family: monospace;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -688,15 +683,15 @@
       width: 100%;
       accent-color: #2563eb;
       cursor: pointer;
-      height: 15px;
+      height: 14px;
       display: block;
     }
 
     @media (min-width: 900px) {
-      .slider-box { padding: 3.5px 6px; border-radius: 6px; }
-      .slider-label { font-size: 0.66rem; margin-bottom: 1px; }
-      .slider-val { font-size: 0.68rem; }
-      input[type="range"] { height: 11px; }
+      .slider-box { padding: 3px 5px; border-radius: 5px; }
+      .slider-label { font-size: 0.64rem; margin-bottom: 1px; }
+      .slider-val { font-size: 0.66rem; }
+      input[type="range"] { height: 10px; }
     }
 
     /* Calculations & Properties Panel */
@@ -736,7 +731,6 @@
       border-radius: 5px;
     }
 
-    /* Mobile: stack properties cleanly without horizontal overflow */
     .props-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -840,50 +834,17 @@
 
     <!-- Workspace -->
     <div class="workspace-grid">
-      <!-- LEFT COLUMN: Simulation Canvas + Live Calculations & Properties -->
+      <!-- LEFT COLUMN: Pure Simulation Canvas + Live Calculations -->
       <div class="left-column">
         <div class="card sim-card">
-          <div>
-            <div class="mirror-toggle">
-              <button type="button" class="toggle-btn active" id="btnConcave">અંતર્ગોળ અરીસો (Concave)</button>
-              <button type="button" class="toggle-btn" id="btnConvex">બહિર્ગોળ અરીસો (Convex)</button>
+          <!-- Status Strip ABOVE Canvas -->
+          <div class="status-strip">
+            <div class="hint-strip" id="canvasHint">● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો</div>
+            <div class="surface-hold-strip" id="surfaceHoldBanner">
+              ⏸ કિરણ અરીસાની સપાટી પર થોભ્યું છે — પરાવર્તન જોવા માટે <strong>'આગળ વધો'</strong> બટન દબાવો.
             </div>
-
-            <div class="toolbar">
-              <div class="toolbar-left">
-                <button type="button" class="btn-animate" id="btnAnimate">▶ કિરણો એનિમેટ કરો</button>
-                <button type="button" class="btn-proceed" id="btnProceed" disabled>➔ આગળ વધો</button>
-                <button type="button" class="btn-cartesian" id="btnCartesian">⊕ કાર્તેઝિયન સંજ્ઞા પદ્ધતિ</button>
-              </div>
-              <div class="toolbar-checks">
-                <label class="pill-check" id="pillPauseSurface">
-                  <input type="checkbox" id="chkPauseSurface" />
-                  <span>સપાટી પર થોભો</span>
-                </label>
-                <label class="pill-check">
-                  <input type="checkbox" id="chkSlowMo" />
-                  <span>સ્લો મોશન</span>
-                </label>
-                <label class="pill-check">
-                  <input type="checkbox" id="chkLabels" checked />
-                  <span>લેબલ્સ</span>
-                </label>
-                <label class="pill-check">
-                  <input type="checkbox" id="chkGrid" checked />
-                  <span>ગ્રીડ</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Dedicated non-overlapping status/instruction strip ABOVE canvas -->
-            <div class="status-strip">
-              <div class="hint-strip" id="canvasHint">● વસ્તુ AB ને આડા ખસેડો અથવા ટોચ A ને ઊભી ખેંચી ઊંચાઈ બદલો</div>
-              <div class="surface-hold-strip" id="surfaceHoldBanner">
-                ⏸ કિરણ અરીસાની સપાટી પર થોભ્યું છે — પરાવર્તન જોવા માટે <strong>'આગળ વધો'</strong> બટન દબાવો.
-              </div>
-              <div class="f-warning-strip" id="fWarningBanner">
-                વસ્તુ F પર હોવાથી F માંથી જતું કિરણ મુખ્ય અક્ષને સમાંતર રહે છે અને અરીસા પર આપાત થતું નથી.
-              </div>
+            <div class="f-warning-strip" id="fWarningBanner">
+              વસ્તુ F પર હોવાથી F માંથી જતું કિરણ મુખ્ય અક્ષને સમાંતર રહે છે અને અરીસા પર આપાત થતું નથી.
             </div>
           </div>
 
@@ -947,9 +908,42 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: Four Ray Checkboxes + Object Positions & Sliders -->
+      <!-- RIGHT COLUMN: All Controls Together -->
       <div class="right-column">
-        <!-- Ray Selection Checkboxes -->
+        <!-- 1. Mirror Type, Action Buttons & Display Checkboxes (Moved from Left) -->
+        <div class="card right-top-controls">
+          <div class="mirror-toggle">
+            <button type="button" class="toggle-btn active" id="btnConcave">અંતર્ગોળ અરીસો (Concave)</button>
+            <button type="button" class="toggle-btn" id="btnConvex">બહિર્ગોળ અરીસો (Convex)</button>
+          </div>
+
+          <div class="ctrl-btn-row">
+            <button type="button" class="btn-animate" id="btnAnimate">▶ કિરણો એનિમેટ કરો</button>
+            <button type="button" class="btn-proceed" id="btnProceed" disabled>➔ આગળ વધો</button>
+            <button type="button" class="btn-cartesian" id="btnCartesian">⊕ કાર્તેઝિયન સંજ્ઞા પદ્ધતિ</button>
+          </div>
+
+          <div class="ctrl-chk-row">
+            <label class="pill-check pause-active" id="pillPauseSurface">
+              <input type="checkbox" id="chkPauseSurface" checked />
+              <span>સપાટી પર થોભો</span>
+            </label>
+            <label class="pill-check">
+              <input type="checkbox" id="chkSlowMo" />
+              <span>સ્લો મોશન</span>
+            </label>
+            <label class="pill-check">
+              <input type="checkbox" id="chkLabels" checked />
+              <span>લેબલ્સ</span>
+            </label>
+            <label class="pill-check">
+              <input type="checkbox" id="chkGrid" checked />
+              <span>ગ્રીડ</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Compact Four Ray Checkboxes -->
         <div class="card right-rays-card">
           <div class="section-title">
             <span>ચાર મુખ્ય કિરણો પસંદ કરો (વારાફરતી દર્શાવવા માટે)</span>
@@ -1003,7 +997,7 @@
           </div>
         </div>
 
-        <!-- Object Positions & Sliders Card -->
+        <!-- 3. Object Positions & Sliders Card -->
         <div class="card right-pos-card">
           <div class="section-title">
             <span>વસ્તુ (AB) નું સ્થાન અને પરિમાણ</span>
@@ -1110,7 +1104,7 @@
         rayProgress: [0, 0, 0, 0],
         animatingRays: [false, false, false, false],
         heldAtSurface: [false, false, false, false],
-        pauseAtSurface: false,
+        pauseAtSurface: true, // Checked by default
         showLabels: true,
         showGrid: true,
         slowMo: false,
@@ -1476,7 +1470,7 @@
 
       // Draw Light Gray Dashed Normal Line at the point of incidence passing through Center of Curvature C
       function drawNormalAtHit(hitPt, m, progress) {
-        if (progress < 0.92) return; // Show normal once incident ray reaches mirror surface
+        if (progress < 0.92) return;
         const dx = hitPt.x - m.centerX;
         const dy = hitPt.y - m.y0;
         const len = Math.hypot(dx, dy);
@@ -1485,14 +1479,13 @@
         const ux = dx / len;
         const uy = dy / len;
 
-        // Extend dashed normal line cleanly through C and slightly past the mirror surface
         const startX = m.centerX - ux * 24;
         const startY = m.y0 - uy * 24;
         const endX = hitPt.x + ux * 36;
         const endY = hitPt.y + uy * 36;
 
         ctx.save();
-        ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)'; // Light slate gray dashed line
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
         ctx.lineWidth = 1.45;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -1670,7 +1663,6 @@
         drawSegmentWithArrow(incStart.x, incStart.y, curIncX, curIncY, color, false, p1 > 0.25 ? 0.55 : 0);
 
         if (p1 >= 0.95) {
-          // Draw light gray dashed normal line at incidence point passing through Center of Curvature C
           drawNormalAtHit(hitPt, m, p1);
         }
 
@@ -2242,9 +2234,9 @@
         state.uAbs = 20.0;
         state.h = 5.5;
         state.fAbs = 10.0;
-        state.pauseAtSurface = false;
-        chkPauseSurface.checked = false;
-        pillPauseSurface.classList.remove('pause-active');
+        state.pauseAtSurface = true;
+        chkPauseSurface.checked = true;
+        pillPauseSurface.classList.add('pause-active');
         sliderU.value = 20.0;
         sliderH.value = 5.5;
         sliderF.value = 10.0;
