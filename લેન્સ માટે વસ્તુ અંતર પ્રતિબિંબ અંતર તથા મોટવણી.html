@@ -274,9 +274,12 @@
         let outOfAperture = false;
 
         if (lensType === "convex") {
-          hitY2 = (h * absF) / (absF - u);
+          // રેખા (u, h) થી (-absF, 0) (એટલે કે F₁) માંથી પસાર થઈ x = 0 પર મળે છે:
+          // y(0) = h - h * (-u) / (-u - absF) = h * absF / (-u - absF)  (જ્યાં u < -absF)
+          const denomF1 = -u - absF;
+          hitY2 = denomF1 > 0.01 ? (h * absF) / denomF1 : -LENS_HALF_HEIGHT_CM * 2;
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
-          const slope2 = (hitY2 - h) / (0 - u);
+          const slope2 = (0 - h) / (-absF - u);
 
           if (outOfAperture) {
             const xEnd2 = 78;
