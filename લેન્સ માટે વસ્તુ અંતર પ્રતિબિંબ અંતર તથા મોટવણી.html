@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>સર્વત્ર ફિઝિક્સ – ઇન્ટરેક્ટિવ લેન્સ સિમ્યુલેશન (NCERT)</title>
+  <!-- Google Fonts for Gujarati -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif;
+    }
+    @keyframes rayDraw {
+      from {
+        stroke-dasharray: 900;
+        stroke-dashoffset: 900;
+      }
+      to {
+        stroke-dasharray: 900;
+        stroke-dashoffset: 0;
+      }
+    }
+    .ray-draw-anim {
+      animation: rayDraw 0.65s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useRef, useMemo } = React;
+
+    const MIN_U = -100; // cm (ડાબી બાજુ મહત્તમ અંતર)
+    const MAX_U = -2.5; // cm (લેન્સની સપાટીની બહાર લઘુત્તમ અંતર)
+    const MIN_H = 1.0;  // cm
+    const MAX_H = 10.0; // cm (લેન્સના દર્શક છિદ્ર 11.5 cm ની અંદર)
+    const LENS_HALF_HEIGHT_CM = 11.5; // cm (સ્થિર દર્શક છિદ્ર)
+    const MAX_F = 40;
+    const MIN_F = 5;
+
+    // સ્થિર સ્કેલ કેનવાસ (Fixed-Scale Canvas)
+    const SVG_W = 880;
+    const SVG_H = 420;
+    const ORIGIN_X = 460;
+    const ORIGIN_Y = 215;
+    const PX_PER_CM = 10.2;
+
+    function toPxX(cmX) {
+      return ORIGIN_X + cmX * PX_PER_CM;
+    }
+
+    function toPxY(cmY) {
+      return ORIGIN_Y - cmY * PX_PER_CM;
+    }
+
+    function formatNum(val, decimals = 2) {
+      if (!Number.isFinite(val)) return "∞";
+      const rounded = Math.round(val * Math.pow(10, decimals)) / Math.pow(10, decimals);
+      if (Object.is(rounded, -0)) return "0";
+      return String(rounded);
+    }
+
+    function formatSigned(val, decimals = 2) {
+      if (!Number.isFinite(val)) return "∞";
+      const rounded = Math.round(val * Math.pow(10, decimals)) / Math.pow(10, decimals);
+      if (Math.abs(rounded) < 1e-9) return "0";
+      return rounded > 0 ? `+${rounded}` : `${rounded}`;
+    }
+
+    function calculateLensPhysics(lensType, absF, u, h) {
+      const f = lensType === "convex" ? Math.abs(absF) : -Math.abs(absF);
+      const safeU = u === 0 ? -0.1 : u;
+
+      const isInfiniteObject = !Number.isFinite(safeU);
+      const isAtFocusConvex = lensType === "convex" && Math.abs(safeU + f) < 0.05;
+
+      if (isInfiniteObject) {
+        const v = lensType === "convex" ? f : -f;
+        const isReal = lensType === "convex";
+        return {
+          f,
+          u: -Infinity,
+          v,
+          m: 0,
+          hPrime: 0,
+          isInfiniteObject: true,
+          isInfiniteImage: false,
+          isReal,
+          natureText: isReal ? "વાસ્તવિક અને ઊંધું" : "આભાસી અને ચત્તું",
+          sizeText: "અત્યંત નાનું (બિંદુવત્)",
+          positionText: isReal ? "મુખ્ય કેન્દ્ર F₂ પર (જમણી બાજુ)" : "મુખ્ય કેન્દ્ર F₁ પર (ડાબી બાજુ)",
+          sideText: isReal ? "લેન્સની જમણી બાજુ" : "લેન્સની ડાબી બાજુ",
+          steps: [
+            `૧. આપેલ માહિતી: લેન્સ = ${lensType === "convex" ? "બહિર્ગોળ" : "અંતર્ગોળ"}, કેન્દ્રલંબાઈ f = ${formatSigned(f, 1)} cm, વસ્તુ અનંત અંતરે (u = -∞).`,
+            `૨. મુખ્ય અક્ષને સમાંતર આવતા કિરણો વક્રીભવન પછી ${isReal ? "મુખ્ય કેન્દ્ર F₂ પર કેન્દ્રિત થાય છે" : "મુખ્ય કેન્દ્ર F₁ માંથી આવતા જણાય છે"}.`,
+            `૩. પ્રતિબિંબ સ્થાન v = ${formatSigned(v, 1)} cm (${isReal ? "F₂ પર" : "F₁ પર"}), પ્રકાર: ${isReal ? "વાસ્તવિક અને ઊંધું" : "આભાસી અને ચત્તું"}, કદ: અત્યંત નાનું (બિંદુવત્).`,
+          ],
+        };
+      }
+
+      if (isAtFocusConvex) {
+        return {
+          f,
+          u: safeU,
+          v: Infinity,
+          m: -Infinity,
+          hPrime: -Infinity,
+          isInfiniteObject: false,
+          isInfiniteImage: true,
+          isReal: true,
+          natureText: "વાસ્તવિક અને ઊંધું",
+          sizeText: "અત્યંત મોટું (વિશાળ)",
+          positionText: "અનંત અંતરે (∞)",
+          sideText: "લેન્સની જમણી બાજુ",
+          steps: [
+            `૧. લેન્સનું સૂત્ર: 1/f = 1/v - 1/u ⇒ 1/v = 1/f + 1/u.`,
+            `૨. અહીં u = ${formatSigned(safeU, 1)} cm અને f = ${formatSigned(f, 1)} cm હોવાથી 1/v = 0 ⇒ v = ∞.`,
+            `૩. વક્રીભૂત કિરણો સમાંતર હોવાથી પ્રતિબિંબ અનંત અંતરે, વાસ્તવિક, ઊંધું અને અત્યંત મોટું મળે છે.`,
+          ],
+        };
+      }
+
+      const invV = 1 / f + 1 / safeU;
+      const v = 1 / invV;
+      const m = v / safeU;
+      const hPrime = m * h;
+      const isReal = v > 0;
+
+      let sizeText = "વસ્તુ જેટલું જ";
+      const absM = Math.abs(m);
+      if (absM > 1.03) sizeText = "વસ્તુ કરતાં મોટું";
+      else if (absM < 0.97) sizeText = "વસ્તુ કરતાં નાનું";
+
+      let positionText = `${formatNum(Math.abs(v), 1)} cm દૂર (${v > 0 ? "જમણી બાજુ" : "ડાબી બાજુ"})`;
+      if (lensType === "convex") {
+        if (v > 0) {
+          if (Math.abs(v - 2 * f) < 0.6) positionText = "2F₂ પર (જમણી બાજુ)";
+          else if (v > 2 * f) positionText = "2F₂ ની બહાર (જમણી બાજુ)";
+          else if (v > f) positionText = "F₂ અને 2F₂ ની વચ્ચે (જમણી બાજુ)";
+        } else {
+          positionText = "વસ્તુની જ બાજુએ (ડાબી બાજુ)";
+        }
+      } else {
+        positionText = "F₁ અને O ની વચ્ચે (ડાબી બાજુ)";
+      }
+
+      return {
+        f,
+        u: safeU,
+        v,
+        m,
+        hPrime,
+        isInfiniteObject: false,
+        isInfiniteImage: false,
+        isReal,
+        natureText: isReal ? "વાસ્તવિક અને ઊંધું" : "આભાસી અને ચત્તું",
+        sizeText,
+        positionText,
+        sideText: v > 0 ? "લેન્સની જમણી બાજુ" : "લેન્સની ડાબી બાજુ",
+        steps: [
+          `૧. આપેલ માહિતી: f = ${formatSigned(f, 1)} cm, u = ${formatSigned(safeU, 1)} cm, h = ${formatSigned(h, 1)} cm.`,
+          `૨. લેન્સનું સૂત્ર (1/f = 1/v - 1/u): 1/v = 1/(${formatSigned(f, 1)}) + 1/(${formatSigned(safeU, 1)}) ⇒ v = ${formatSigned(v, 2)} cm.`,
+          `૩. આવર્ધન m = v/u = ${formatSigned(m, 2)} ⇒ પ્રતિબિંબ ઊંચાઈ h' = m × h = ${formatSigned(hPrime, 2)} cm (${isReal ? "વાસ્તવિક, ઊંધું" : "આભાસી, ચત્તું"}).`,
+        ],
+      };
+    }
+
+    function buildPrincipalRays(lensType, physics, u, h) {
+      const f = physics.f;
+      const absF = Math.abs(f);
+      const rays = [];
+
+      // અનંત અંતરનો કેસ (u = -∞): મુખ્ય અક્ષને સમાંતર આપાત કિરણો
+      if (physics.isInfiniteObject) {
+        const heights = [6.5, 0, -6.5];
+        const colors = ["#dc2626", "#2563eb", "#059669"];
+        const titles = [
+          "કિરણ 1: મુખ્ય અક્ષને સમાંતર (ઉપર)",
+          "કિરણ 2: મુખ્ય અક્ષ પરનું કિરણ",
+          "કિરણ 3: મુખ્ય અક્ષને સમાંતર (નીચે)",
+        ];
+        heights.forEach((yStart, idx) => {
+          const startPt = { x: -72, y: yStart };
+          const hitPt = { x: 0, y: yStart };
+          let endPt;
+          let virtualExt = null;
+
+          if (lensType === "convex") {
+            const slope = (0 - yStart) / absF;
+            const xEnd = 78;
+            endPt = { x: xEnd, y: yStart + slope * xEnd };
+          } else {
+            const slope = (yStart - 0) / (0 - -absF);
+            const xEnd = 78;
+            endPt = { x: xEnd, y: yStart + slope * xEnd };
+            virtualExt = { from: { x: -absF, y: 0 }, to: hitPt };
+          }
+
+          rays.push({
+            id: idx + 1,
+            label: titles[idx],
+            color: colors[idx],
+            startPt,
+            hitPt,
+            endPt,
+            virtualExt,
+            isOutOfAperture: false,
+            incidentDesc: "કિરણ અનંત અંતરેથી મુખ્ય અક્ષને બિલકુલ સમાંતર લેન્સની સપાટી પર આપાત થાય છે.",
+            refractedDesc:
+              lensType === "convex"
+                ? "વક્રીભવન પછી પ્રકાશકિરણ મુખ્ય કેન્દ્ર F₂ માંથી પસાર થાય છે."
+                : "વક્રીભવન પછી કિરણ અપસરણ પામે છે અને પાછળ લંબાવતાં મુખ્ય કેન્દ્ર F₁ માંથી આવતું જણાય છે.",
+          });
+        });
+        return rays;
+      }
+
+      const topA = { x: u, y: h };
+
+      // કિરણ 1: મુખ્ય અક્ષને સમાંતર આપાત કિરણ (લાલ)
+      const hit1 = { x: 0, y: h };
+      let end1;
+      let ext1 = null;
+
+      if (lensType === "convex") {
+        const slope1 = (0 - h) / absF;
+        const xEnd1 = 78;
+        end1 = { x: xEnd1, y: h + slope1 * xEnd1 };
+        if (!physics.isReal && Number.isFinite(physics.v)) {
+          ext1 = { from: { x: physics.v, y: physics.hPrime }, to: hit1 };
+        }
+      } else {
+        const slope1 = (h - 0) / (0 - -absF);
+        const xEnd1 = 78;
+        end1 = { x: xEnd1, y: h + slope1 * xEnd1 };
+        if (Number.isFinite(physics.v)) {
+          ext1 = { from: { x: physics.v, y: physics.hPrime }, to: hit1 };
+        }
+      }
+
+      rays.push({
+        id: 1,
+        label: "કિરણ 1: મુખ્ય અક્ષને સમાંતર",
+        color: "#dc2626",
+        startPt: topA,
+        hitPt: hit1,
+        endPt: end1,
+        virtualExt: ext1,
+        isOutOfAperture: false,
+        incidentDesc: "વસ્તુની ટોચ A માંથી નીકળતું કિરણ મુખ્ય અક્ષને સમાંતર લેન્સ પર આપાત થાય છે.",
+        refractedDesc:
+          lensType === "convex"
+            ? "વક્રીભવન પછી આ કિરણ બીજા મુખ્ય કેન્દ્ર F₂ માંથી પસાર થાય છે."
+            : "વક્રીભવન પછી કિરણ અપસરણ પામે છે અને પાછળ લંબાવતાં F₁ માંથી આવતું જણાય છે.",
+      });
+
+      // કિરણ 2: બહિર્ગોળ લેન્સમાં F₁ માંથી પસાર થતું કિરણ; અંતર્ગોળ લેન્સમાં F₂ તરફ દિશિત કિરણ (વાદળી)
+      const isConvexInsideFocus = lensType === "convex" && u >= -absF - 0.05;
+
+      if (!isConvexInsideFocus) {
+        let hitY2;
+        let end2;
+        let ext2 = null;
+        let outOfAperture = false;
+
+        if (lensType === "convex") {
+          hitY2 = (h * absF) / (absF - u);
+          outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
+          const slope2 = (hitY2 - h) / (0 - u);
+
+          if (outOfAperture) {
+            const xEnd2 = 78;
+            end2 = { x: xEnd2, y: h + slope2 * (xEnd2 - u) };
+          } else {
+            end2 = { x: 78, y: hitY2 };
+            if (!physics.isReal && Number.isFinite(physics.v)) {
+              ext2 = { from: { x: physics.v, y: physics.hPrime }, to: { x: 0, y: hitY2 } };
+            }
+          }
+        } else {
+          hitY2 = (h * absF) / (absF - u);
+          outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
+          const slope2 = (0 - h) / (absF - u);
+
+          if (outOfAperture) {
+            const xEnd2 = 78;
+            end2 = { x: xEnd2, y: h + slope2 * (xEnd2 - u) };
+          } else {
+            end2 = { x: 78, y: hitY2 };
+            if (Number.isFinite(physics.v)) {
+              ext2 = { from: { x: physics.v, y: hitY2 }, to: { x: 0, y: hitY2 } };
+            }
+          }
+        }
+
+        rays.push({
+          id: 2,
+          label: lensType === "convex" ? "કિરણ 2: મુખ્ય કેન્દ્ર F₁ માંથી" : "કિરણ 2: મુખ્ય કેન્દ્ર F₂ તરફ દિશિત",
+          color: "#2563eb",
+          startPt: topA,
+          hitPt: { x: 0, y: hitY2 },
+          endPt: end2,
+          virtualExt: ext2,
+          isOutOfAperture: outOfAperture,
+          incidentDesc: outOfAperture
+            ? "કિરણ લેન્સના દર્શક છિદ્રની બહારથી પસાર થતું હોવાથી લેન્સ પર આપાત થતું નથી."
+            : lensType === "convex"
+              ? "વસ્તુની ટોચ A માંથી નીકળતું કિરણ પ્રથમ મુખ્ય કેન્દ્ર F₁ માંથી પસાર થઈ લેન્સ પર આપાત થાય છે."
+              : "વસ્તુની ટોચ A માંથી નીકળતું કિરણ બીજા મુખ્ય કેન્દ્ર F₂ તરફ દિશિત થઈ લેન્સ પર આપાત થાય છે.",
+          refractedDesc: outOfAperture
+            ? "કિરણ લેન્સની બહાર હોવાથી તેનું વક્રીભવન થતું નથી અને તે સીધું જ આગળ વધે છે."
+            : "વક્રીભવન પછી આ પ્રકાશકિરણ મુખ્ય અક્ષને સમાંતર દિશામાં આગળ વધે છે.",
+        });
+      }
+
+      // કિરણ 3: પ્રકાશીય કેન્દ્ર O(0, 0) માંથી પસાર થતું કિરણ (લીલો)
+      const slope3 = (0 - h) / (0 - u);
+      const hit3 = { x: 0, y: 0 };
+      const xEnd3 = 78;
+      const end3 = { x: xEnd3, y: slope3 * xEnd3 };
+      let ext3 = null;
+      if (!physics.isReal && Number.isFinite(physics.v)) {
+        ext3 = { from: { x: physics.v, y: physics.hPrime }, to: hit3 };
+      }
+
+      rays.push({
+        id: 3,
+        label: "કિરણ 3: પ્રકાશીય કેન્દ્ર O માંથી",
+        color: "#059669",
+        startPt: topA,
+        hitPt: hit3,
+        endPt: end3,
+        virtualExt: ext3,
+        isOutOfAperture: false,
+        incidentDesc: "વસ્તુની ટોચ A માંથી નીકળતું કિરણ સીધું પ્રકાશીય કેન્દ્ર O(0, 0) તરફ આગળ વધે છે.",
+        refractedDesc: "NCERT નિયમ મુજબ પ્રકાશીય કેન્દ્ર O માંથી પસાર થતું કિરણ કોઈ વિચલન વિના સીધું પસાર થાય છે.",
+      });
+
+      return rays;
+    }
+
+    const NCERT_CASES_CONVEX = [
+      { id: "inf", title: "૧. વસ્તુ અનંત અંતરે (u = -∞)", sub: "પ્રતિબિંબ: મુખ્ય કેન્દ્ર F₂ પર • વાસ્તવિક અને ઊંધું • બિંદુવત્", u: -Infinity, h: 6 },
+      { id: "beyond2f", title: "૨. વસ્તુ 2F₁ ની બહાર (u < -2f)", sub: "પ્રતિબિંબ: F₂ અને 2F₂ ની વચ્ચે • વાસ્તવિક અને ઊંધું • નાનું", factor: -2.6, h: 6 },
+      { id: "at2f", title: "૩. વસ્તુ 2F₁ પર (u = -2f)", sub: "પ્રતિબિંબ: 2F₂ પર • વાસ્તવિક અને ઊંધું • વસ્તુ જેટલું જ", factor: -2.0, h: 6 },
+      { id: "betweenF2F", title: "૪. વસ્તુ F₁ અને 2F₁ વચ્ચે (-2f < u < -f)", sub: "પ્રતિબિંબ: 2F₂ ની બહાર • વાસ્તવિક અને ઊંધું • મોટું", factor: -1.5, h: 5.5 },
+      { id: "atF", title: "૫. વસ્તુ મુખ્ય કેન્દ્ર F₁ પર (u = -f)", sub: "પ્રતિબિંબ: અનંત અંતરે (∞) • વાસ્તવિક અને ઊંધું • અત્યંત મોટું", factor: -1.0, h: 5 },
+      { id: "betweenFO", title: "૬. વસ્તુ F₁ અને O વચ્ચે (-f < u < 0)", sub: "પ્રતિબિંબ: લેન્સની જ બાજુએ • આભાસી અને ચત્તું • મોટું", factor: -0.55, h: 5 },
+    ];
+
+    const NCERT_CASES_CONCAVE = [
+      { id: "inf", title: "૧. વસ્તુ અનંત અંતરે (u = -∞)", sub: "પ્રતિબિંબ: મુખ્ય કેન્દ્ર F₁ પર • આભાસી અને ચત્તું • બિંદુવત્", u: -Infinity, h: 6 },
+      { id: "finite", title: "૨. વસ્તુ અનંત અને O ની વચ્ચે કોઈપણ સીમિત અંતરે", sub: "પ્રતિબિંબ: F₁ અને O ની વચ્ચે • આભાસી અને ચત્તું • નાનું", factor: -2.2, h: 6.5 },
+    ];
+
+    function SarvatraPhysicsLensLab() {
+      const [lensType, setLensType] = useState("convex");
+      const [absF, setAbsF] = useState(12);
+      const [u, setU] = useState(-24);
+      const [h, setH] = useState(6);
+      const [selectedCaseId, setSelectedCaseId] = useState("at2f");
+      const [showStepsModal, setShowStepsModal] = useState(false);
+      const [showHelpModal, setShowHelpModal] = useState(false);
+      const [isClassroomMode, setIsClassroomMode] = useState(false);
+
+      const [rayStates, setRayStates] = useState({ 1: "off", 2: "off", 3: "off" });
+      const [activeRayId, setActiveRayId] = useState(null);
+
+      const svgRef = useRef(null);
+      const dragModeRef = useRef(null);
+
+      const physics = useMemo(() => calculateLensPhysics(lensType, absF, u, h), [lensType, absF, u, h]);
+      const rays = useMemo(() => buildPrincipalRays(lensType, physics, u, h), [lensType, physics, u, h]);
+
+      const resetRays = () => {
+        setRayStates({ 1: "off", 2: "off", 3: "off" });
+        setActiveRayId(null);
+      };
+
+      const handleSelectLens = (newType) => {
+        setLensType(newType);
+        resetRays();
+        if (newType === "convex") {
+          setU(-2 * absF);
+          setH(6);
+          setSelectedCaseId("at2f");
+        } else {
+          setU(-2.2 * absF);
+          setH(6.5);
+          setSelectedCaseId("finite");
+        }
+      };
+
+      const handleFocalChange = (newAbsF) => {
+        const clampedF = Math.max(MIN_F, Math.min(MAX_F, Number.isFinite(newAbsF) ? newAbsF : 12));
+        setAbsF(clampedF);
+        if (Number.isFinite(u) && selectedCaseId && selectedCaseId !== "custom") {
+          const list = lensType === "convex" ? NCERT_CASES_CONVEX : NCERT_CASES_CONCAVE;
+          const found = list.find((c) => c.id === selectedCaseId);
+          if (found && found.factor) {
+            const nextU = Math.max(MIN_U, Math.min(MAX_U, found.factor * clampedF));
+            setU(Math.round(nextU * 10) / 10);
+          }
+        }
+      };
+
+      const handleUChange = (val) => {
+        const num = parseFloat(val);
+        if (!Number.isFinite(num)) return;
+        const clamped = Math.max(MIN_U, Math.min(MAX_U, num));
+        setU(Math.round(clamped * 10) / 10);
+        setSelectedCaseId("custom");
+      };
+
+      const handleHChange = (val) => {
+        const num = parseFloat(val);
+        if (!Number.isFinite(num)) return;
+        const clamped = Math.max(MIN_H, Math.min(MAX_H, num));
+        setH(Math.round(clamped * 10) / 10);
+      };
+
+      const handleSelectNcertCase = (item) => {
+        setSelectedCaseId(item.id);
+        resetRays();
+        if (item.u === -Infinity) {
+          setU(-Infinity);
+          setH(item.h || 6);
+        } else {
+          const nextU = Math.max(MIN_U, Math.min(MAX_U, item.factor * absF));
+          setU(Math.round(nextU * 10) / 10);
+          setH(item.h || 6);
+        }
+      };
+
+      const handleRayButtonClick = (rayId) => {
+        const current = rayStates[rayId];
+        if (current === "off") {
+          setRayStates((prev) => ({ ...prev, [rayId]: "incident" }));
+          setActiveRayId(rayId);
+        } else if (current === "incident") {
+          setRayStates((prev) => ({ ...prev, [rayId]: "refracted" }));
+          setActiveRayId(rayId);
+        } else {
+          setRayStates((prev) => ({ ...prev, [rayId]: "incident" }));
+          setActiveRayId(rayId);
+        }
+      };
+
+      const handleAdvanceSingleRay = (rayId, e) => {
+        e.stopPropagation();
+        setRayStates((prev) => ({ ...prev, [rayId]: "refracted" }));
+        setActiveRayId(rayId);
+      };
+
+      const clientToCm = (clientX, clientY) => {
+        const svg = svgRef.current;
+        if (!svg) return { cmX: u, cmY: h };
+        const rect = svg.getBoundingClientRect();
+        const scaleX = SVG_W / rect.width;
+        const scaleY = SVG_H / rect.height;
+        const svgX = (clientX - rect.left) * scaleX;
+        const svgY = (clientY - rect.top) * scaleY;
+        const cmX = (svgX - ORIGIN_X) / PX_PER_CM;
+        const cmY = (ORIGIN_Y - svgY) / PX_PER_CM;
+        return { cmX, cmY };
+      };
+
+      const handlePointerDownMove = (e) => {
+        if (!Number.isFinite(u)) return;
+        e.stopPropagation();
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        dragModeRef.current = "move";
+        setSelectedCaseId("custom");
+      };
+
+      const handlePointerDownHeight = (e) => {
+        if (!Number.isFinite(u)) return;
+        e.stopPropagation();
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        dragModeRef.current = "height";
+        setSelectedCaseId("custom");
+      };
+
+      const handleSvgPointerMove = (e) => {
+        if (!dragModeRef.current || !Number.isFinite(u)) return;
+        const { cmX, cmY } = clientToCm(e.clientX, e.clientY);
+        if (dragModeRef.current === "move") {
+          const nextU = Math.max(MIN_U, Math.min(MAX_U, cmX));
+          setU(Math.round(nextU * 10) / 10);
+        } else if (dragModeRef.current === "height") {
+          const nextH = Math.max(MIN_H, Math.min(MAX_H, cmY));
+          setH(Math.round(nextH * 10) / 10);
+          const nextU = Math.max(MIN_U, Math.min(MAX_U, cmX));
+          setU(Math.round(nextU * 10) / 10);
+        }
+      };
+
+      const handleSvgPointerUp = () => {
+        dragModeRef.current = null;
+      };
+
+      const handleResetAll = () => {
+        setLensType("convex");
+        setAbsF(12);
+        setU(-24);
+        setH(6);
+        setSelectedCaseId("at2f");
+        resetRays();
+        setShowStepsModal(false);
+        setShowHelpModal(false);
+      };
+
+      const liveExplanation = useMemo(() => {
+        if (activeRayId) {
+          const r = rays.find((item) => item.id === activeRayId);
+          const st = rayStates[activeRayId];
+          if (r) {
+            if (st === "incident") return `${r.label} (આપાત): ${r.incidentDesc} વક્રીભવન માટે બાજુનું "આગળ વધો ➔" દબાવો.`;
+            if (st === "refracted") return `${r.label} (વક્રીભૂત): ${r.refractedDesc}`;
+          }
+        }
+        const anyActive = rays.find((r) => rayStates[r.id] !== "off");
+        if (anyActive) {
+          const st = rayStates[anyActive.id];
+          return st === "incident" ? anyActive.incidentDesc : anyActive.refractedDesc;
+        }
+        return "જમણી બાજુના '૨. પ્રકાશકિરણ નિયંત્રણ' માંથી કોઈ પણ કિરણ પર ક્લિક કરીને સ્ટેપ-બાય-સ્ટેપ વક્રીભવન જુઓ.";
+      }, [activeRayId, rays, rayStates]);
+
+      const activeRayCount = rays.filter((r) => rayStates[r.id] !== "off").length;
+      const currentCases = lensType === "convex" ? NCERT_CASES_CONVEX : NCERT_CASES_CONCAVE;
+
+      const f1X = toPxX(-absF);
+      const f2X = toPxX(absF);
+      const twoF1X = toPxX(-2 * absF);
+      const twoF2X = toPxX(2 * absF);
+      const lensTopY = toPxY(LENS_HALF_HEIGHT_CM);
+      const lensBotY = toPxY(-LENS_HALF_HEIGHT_CM);
+
+      const hasFiniteObj = Number.isFinite(u);
+      const objX = hasFiniteObj ? toPxX(u) : null;
+      const objBaseY = ORIGIN_Y;
+      const objTipY = hasFiniteObj ? toPxY(h) : null;
+
+      const hasFiniteImg = !physics.isInfiniteImage && Number.isFinite(physics.v) && Math.abs(physics.v) <= 120;
+      const imgX = hasFiniteImg ? toPxX(physics.v) : null;
+      const imgTipY = hasFiniteImg ? toPxY(physics.hPrime) : null;
+
+      return (
+        <div
+          dir="ltr"
+          className={`min-h-screen bg-slate-100 text-slate-900 select-none ${
+            isClassroomMode ? "text-base" : "text-sm"
+          }`}
+        >
+          {/* Top Header */}
+          <header className="bg-slate-900 text-white px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-slate-950 text-lg shadow">
+                સ
+              </div>
+              <div>
+                <h1 className="font-bold text-base sm:text-lg leading-tight">
+                  સર્વત્ર ફિઝિક્સ – ઇન્ટરેક્ટિવ લેન્સ સિમ્યુલેશન
+                </h1>
+                <p className="text-xs text-sky-200">
+                  NCERT ભૌતિકશાસ્ત્ર • બહિર્ગોળ અને અંતર્ગોળ લેન્સ દ્વારા પ્રતિબિંબની રચના
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsClassroomMode((v) => !v)}
+                className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  isClassroomMode
+                    ? "bg-amber-400 text-slate-950"
+                    : "bg-slate-800 hover:bg-slate-700 text-white border border-slate-600"
+                }`}
+              >
+                {isClassroomMode ? "સામાન્ય મોડ" : "પૂર્ણ સ્ક્રીન"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowHelpModal(true)}
+                className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition cursor-pointer"
+              >
+                મદદ
+              </button>
+              <button
+                type="button"
+                onClick={handleResetAll}
+                className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer"
+              >
+                રીસેટ
+              </button>
+            </div>
+          </header>
+
+          {/* Main Split Layout */}
+          <main className="max-w-[1440px] mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+            {/* LEFT COLUMN */}
+            <section className="lg:col-span-8 flex flex-col gap-2">
+              {/* Status Strip */}
+              <div className="bg-white rounded-xl border border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 font-bold text-xs">
+                    {lensType === "convex" ? "બહિર્ગોળ લેન્સ (+f)" : "અંતર્ગોળ લેન્સ (-f)"}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-900 font-semibold text-xs">
+                    {physics.positionText}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowStepsModal(true)}
+                  className="px-3 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer"
+                >
+                  NCERT પગલાંવાર ઉકેલ
+                </button>
+              </div>
+
+              {/* Touch Instruction Pill */}
+              {hasFiniteObj && (
+                <div className="bg-amber-50 border border-amber-200 text-amber-950 px-3 py-1 rounded-lg text-xs font-medium flex items-center justify-between">
+                  <span>
+                    આંગળી અથવા માઉસ વડે વસ્તુ (AB) ને ડાબે-જમણે ખસેડો અથવા ટોચ A ખેંચીને ઊંચાઈ બદલો
+                  </span>
+                  <span className="font-bold text-amber-800">
+                    u: {formatNum(u, 1)} cm • h: {formatNum(h, 1)} cm
+                  </span>
+                </div>
+              )}
+
+              {/* FIXED-SCALE SVG CANVAS */}
+              <div className="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
+                <svg
+                  ref={svgRef}
+                  viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+                  className="w-full h-auto block bg-white"
+                  style={{ touchAction: "none" }}
+                  onPointerMove={handleSvgPointerMove}
+                  onPointerUp={handleSvgPointerUp}
+                  onPointerCancel={handleSvgPointerUp}
+                >
+                  <defs>
+                    <pattern id="gridPattern" width={PX_PER_CM * 5} height={PX_PER_CM * 5} patternUnits="userSpaceOnUse">
+                      <path
+                        d={`M ${PX_PER_CM * 5} 0 L 0 0 0 ${PX_PER_CM * 5}`}
+                        fill="none"
+                        stroke="#f1f5f9"
+                        strokeWidth="1"
+                      />
+                    </pattern>
+                    <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626" />
+                    </marker>
+                    <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+                    </marker>
+                    <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669" />
+                    </marker>
+                  </defs>
+
+                  <rect x="0" y="0" width={SVG_W} height={SVG_H} fill="url(#gridPattern)" />
+
+                  {/* Principal Axis */}
+                  <line
+                    x1="20"
+                    y1={ORIGIN_Y}
+                    x2={SVG_W - 20}
+                    y2={ORIGIN_Y}
+                    stroke="#334155"
+                    strokeWidth="2"
+                  />
+                  <text x={SVG_W - 24} y={ORIGIN_Y - 8} textAnchor="end" fontSize="12" fontWeight="700" fill="#334155">
+                    મુખ્ય અક્ષ
+                  </text>
+
+                  {/* Lens Vertical Optical Plane */}
+                  <line
+                    x1={ORIGIN_X}
+                    y1={lensTopY - 12}
+                    x2={ORIGIN_X}
+                    y2={lensBotY + 12}
+                    stroke="#94a3b8"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 4"
+                  />
+
+                  {/* Lens Shape */}
+                  {lensType === "convex" ? (
+                    <path
+                      d={`M ${ORIGIN_X} ${lensTopY}
+                          Q ${ORIGIN_X + 22} ${ORIGIN_Y} ${ORIGIN_X} ${lensBotY}
+                          Q ${ORIGIN_X - 22} ${ORIGIN_Y} ${ORIGIN_X} ${lensTopY} Z`}
+                      fill="rgba(56, 189, 248, 0.18)"
+                      stroke="#0284c7"
+                      strokeWidth="2.4"
+                    />
+                  ) : (
+                    <path
+                      d={`M ${ORIGIN_X - 14} ${lensTopY}
+                          Q ${ORIGIN_X + 4} ${ORIGIN_Y} ${ORIGIN_X - 14} ${lensBotY}
+                          L ${ORIGIN_X + 14} ${lensBotY}
+                          Q ${ORIGIN_X - 4} ${ORIGIN_Y} ${ORIGIN_X + 14} ${lensTopY} Z`}
+                      fill="rgba(56, 189, 248, 0.18)"
+                      stroke="#0284c7"
+                      strokeWidth="2.4"
+                    />
+                  )}
+
+                  <text x={ORIGIN_X} y={lensTopY - 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#0369a1">
+                    {lensType === "convex" ? "બહિર્ગોળ લેન્સ" : "અંતર્ગોળ લેન્સ"}
+                  </text>
+
+                  {/* Optical Centre O */}
+                  <circle cx={ORIGIN_X} cy={ORIGIN_Y} r="3.5" fill="#0f172a" />
+                  <text x={ORIGIN_X + 7} y={ORIGIN_Y + 15} fontSize="12.5" fontWeight="700" fill="#0f172a">
+                    O
+                  </text>
+
+                  {/* Focal Points F1, F2 and 2F1, 2F2 */}
+                  {[
+                    { x: f1X, label: "F₁" },
+                    { x: f2X, label: "F₂" },
+                    { x: twoF1X, label: "2F₁" },
+                    { x: twoF2X, label: "2F₂" },
+                  ].map((pt) => {
+                    if (pt.x < 25 || pt.x > SVG_W - 25) return null;
+                    return (
+                      <g key={pt.label}>
+                        <circle cx={pt.x} cy={ORIGIN_Y} r="3.5" fill="#1e293b" />
+                        <line x1={pt.x} y1={ORIGIN_Y - 5} x2={pt.x} y2={ORIGIN_Y + 5} stroke="#1e293b" strokeWidth="1.5" />
+                        <text x={pt.x} y={ORIGIN_Y + 17} textAnchor="middle" fontSize="12" fontWeight="700" fill="#1e293b">
+                          {pt.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  {/* Object AB */}
+                  {hasFiniteObj && (
+                    <g
+                      className="cursor-grab active:cursor-grabbing"
+                      onPointerDown={handlePointerDownMove}
+                    >
+                      <line
+                        x1={objX}
+                        y1={objBaseY}
+                        x2={objX}
+                        y2={objTipY + 8}
+                        stroke="#d97706"
+                        strokeWidth="4.5"
+                        strokeLinecap="round"
+                      />
+                      <polygon
+                        points={`${objX},${objTipY} ${objX - 5.5},${objTipY + 9} ${objX + 5.5},${objTipY + 9}`}
+                        fill="#d97706"
+                      />
+
+                      <text x={objX - 10} y={objTipY + 4} textAnchor="end" fontSize="14" fontWeight="800" fill="#b45309">
+                        A
+                      </text>
+                      <text x={objX - 10} y={objBaseY + 15} textAnchor="end" fontSize="14" fontWeight="800" fill="#b45309">
+                        B
+                      </text>
+
+                      <rect x={objX - 34} y={objTipY - 26} width="68" height="19" rx="4" fill="#fef3c7" stroke="#f59e0b" strokeWidth="1" />
+                      <text x={objX} y={objTipY - 13} textAnchor="middle" fontSize="11" fontWeight="700" fill="#92400e">
+                        વસ્તુ (AB)
+                      </text>
+
+                      <g onPointerDown={handlePointerDownHeight} className="cursor-ns-resize">
+                        <circle
+                          cx={objX}
+                          cy={objTipY}
+                          r="8"
+                          fill="#ffffff"
+                          stroke="#d97706"
+                          strokeWidth="2.5"
+                        />
+                        <circle cx={objX} cy={objTipY} r="2.5" fill="#d97706" />
+                      </g>
+                    </g>
+                  )}
+
+                  {/* Principal Rays */}
+                  {rays.map((ray) => {
+                    const state = rayStates[ray.id];
+                    if (state === "off") return null;
+
+                    const pStart = { x: toPxX(ray.startPt.x), y: toPxY(ray.startPt.y) };
+                    const pHit = { x: toPxX(ray.hitPt.x), y: toPxY(ray.hitPt.y) };
+                    const pEnd = { x: toPxX(ray.endPt.x), y: toPxY(ray.endPt.y) };
+
+                    const markerId =
+                      ray.color === "#dc2626" ? "url(#arrowRed)" : ray.color === "#2563eb" ? "url(#arrowBlue)" : "url(#arrowGreen)";
+
+                    return (
+                      <g key={ray.id}>
+                        <line
+                          x1={pStart.x}
+                          y1={pStart.y}
+                          x2={pHit.x}
+                          y2={pHit.y}
+                          stroke={ray.color}
+                          strokeWidth="2.4"
+                          markerEnd={state === "incident" ? markerId : undefined}
+                          className="ray-draw-anim"
+                        />
+
+                        {state === "incident" && !ray.isOutOfAperture && (
+                          <circle
+                            cx={pHit.x}
+                            cy={pHit.y}
+                            r="5"
+                            fill={ray.color}
+                            stroke="#ffffff"
+                            strokeWidth="1.5"
+                          />
+                        )}
+
+                        {state === "refracted" && (
+                          <>
+                            <line
+                              x1={pHit.x}
+                              y1={pHit.y}
+                              x2={pEnd.x}
+                              y2={pEnd.y}
+                              stroke={ray.color}
+                              strokeWidth="2.4"
+                              markerEnd={markerId}
+                              className="ray-draw-anim"
+                            />
+
+                            {ray.virtualExt && (
+                              <line
+                                x1={toPxX(ray.virtualExt.from.x)}
+                                y1={toPxY(ray.virtualExt.from.y)}
+                                x2={toPxX(ray.virtualExt.to.x)}
+                                y2={toPxY(ray.virtualExt.to.y)}
+                                stroke={ray.color}
+                                strokeWidth="1.8"
+                                strokeDasharray="5 4"
+                                opacity="0.85"
+                              />
+                            )}
+                          </>
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {/* Image A'B' */}
+                  {hasFiniteImg && (
+                    <g>
+                      {(() => {
+                        const isInverted = physics.hPrime < 0;
+                        const tipOffset = isInverted ? -8 : 8;
+                        return (
+                          <>
+                            <line
+                              x1={imgX}
+                              y1={ORIGIN_Y}
+                              x2={imgX}
+                              y2={imgTipY + tipOffset}
+                              stroke={physics.isReal ? "#7c3aed" : "#0d9488"}
+                              strokeWidth="4"
+                              strokeLinecap="round"
+                              strokeDasharray={physics.isReal ? undefined : "5 3"}
+                            />
+                            {isInverted ? (
+                              <polygon
+                                points={`${imgX},${imgTipY} ${imgX - 5.5},${imgTipY - 9} ${imgX + 5.5},${imgTipY - 9}`}
+                                fill={physics.isReal ? "#7c3aed" : "#0d9488"}
+                              />
+                            ) : (
+                              <polygon
+                                points={`${imgX},${imgTipY} ${imgX - 5.5},${imgTipY + 9} ${imgX + 5.5},${imgTipY + 9}`}
+                                fill={physics.isReal ? "#7c3aed" : "#0d9488"}
+                              />
+                            )}
+
+                            <text
+                              x={imgX + 9}
+                              y={isInverted ? imgTipY + 12 : imgTipY + 4}
+                              fontSize="13.5"
+                              fontWeight="800"
+                              fill={physics.isReal ? "#6d28d9" : "#0f766e"}
+                            >
+                              A&apos;
+                            </text>
+                            <text
+                              x={imgX + 9}
+                              y={isInverted ? ORIGIN_Y - 6 : ORIGIN_Y + 15}
+                              fontSize="13.5"
+                              fontWeight="800"
+                              fill={physics.isReal ? "#6d28d9" : "#0f766e"}
+                            >
+                              B&apos;
+                            </text>
+
+                            <rect
+                              x={imgX - 38}
+                              y={isInverted ? imgTipY + 18 : imgTipY - 26}
+                              width="76"
+                              height="19"
+                              rx="4"
+                              fill={physics.isReal ? "#ede9fe" : "#ccfbf1"}
+                              stroke={physics.isReal ? "#8b5cf6" : "#14b8a6"}
+                              strokeWidth="1"
+                            />
+                            <text
+                              x={imgX}
+                              y={isInverted ? imgTipY + 31 : imgTipY - 13}
+                              textAnchor="middle"
+                              fontSize="11"
+                              fontWeight="700"
+                              fill={physics.isReal ? "#5b21b6" : "#115e59"}
+                            >
+                              પ્રતિબિંબ (A&apos;B&apos;)
+                            </text>
+                          </>
+                        );
+                      })()}
+                    </g>
+                  )}
+                </svg>
+
+                {/* Color Legend */}
+                <div className="bg-slate-50 border-t border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-700">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-1 rounded-full bg-red-600 inline-block" />
+                    કિરણ 1: મુખ્ય અક્ષને સમાંતર
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-1 rounded-full bg-blue-600 inline-block" />
+                    કિરણ 2: {lensType === "convex" ? "મુખ્ય કેન્દ્ર (F₁)" : "મુખ્ય કેન્દ્ર (F₂ તરફ)"}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-1 rounded-full bg-emerald-600 inline-block" />
+                    કિરણ 3: પ્રકાશીય કેન્દ્ર O
+                  </span>
+                </div>
+              </div>
+
+              {/* Live Explanation Bar */}
+              <div className="bg-slate-900 text-white rounded-xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-xs">
+                <span className="font-bold text-amber-300 mr-1.5">સમજૂતી:</span>
+                <span>{liveExplanation}</span>
+              </div>
+
+              {/* Dedicated Calculations & Image Info Card */}
+              <div className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs space-y-2">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">વસ્તુનું સ્થાન (u)</div>
+                    <div className="text-sm font-bold text-slate-900">
+                      {Number.isFinite(u) ? `${formatSigned(u, 1)} cm` : "-∞"}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબનું સ્થાન (v)</div>
+                    <div className="text-sm font-bold text-indigo-700">
+                      {Number.isFinite(physics.v) ? `${formatSigned(physics.v, 2)} cm` : "∞"}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">કેન્દ્રલંબાઈ (f)</div>
+                    <div className="text-sm font-bold text-sky-800">{formatSigned(physics.f, 1)} cm</div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">વસ્તુની ઊંચાઈ (h)</div>
+                    <div className="text-sm font-bold text-amber-700">+{formatNum(h, 1)} cm</div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબ ઊંચાઈ (h&apos;)</div>
+                    <div className="text-sm font-bold text-purple-700">
+                      {Number.isFinite(physics.hPrime) ? `${formatSigned(physics.hPrime, 2)} cm` : "∞"}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">મોટાવણી (m)</div>
+                    <div className="text-sm font-bold text-emerald-700">
+                      {Number.isFinite(physics.m) ? formatSigned(physics.m, 2) : "∞"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+                  <div>
+                    <span className="text-slate-500 font-semibold">પ્રતિબિંબનો પ્રકાર અને દિશા: </span>
+                    <span className="font-bold text-indigo-900">{physics.natureText}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 font-semibold">પ્રતિબિંબનું કદ: </span>
+                    <span className="font-bold text-slate-900">{physics.sizeText}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 font-semibold">સ્થાન: </span>
+                    <span className="font-bold text-slate-900">{physics.positionText}</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* RIGHT COLUMN */}
+            <aside className="lg:col-span-4 flex flex-col gap-3">
+              {/* 1. લેન્સની પસંદગી અને કેન્દ્રલંબાઈ (f) */}
+              <div className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+                <h2 className="font-bold text-sm sm:text-base text-slate-900">
+                  ૧. લેન્સની પસંદગી અને કેન્દ્રલંબાઈ (f)
+                </h2>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectLens("convex")}
+                    className={`py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition cursor-pointer ${
+                      lensType === "convex"
+                        ? "bg-sky-600 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
+                    બહિર્ગોળ લેન્સ (+f)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectLens("concave")}
+                    className={`py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition cursor-pointer ${
+                      lensType === "concave"
+                        ? "bg-sky-600 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
+                    અંતર્ગોળ લેન્સ (-f)
+                  </button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                    <label htmlFor="focal-input">કેન્દ્રલંબાઈ (f):</label>
+                    <div className="flex items-center gap-1">
+                      <input
+                        id="focal-input"
+                        type="number"
+                        min={MIN_F}
+                        max={MAX_F}
+                        step="0.5"
+                        value={absF}
+                        onChange={(e) => handleFocalChange(parseFloat(e.target.value))}
+                        className="w-16 px-2 py-1 border border-slate-300 rounded-md text-right font-bold text-slate-900 bg-slate-50"
+                      />
+                      <span className="text-slate-600 font-bold">cm</span>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min={MIN_F}
+                    max={MAX_F}
+                    step="0.5"
+                    value={absF}
+                    onChange={(e) => handleFocalChange(parseFloat(e.target.value))}
+                    className="w-full accent-sky-600 cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              {/* 2. પ્રકાશકિરણ નિયંત્રણ */}
+              <div className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bold text-sm sm:text-base text-slate-900">
+                    ૨. પ્રકાશકિરણ નિયંત્રણ
+                  </h2>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-slate-600">
+                      {activeRayCount} / {rays.length} કિરણો
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetRays}
+                      className="text-xs font-bold text-rose-600 hover:text-rose-700 underline cursor-pointer"
+                    >
+                      સાફ કરો
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {rays.map((ray) => {
+                    const st = rayStates[ray.id];
+                    const btnBg =
+                      ray.color === "#dc2626"
+                        ? "bg-red-600 hover:bg-red-700"
+                        : ray.color === "#2563eb"
+                          ? "bg-blue-600 hover:bg-blue-700"
+                          : "bg-emerald-600 hover:bg-emerald-700";
+
+                    return (
+                      <div key={ray.id} className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleRayButtonClick(ray.id)}
+                          className={`flex-1 py-2 px-3 rounded-lg text-white font-semibold text-xs text-left flex items-center justify-between transition cursor-pointer ${btnBg}`}
+                        >
+                          <span>{ray.label}</span>
+                          <span className="px-2 py-0.5 rounded bg-black/20 text-[11px] font-bold">
+                            {st === "off" ? "+ આપાત" : st === "incident" ? "લેન્સ પર થોભ્યું" : "✓ વક્રીભૂત"}
+                          </span>
+                        </button>
+
+                        {st === "incident" && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleAdvanceSingleRay(ray.id, e)}
+                            className="py-2 px-3 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs shadow-xs whitespace-nowrap transition cursor-pointer"
+                          >
+                            આગળ વધો ➔
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. વસ્તુનું નિયંત્રણ અને NCERT સ્થાનો */}
+              <div className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-3">
+                <h2 className="font-bold text-sm sm:text-base text-slate-900">
+                  ૩. વસ્તુનું નિયંત્રણ અને NCERT સ્થાનો
+                </h2>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                    <label htmlFor="u-input">વસ્તુનું લેન્સથી અંતર (u):</label>
+                    <div className="flex items-center gap-1">
+                      <input
+                        id="u-input"
+                        type="number"
+                        min={MIN_U}
+                        max={MAX_U}
+                        step="0.5"
+                        disabled={!Number.isFinite(u)}
+                        value={Number.isFinite(u) ? u : ""}
+                        placeholder="-∞"
+                        onChange={(e) => handleUChange(e.target.value)}
+                        className="w-20 px-2 py-1 border border-slate-300 rounded-md text-right font-bold text-slate-900 bg-slate-50 disabled:opacity-50"
+                      />
+                      <span className="text-slate-600 font-bold">cm</span>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min={MIN_U}
+                    max={MAX_U}
+                    step="0.5"
+                    value={Number.isFinite(u) ? u : MIN_U}
+                    onChange={(e) => handleUChange(e.target.value)}
+                    className="w-full accent-amber-600 cursor-pointer"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                    <label htmlFor="h-input">વસ્તુની ઊંચાઈ (h):</label>
+                    <div className="flex items-center gap-1">
+                      <input
+                        id="h-input"
+                        type="number"
+                        min={MIN_H}
+                        max={MAX_H}
+                        step="0.5"
+                        value={h}
+                        onChange={(e) => handleHChange(e.target.value)}
+                        className="w-20 px-2 py-1 border border-slate-300 rounded-md text-right font-bold text-slate-900 bg-slate-50"
+                      />
+                      <span className="text-slate-600 font-bold">cm</span>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min={MIN_H}
+                    max={MAX_H}
+                    step="0.5"
+                    value={h}
+                    onChange={(e) => handleHChange(e.target.value)}
+                    className="w-full accent-amber-600 cursor-pointer"
+                  />
+                </div>
+
+                <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                  <div className="text-xs font-bold text-slate-700">
+                    NCERT માનક કેસ પસંદ કરો ({lensType === "convex" ? "બહિર્ગોળ લેન્સ" : "અંતર્ગોળ લેન્સ"}):
+                  </div>
+                  <div className="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                    {currentCases.map((item) => {
+                      const active = selectedCaseId === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleSelectNcertCase(item)}
+                          className={`w-full text-left p-2 rounded-lg border transition cursor-pointer ${
+                            active
+                              ? "bg-sky-50 border-sky-500 text-sky-950"
+                              : "bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-800"
+                          }`}
+                        >
+                          <div className="font-bold text-xs">{item.title}</div>
+                          <div className="text-[11px] text-slate-600 mt-0.5">{item.sub}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </main>
+
+          {/* NCERT Step-by-Step Solution Modal */}
+          {showStepsModal && (
+            <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <h3 className="font-bold text-base text-slate-900">
+                    NCERT પગલાંવાર ગણતરી (કાર્ટેશિયન સંકેત પદ્ધતિ)
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowStepsModal(false)}
+                    className="text-slate-500 hover:text-slate-800 font-bold px-2 py-0.5 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  {physics.steps.map((st, idx) => (
+                    <div key={idx} className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                      {st}
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowStepsModal(false)}
+                    className="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-xs cursor-pointer"
+                  >
+                    બંધ કરો
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Help Modal */}
+          {showHelpModal && (
+            <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <h3 className="font-bold text-base text-slate-900">
+                    શિક્ષક માર્ગદર્શિકા – સર્વત્ર ફિઝિક્સ લેન્સ લેબ
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowHelpModal(false)}
+                    className="text-slate-500 hover:text-slate-800 font-bold px-2 py-0.5 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>સૌપ્રથમ બહિર્ગોળ (+f) અથવા અંતર્ગોળ (-f) લેન્સ અને કેન્દ્રલંબાઈ (f) પસંદ કરો.</li>
+                  <li>કોઈ પણ પ્રકાશકિરણ પર ક્લિક કરતાં તે વસ્તુની ટોચ A પરથી લેન્સ તરફ જઈ સપાટી પર થોભશે.</li>
+                  <li>તેની બાજુમાં આવેલું <strong>“આગળ વધો ➔”</strong> બટન દબાવતાં કિરણ વક્રીભવન પામીને પ્રતિબિંબ રચશે.</li>
+                  <li>કેનવાસ પર વસ્તુ (AB) ને આંગળી/માઉસ વડે ખેંચીને સ્થાન (u) અને ટોચ A ખેંચીને ઊંચાઈ (h) બદલી શકાય છે.</li>
+                </ul>
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowHelpModal(false)}
+                    className="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-xs cursor-pointer"
+                  >
+                    સમજાઈ ગયું
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<SarvatraPhysicsLensLab />);
+  </script>
+</body>
+</html>
