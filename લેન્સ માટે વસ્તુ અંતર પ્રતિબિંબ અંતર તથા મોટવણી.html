@@ -19,26 +19,13 @@
     body {
       font-family: 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif;
     }
-    @keyframes rayDraw {
-      from {
-        stroke-dashoffset: var(--ray-len, 300);
-      }
-      to {
-        stroke-dashoffset: 0;
-      }
-    }
-    .ray-draw-anim {
-      stroke-dasharray: var(--ray-len, 300);
-      stroke-dashoffset: var(--ray-len, 300);
-      animation: rayDraw 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900">
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useRef, useMemo } = React;
+    const { useState, useRef, useMemo, useEffect } = React;
 
     const MIN_U = -100; // cm (ડાબી બાજુ મહત્તમ અંતર)
     const MAX_U = -2.5; // cm (લેન્સની સપાટીની બહાર લઘુત્તમ અંતર)
@@ -55,12 +42,24 @@
     const ORIGIN_Y = 215;
     const PX_PER_CM = 10.2;
 
+    // ધીમી અને શાંત એનિમેશન ઝડપ (units per second in normalized [0..1] progress)
+    const INCIDENT_SPEED = 0.42;  // ~2.38 sec to reach lens smoothly
+    const REFRACTED_SPEED = 0.36; // ~2.78 sec to propagate smoothly after refraction
+
     function toPxX(cmX) {
       return ORIGIN_X + cmX * PX_PER_CM;
     }
 
     function toPxY(cmY) {
       return ORIGIN_Y - cmY * PX_PER_CM;
+    }
+
+    function lerpPt(p1, p2, t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      return {
+        x: p1.x + (p2.x - p1.x) * clamped,
+        y: p1.y + (p2.y - p1.y) * clamped,
+      };
     }
 
     function formatNum(val, decimals = 2) {
@@ -264,8 +263,8 @@
             : "વક્રીભવન પછી કિરણ અપસરણ પામે છે અને પાછળ લંબાવતાં F₁ માંથી આવતું જણાય છે.",
       });
 
-      // કિરણ 2: બહિર્ગોળ લેન્સમાં F₁ માંથી પસાર થતું કિરણ; અંતર્ગોળ લેન્સમાં F₂ તરફ દિશિત કિરણ (વાદળી)
-      // નોંધ: જો વસ્તુ F₁ પર કે F₁ અને O વચ્ચે હોય તો બહિર્ગોળ લેન્સમાં કિરણ 2 ઉપર જતું હોવાથી ગૂંચવણ ટાળવા નિષ્ક્રિય રાખીએ છીએ.
+      // કિરણ 2: બહિર્ગોળ લેન્સમાં પ્રથમ મુખ્ય કેન્દ્ર F₁ માંથી પસાર થઈ વક્રીભવન પછી મુખ્ય અક્ષને સમાંતર થાય છે;
+      // અંતર્ગોળ લેન્સમાં બીજા મુખ્ય કેન્દ્ર F₂ તરફ દિશિત થઈ વક્રીભવન પછી મુખ્ય અક્ષને સમાંતર થાય છે.
       const isConvexInsideFocus = lensType === "convex" && u >= -absF - 0.05;
 
       if (!isConvexInsideFocus) {
@@ -275,8 +274,8 @@
         let outOfAperture = false;
 
         if (lensType === "convex") {
-          // બહિર્ગોળ લેન્સ: વસ્તુ A(u, h) માંથી નીકળતું કિરણ પ્રથમ મુખ્ય કેન્દ્ર F₁(-absF, 0) માંથી પસાર થઈ
-          // લેન્સના સમતલ x = 0 પર y(0) = h - (h / (-absF - u)) * (-u) = h * absF / (-u - absF) પર મળે છે.
+          // રેખા A(u, h) થી F₁(-absF, 0) માંથી પસાર થઈ લેન્સ સમતલ x = 0 પર મળે છે:
+          // y(0) = h + ((0 - h) / (-absF - u)) * (0 - u) = h * absF / (-u - absF)  (જ્યાં u < -absF)
           const denomF1 = -u - absF;
           hitY2 = denomF1 > 0.01 ? (h * absF) / denomF1 : -LENS_HALF_HEIGHT_CM * 2;
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
@@ -286,14 +285,14 @@
             const xEnd2 = 78;
             end2 = { x: xEnd2, y: h + slope2 * (xEnd2 - u) };
           } else {
+            // વક્રીભવન પામીને મુખ્ય અક્ષને સમાંતર (y = hitY2) આગળ વધે છે
             end2 = { x: 78, y: hitY2 };
             if (!physics.isReal && Number.isFinite(physics.v)) {
               ext2 = { from: { x: physics.v, y: physics.hPrime }, to: { x: 0, y: hitY2 } };
             }
           }
         } else {
-          // અંતર્ગોળ લેન્સ: વસ્તુ A(u, h) માંથી નીકળતું કિરણ બીજા મુખ્ય કેન્દ્ર F₂(absF, 0) તરફ દિશિત થઈ
-          // x = 0 પર y(0) = h * absF / (absF - u) પર મળે છે.
+          // અંતર્ગોળ લેન્સ: A(u, h) થી F₂(absF, 0) તરફ દિશિત કિરણ x = 0 પર મળે છે:
           hitY2 = (h * absF) / (absF - u);
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
           const slope2 = (0 - h) / (absF - u);
@@ -325,11 +324,11 @@
               : "વસ્તુની ટોચ A માંથી નીકળતું કિરણ બીજા મુખ્ય કેન્દ્ર F₂ તરફ દિશિત થઈ લેન્સ પર આપાત થાય છે.",
           refractedDesc: outOfAperture
             ? "કિરણ લેન્સની બહાર હોવાથી તેનું વક્રીભવન થતું નથી અને તે સીધું જ આગળ વધે છે."
-            : "વક્રીભવન પછી આ પ્રકાશકિરણ મુખ્ય અક્ષને સમાંતર દિશામાં આગળ વધે છે.",
+            : "વક્રીભવન પામીને આ પ્રકાશકિરણ મુખ્ય અક્ષને સમાંતર દિશામાં આગળ વધે છે.",
         });
       }
 
-      // કિરણ 3: ઓપ્ટિકલ સેન્ટર (પ્રકાશીય કેન્દ્ર) O(0, 0) માંથી પસાર થતું કિરણ (લીલો)
+      // કિરણ 3: ઓપ્ટિકલ સેન્ટર O(0, 0) માંથી પસાર થતું કિરણ (લીલો)
       const slope3 = (0 - h) / (0 - u);
       const hit3 = { x: 0, y: 0 };
       const xEnd3 = 78;
@@ -348,7 +347,7 @@
         endPt: end3,
         virtualExt: ext3,
         isOutOfAperture: false,
-        incidentDesc: "વસ્તુની ટોચ A માંથી નીકળતું કિરણ સીધું ઓપ્ટિકલ સેન્ટર (પ્રકાશીય કેન્દ્ર) O(0, 0) તરફ આગળ વધે છે.",
+        incidentDesc: "વસ્તુની ટોચ A માંથી નીકળતું કિરણ સીધું ઓપ્ટિકલ સેન્ટર O(0, 0) તરફ આગળ વધે છે.",
         refractedDesc: "NCERT નિયમ મુજબ ઓપ્ટિકલ સેન્ટર O માંથી પસાર થતું કિરણ કોઈ વિચલન વિના સીધું પસાર થાય છે.",
       });
 
@@ -375,23 +374,86 @@
       const [u, setU] = useState(-24);
       const [h, setH] = useState(6);
       const [selectedCaseId, setSelectedCaseId] = useState("at2f");
-      const [showStepsModal, setShowStepsModal] = useState(false);
       const [showHelpModal, setShowHelpModal] = useState(false);
-      const [isClassroomMode, setIsClassroomMode] = useState(false);
 
-      const [rayStates, setRayStates] = useState({ 1: "off", 2: "off", 3: "off" });
+      // દરેક કિરણની સ્થિતિ:
+      // mode: "off" | "incident_anim" | "paused_at_lens" | "refracted_anim" | "done"
+      const [rayAnim, setRayAnim] = useState({
+        1: { mode: "off", t: 0 },
+        2: { mode: "off", t: 0 },
+        3: { mode: "off", t: 0 },
+      });
       const [activeRayId, setActiveRayId] = useState(null);
 
       const svgRef = useRef(null);
       const dragModeRef = useRef(null);
+      const rafRef = useRef(null);
+      const lastTimeRef = useRef(null);
 
       const physics = useMemo(() => calculateLensPhysics(lensType, absF, u, h), [lensType, absF, u, h]);
       const rays = useMemo(() => buildPrincipalRays(lensType, physics, u, h), [lensType, physics, u, h]);
 
       const resetRays = () => {
-        setRayStates({ 1: "off", 2: "off", 3: "off" });
+        setRayAnim({
+          1: { mode: "off", t: 0 },
+          2: { mode: "off", t: 0 },
+          3: { mode: "off", t: 0 },
+        });
         setActiveRayId(null);
       };
+
+      // Smooth requestAnimationFrame loop for slow, steady incident & refracted propagation
+      useEffect(() => {
+        const hasRunning = Object.values(rayAnim).some(
+          (item) => item.mode === "incident_anim" || item.mode === "refracted_anim"
+        );
+        if (!hasRunning) {
+          lastTimeRef.current = null;
+          if (rafRef.current) cancelAnimationFrame(rafRef.current);
+          return;
+        }
+
+        const step = (timestamp) => {
+          if (lastTimeRef.current === null) {
+            lastTimeRef.current = timestamp;
+          }
+          const dt = Math.min(0.05, (timestamp - lastTimeRef.current) / 1000);
+          lastTimeRef.current = timestamp;
+
+          setRayAnim((prev) => {
+            let changed = false;
+            const next = { ...prev };
+            for (const key of [1, 2, 3]) {
+              const curr = prev[key];
+              if (curr.mode === "incident_anim") {
+                changed = true;
+                const nextT = curr.t + INCIDENT_SPEED * dt;
+                if (nextT >= 1) {
+                  next[key] = { mode: "paused_at_lens", t: 1 };
+                } else {
+                  next[key] = { mode: "incident_anim", t: nextT };
+                }
+              } else if (curr.mode === "refracted_anim") {
+                changed = true;
+                const nextT = curr.t + REFRACTED_SPEED * dt;
+                if (nextT >= 1) {
+                  next[key] = { mode: "done", t: 1 };
+                } else {
+                  next[key] = { mode: "refracted_anim", t: nextT };
+                }
+              }
+            }
+            return changed ? next : prev;
+          });
+
+          rafRef.current = requestAnimationFrame(step);
+        };
+
+        rafRef.current = requestAnimationFrame(step);
+        return () => {
+          if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        };
+      }, [rayAnim]);
 
       const handleSelectLens = (newType) => {
         setLensType(newType);
@@ -449,23 +511,21 @@
       };
 
       const handleRayButtonClick = (rayId) => {
-        const current = rayStates[rayId];
-        if (current === "off") {
-          setRayStates((prev) => ({ ...prev, [rayId]: "incident" }));
-          setActiveRayId(rayId);
-        } else if (current === "incident") {
-          setRayStates((prev) => ({ ...prev, [rayId]: "refracted" }));
-          setActiveRayId(rayId);
-        } else {
-          setRayStates((prev) => ({ ...prev, [rayId]: "incident" }));
-          setActiveRayId(rayId);
+        const curr = rayAnim[rayId];
+        setActiveRayId(rayId);
+        if (curr.mode === "off") {
+          setRayAnim((prev) => ({ ...prev, [rayId]: { mode: "incident_anim", t: 0 } }));
+        } else if (curr.mode === "paused_at_lens") {
+          setRayAnim((prev) => ({ ...prev, [rayId]: { mode: "refracted_anim", t: 0 } }));
+        } else if (curr.mode === "done") {
+          setRayAnim((prev) => ({ ...prev, [rayId]: { mode: "incident_anim", t: 0 } }));
         }
       };
 
       const handleAdvanceSingleRay = (rayId, e) => {
         e.stopPropagation();
-        setRayStates((prev) => ({ ...prev, [rayId]: "refracted" }));
         setActiveRayId(rayId);
+        setRayAnim((prev) => ({ ...prev, [rayId]: { mode: "refracted_anim", t: 0 } }));
       };
 
       const clientToCm = (clientX, clientY) => {
@@ -522,29 +582,32 @@
         setH(6);
         setSelectedCaseId("at2f");
         resetRays();
-        setShowStepsModal(false);
         setShowHelpModal(false);
       };
 
       const liveExplanation = useMemo(() => {
         if (activeRayId) {
           const r = rays.find((item) => item.id === activeRayId);
-          const st = rayStates[activeRayId];
-          if (r) {
-            if (st === "incident") return `${r.label} (આપાત): ${r.incidentDesc} વક્રીભવન માટે બાજુનું "આગળ વધો ➔" દબાવો.`;
-            if (st === "refracted") return `${r.label} (વક્રીભૂત): ${r.refractedDesc}`;
+          const anim = rayAnim[activeRayId];
+          if (r && anim) {
+            if (anim.mode === "incident_anim") {
+              return `${r.label} (આપાત): ${r.incidentDesc}`;
+            }
+            if (anim.mode === "paused_at_lens") {
+              return `${r.label} લેન્સ પર થોભ્યું છે. વક્રીભવન જોવા માટે બાજુનું "આગળ વધો ➔" બટન દબાવો.`;
+            }
+            if (anim.mode === "refracted_anim" || anim.mode === "done") {
+              return `${r.label} (વક્રીભૂત): ${r.refractedDesc}`;
+            }
           }
         }
-        const anyActive = rays.find((r) => rayStates[r.id] !== "off");
-        if (anyActive) {
-          const st = rayStates[anyActive.id];
-          return st === "incident" ? anyActive.incidentDesc : anyActive.refractedDesc;
-        }
         return "જમણી બાજુના '૨. પ્રકાશકિરણ નિયંત્રણ' માંથી કોઈ પણ કિરણ પર ક્લિક કરીને સ્ટેપ-બાય-સ્ટેપ વક્રીભવન જુઓ.";
-      }, [activeRayId, rays, rayStates]);
+      }, [activeRayId, rays, rayAnim]);
 
-      const activeRayCount = rays.filter((r) => rayStates[r.id] !== "off").length;
-      const refractedRayCount = rays.filter((r) => rayStates[r.id] === "refracted" && !r.isOutOfAperture).length;
+      const activeRayCount = rays.filter((r) => rayAnim[r.id]?.mode !== "off").length;
+      const refractedRayCount = rays.filter(
+        (r) => (rayAnim[r.id]?.mode === "refracted_anim" || rayAnim[r.id]?.mode === "done") && !r.isOutOfAperture
+      ).length;
       const currentCases = lensType === "convex" ? NCERT_CASES_CONVEX : NCERT_CASES_CONCAVE;
 
       const f1X = toPxX(-absF);
@@ -560,17 +623,13 @@
       const objTipY = hasFiniteObj ? toPxY(h) : null;
 
       // પ્રતિબિંબ A'B' ત્યારે જ દેખાય જ્યારે ઓછામાં ઓછા 2 કિરણો વક્રીભૂત થયા હોય
-      const hasFiniteImg = refractedRayCount >= 2 && !physics.isInfiniteImage && Number.isFinite(physics.v) && Math.abs(physics.v) <= 120;
+      const hasFiniteImg =
+        refractedRayCount >= 2 && !physics.isInfiniteImage && Number.isFinite(physics.v) && Math.abs(physics.v) <= 120;
       const imgX = hasFiniteImg ? toPxX(physics.v) : null;
       const imgTipY = hasFiniteImg ? toPxY(physics.hPrime) : null;
 
       return (
-        <div
-          dir="ltr"
-          className={`min-h-screen bg-slate-100 text-slate-900 select-none ${
-            isClassroomMode ? "text-base" : "text-sm"
-          }`}
-        >
+        <div dir="ltr" className="min-h-screen bg-slate-100 text-slate-900 select-none text-sm">
           {/* Top Header */}
           <header className="bg-slate-900 text-white px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
@@ -590,17 +649,6 @@
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setIsClassroomMode((v) => !v)}
-                className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                  isClassroomMode
-                    ? "bg-amber-400 text-slate-950"
-                    : "bg-slate-800 hover:bg-slate-700 text-white border border-slate-600"
-                }`}
-              >
-                {isClassroomMode ? "સામાન્ય મોડ" : "પૂર્ણ સ્ક્રીન"}
-              </button>
-              <button
-                type="button"
                 onClick={() => setShowHelpModal(true)}
                 className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition cursor-pointer"
               >
@@ -616,41 +664,10 @@
             </div>
           </header>
 
-          {/* Main Split Layout */}
+          {/* Main Split Layout: Simulation on Left (~66%), Scrollable Controls on Right (~34%) */}
           <main className="max-w-[1440px] mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-            {/* LEFT COLUMN */}
+            {/* LEFT COLUMN: Simulation Canvas + Live Explanation + Calculations */}
             <section className="lg:col-span-8 flex flex-col gap-2">
-              {/* Status Strip */}
-              <div className="bg-white rounded-xl border border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 font-bold text-xs">
-                    {lensType === "convex" ? "બહિર્ગોળ લેન્સ (+f)" : "અંતર્ગોળ લેન્સ (-f)"}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-900 font-semibold text-xs">
-                    {physics.positionText}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowStepsModal(true)}
-                  className="px-3 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer"
-                >
-                  NCERT પગલાંવાર ઉકેલ
-                </button>
-              </div>
-
-              {/* Touch Instruction Pill */}
-              {hasFiniteObj && (
-                <div className="bg-amber-50 border border-amber-200 text-amber-950 px-3 py-1 rounded-lg text-xs font-medium flex items-center justify-between">
-                  <span>
-                    આંગળી અથવા માઉસ વડે વસ્તુ (AB) ને ડાબે-જમણે ખસેડો અથવા ટોચ A ખેંચીને ઊંચાઈ બદલો
-                  </span>
-                  <span className="font-bold text-amber-800">
-                    u: {formatNum(u, 1)} cm • h: {formatNum(h, 1)} cm
-                  </span>
-                </div>
-              )}
-
               {/* FIXED-SCALE SVG CANVAS */}
               <div className="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
                 <svg
@@ -805,37 +822,40 @@
                     </g>
                   )}
 
-                  {/* Principal Rays */}
+                  {/* Principal Rays with Frame-by-Frame Slow Animation */}
                   {rays.map((ray) => {
-                    const state = rayStates[ray.id];
-                    if (state === "off") return null;
+                    const anim = rayAnim[ray.id];
+                    if (!anim || anim.mode === "off") return null;
 
                     const pStart = { x: toPxX(ray.startPt.x), y: toPxY(ray.startPt.y) };
                     const pHit = { x: toPxX(ray.hitPt.x), y: toPxY(ray.hitPt.y) };
                     const pEnd = { x: toPxX(ray.endPt.x), y: toPxY(ray.endPt.y) };
 
-                    const incLen = Math.max(10, Math.ceil(Math.hypot(pHit.x - pStart.x, pHit.y - pStart.y)));
-                    const refLen = Math.max(10, Math.ceil(Math.hypot(pEnd.x - pHit.x, pEnd.y - pHit.y)));
-
                     const markerId =
                       ray.color === "#dc2626" ? "url(#arrowRed)" : ray.color === "#2563eb" ? "url(#arrowBlue)" : "url(#arrowGreen)";
 
+                    const incProgress = anim.mode === "incident_anim" ? anim.t : 1;
+                    const incCurrent = lerpPt(pStart, pHit, incProgress);
+
+                    const showRef = anim.mode === "refracted_anim" || anim.mode === "done";
+                    const refProgress = anim.mode === "refracted_anim" ? anim.t : anim.mode === "done" ? 1 : 0;
+                    const refCurrent = lerpPt(pHit, pEnd, refProgress);
+
                     return (
                       <g key={ray.id}>
+                        {/* આપાત કિરણ (Incident Ray): ધીરે-ધીરે વસ્તુ A થી લેન્સ સુધી આગળ વધે છે */}
                         <line
-                          key={`inc-${ray.id}-${state === "incident" ? "anim" : "done"}`}
                           x1={pStart.x}
                           y1={pStart.y}
-                          x2={pHit.x}
-                          y2={pHit.y}
+                          x2={incCurrent.x}
+                          y2={incCurrent.y}
                           stroke={ray.color}
                           strokeWidth="2.4"
-                          markerEnd={state === "incident" ? markerId : undefined}
-                          className={state === "incident" ? "ray-draw-anim" : undefined}
-                          style={state === "incident" ? { "--ray-len": `${incLen}px` } : undefined}
+                          markerEnd={!showRef ? markerId : undefined}
                         />
 
-                        {state === "incident" && !ray.isOutOfAperture && (
+                        {/* લેન્સ પર આપાત થતાં થોભે ત્યારે સ્પષ્ટ બિંદુ */}
+                        {(anim.mode === "paused_at_lens" || showRef) && !ray.isOutOfAperture && (
                           <circle
                             cx={pHit.x}
                             cy={pHit.y}
@@ -846,22 +866,20 @@
                           />
                         )}
 
-                        {state === "refracted" && (
+                        {/* વક્રીભૂત કિરણ (Refracted Ray): "આગળ વધો" દબાવ્યા પછી ધીરે-ધીરે આગળ વધે છે */}
+                        {showRef && (
                           <>
                             <line
-                              key={`ref-${ray.id}-anim`}
                               x1={pHit.x}
                               y1={pHit.y}
-                              x2={pEnd.x}
-                              y2={pEnd.y}
+                              x2={refCurrent.x}
+                              y2={refCurrent.y}
                               stroke={ray.color}
                               strokeWidth="2.4"
                               markerEnd={markerId}
-                              className="ray-draw-anim"
-                              style={{ "--ray-len": `${refLen}px` }}
                             />
 
-                            {ray.virtualExt && (
+                            {ray.virtualExt && anim.mode === "done" && (
                               <line
                                 x1={toPxX(ray.virtualExt.from.x)}
                                 y1={toPxY(ray.virtualExt.from.y)}
@@ -1032,8 +1050,8 @@
               </div>
             </section>
 
-            {/* RIGHT COLUMN */}
-            <aside className="lg:col-span-4 flex flex-col gap-3">
+            {/* RIGHT COLUMN: All Controls Together in a Single Scrollable Panel */}
+            <aside className="lg:col-span-4 lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto pr-0.5 flex flex-col gap-3">
               {/* 1. લેન્સની પસંદગી અને કેન્દ્રલંબાઈ (f) */}
               <div className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-3">
                 <h2 className="font-bold text-sm sm:text-base text-slate-900">
@@ -1116,13 +1134,24 @@
 
                 <div className="space-y-2">
                   {rays.map((ray) => {
-                    const st = rayStates[ray.id];
+                    const anim = rayAnim[ray.id] || { mode: "off", t: 0 };
                     const btnBg =
                       ray.color === "#dc2626"
                         ? "bg-red-600 hover:bg-red-700"
                         : ray.color === "#2563eb"
                           ? "bg-blue-600 hover:bg-blue-700"
                           : "bg-emerald-600 hover:bg-emerald-700";
+
+                    const statusLabel =
+                      anim.mode === "off"
+                        ? "+ આપાત"
+                        : anim.mode === "incident_anim"
+                          ? "આપાત થઈ રહ્યું છે..."
+                          : anim.mode === "paused_at_lens"
+                            ? "લેન્સ પર થોભ્યું"
+                            : anim.mode === "refracted_anim"
+                              ? "વક્રીભવન થઈ રહ્યું છે..."
+                              : "✓ વક્રીભૂત";
 
                     return (
                       <div key={ray.id} className="flex items-center gap-2">
@@ -1133,11 +1162,11 @@
                         >
                           <span>{ray.label}</span>
                           <span className="px-2 py-0.5 rounded bg-black/20 text-[11px] font-bold">
-                            {st === "off" ? "+ આપાત" : st === "incident" ? "લેન્સ પર થોભ્યું" : "✓ વક્રીભૂત"}
+                            {statusLabel}
                           </span>
                         </button>
 
-                        {st === "incident" && (
+                        {anim.mode === "paused_at_lens" && (
                           <button
                             type="button"
                             onClick={(e) => handleAdvanceSingleRay(ray.id, e)}
@@ -1220,7 +1249,7 @@
                   <div className="text-xs font-bold text-slate-700">
                     NCERT માનક કેસ પસંદ કરો ({lensType === "convex" ? "બહિર્ગોળ લેન્સ" : "અંતર્ગોળ લેન્સ"}):
                   </div>
-                  <div className="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                  <div className="space-y-1.5">
                     {currentCases.map((item) => {
                       const active = selectedCaseId === item.id;
                       return (
@@ -1245,42 +1274,6 @@
             </aside>
           </main>
 
-          {/* NCERT Step-by-Step Solution Modal */}
-          {showStepsModal && (
-            <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                  <h3 className="font-bold text-base text-slate-900">
-                    NCERT પગલાંવાર ગણતરી (કાર્ટેશિયન સંકેત પદ્ધતિ)
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowStepsModal(false)}
-                    className="text-slate-500 hover:text-slate-800 font-bold px-2 py-0.5 cursor-pointer"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <div className="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                  {physics.steps.map((st, idx) => (
-                    <div key={idx} className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                      {st}
-                    </div>
-                  ))}
-                </div>
-                <div className="pt-2 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setShowStepsModal(false)}
-                    className="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-xs cursor-pointer"
-                  >
-                    બંધ કરો
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Help Modal */}
           {showHelpModal && (
             <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -1299,8 +1292,8 @@
                 </div>
                 <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                   <li>સૌપ્રથમ બહિર્ગોળ (+f) અથવા અંતર્ગોળ (-f) લેન્સ અને કેન્દ્રલંબાઈ (f) પસંદ કરો.</li>
-                  <li>કોઈ પણ પ્રકાશકિરણ પર ક્લિક કરતાં તે વસ્તુની ટોચ A પરથી લેન્સ તરફ જઈ સપાટી પર થોભશે.</li>
-                  <li>તેની બાજુમાં આવેલું <strong>“આગળ વધો ➔”</strong> બટન દબાવતાં કિરણ વક્રીભવન પામીને પ્રતિબિંબ રચશે.</li>
+                  <li>કોઈ પણ પ્રકાશકિરણ પર ક્લિક કરતાં તે વસ્તુની ટોચ A પરથી ધીરે-ધીરે લેન્સ તરફ જઈ સપાટી પર થોભશે.</li>
+                  <li>તેની બાજુમાં આવેલું <strong>“આગળ વધો ➔”</strong> બટન દબાવતાં કિરણ ધીરે-ધીરે વક્રીભવન પામીને પ્રતિબિંબ રચશે.</li>
                   <li>કેનવાસ પર વસ્તુ (AB) ને આંગળી/માઉસ વડે ખેંચીને સ્થાન (u) અને ટોચ A ખેંચીને ઊંચાઈ (h) બદલી શકાય છે.</li>
                 </ul>
                 <div className="pt-2 flex justify-end">
