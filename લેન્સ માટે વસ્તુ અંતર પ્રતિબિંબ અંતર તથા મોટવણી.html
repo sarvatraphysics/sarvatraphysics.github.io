@@ -42,7 +42,7 @@
     const ORIGIN_Y = 215;
     const PX_PER_CM = 10.2;
 
-    // ધીમી અને શાંત એનિમેશન ઝડપ (units per second in normalized [0..1] progress)
+    // ધીમી અને શાંત એનિમેશન ઝડપ
     const INCIDENT_SPEED = 0.42;
     const REFRACTED_SPEED = 0.36;
 
@@ -161,10 +161,12 @@
 
     /**
      * કિરણોની ભૌમિતિક ગણતરી:
-     * - બહિર્ગોળ લેન્સ માટે કિરણ 2: વસ્તુ A(u, h) માંથી નીકળીને પ્રથમ મુખ્ય કેન્દ્ર F₁(-absF, 0) માંથી
-     *   પસાર થઈને લેન્સ પર આપાત થાય છે (અથવા જો u > -absF હોય તો F₁ માંથી પસાર થતી રેખા પર A(u, h) થી F₁(-absF, 0) થઈ લેન્સ પર).
-     *   ખાસ કરીને જ્યારે u < -absF હોય, ત્યારે A(u, h) અને F₁(-absF, 0) માંથી પસાર થતી રેખા
-     *   લેન્સ (x = 0) ને y(0) = h * absF / (-u - absF) પર મળે છે અને વક્રીભવન પછી મુખ્ય અક્ષને સમાંતર જાય છે.
+     * - બહિર્ગોળ લેન્સ માટે કિરણ 2:
+     *   વસ્તુ A(u, h) માંથી નીકળી પ્રથમ મુખ્ય કેન્દ્ર F₁(-absF, 0) માંથી પસાર થતી રેખા:
+     *   ઢાળ m = (0 - h) / (-absF - u) = -h / (-absF - u) = h / (u + absF).
+     *   જ્યારે u < -absF હોય ત્યારે (u + absF) < 0, તેથી x = 0 આગળ:
+     *   y(0) = h + m * (0 - u) = h - (h * u) / (u + absF) = (h * absF) / (u + absF) < 0 (મુખ્ય અક્ષની નીચે).
+     *   લેન્સ પર આપાત થયા બાદ કિરણ વક્રીભવન પામીને મુખ્ય અક્ષને સમાંતર (y = hitY2, જે ઋણ/નીચે છે) આગળ વધે છે!
      */
     function buildPrincipalRays(lensType, physics, u, h) {
       const f = physics.f;
@@ -206,11 +208,6 @@
             endPt,
             virtualExt,
             isOutOfAperture: false,
-            incidentDesc: "કિરણ અનંત અંતરેથી મુખ્ય અક્ષને બિલકુલ સમાંતર લેન્સની સપાટી પર આપાત થાય છે.",
-            refractedDesc:
-              lensType === "convex"
-                ? "વક્રીભવન પછી પ્રકાશકિરણ મુખ્ય કેન્દ્ર F₂ માંથી પસાર થાય છે."
-                : "વક્રીભવન પછી કિરણ અપસરણ પામે છે અને પાછળ લંબાવતાં મુખ્ય કેન્દ્ર F₁ માંથી આવતું જણાય છે.",
           });
         });
         return rays;
@@ -249,11 +246,6 @@
         endPt: end1,
         virtualExt: ext1,
         isOutOfAperture: false,
-        incidentDesc: "વસ્તુની ટોચ A માંથી નીકળતું કિરણ મુખ્ય અક્ષને સમાંતર લેન્સ પર આપાત થાય છે.",
-        refractedDesc:
-          lensType === "convex"
-            ? "વક્રીભવન પછી આ કિરણ બીજા મુખ્ય કેન્દ્ર F₂ માંથી પસાર થાય છે."
-            : "વક્રીભવન પછી કિરણ અપસરણ પામે છે અને પાછળ લંબાવતાં F₁ માંથી આવતું જણાય છે.",
       });
 
       // કિરણ 2: બહિર્ગોળ લેન્સમાં પ્રથમ મુખ્ય કેન્દ્ર F₁ માંથી પસાર થઈ વક્રીભવન પછી મુખ્ય અક્ષને સમાંતર થાય છે;
@@ -268,9 +260,10 @@
         let passThroughPt = null;
 
         if (lensType === "convex") {
-          // A(u, h) થી F₁(-absF, 0) માંથી પસાર થતી રેખા x = 0 પર y(0) = h * absF / (-u - absF) પર મળે છે
-          const denomF1 = -u - absF;
-          hitY2 = denomF1 > 0.01 ? (h * absF) / denomF1 : -LENS_HALF_HEIGHT_CM * 2;
+          // A(u, h) થી F₁(-absF, 0) માંથી પસાર થતી સીધી રેખા:
+          // x = 0 પર y(0) = (h * absF) / (u + absF)  (જ્યાં u < -absF હોવાથી y(0) < 0 એટલે કે મુખ્ય અક્ષની નીચે)
+          const denomF1 = u + absF;
+          hitY2 = denomF1 < -0.01 ? (h * absF) / denomF1 : -LENS_HALF_HEIGHT_CM * 2;
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
           const slope2 = (0 - h) / (-absF - u);
           passThroughPt = { x: -absF, y: 0 };
@@ -279,6 +272,7 @@
             const xEnd2 = 78;
             end2 = { x: xEnd2, y: h + slope2 * (xEnd2 - u) };
           } else {
+            // લેન્સ પર નીચેના ભાગમાં આપાત થયા બાદ મુખ્ય અક્ષની નીચે મુખ્ય અક્ષને સમાંતર (y = hitY2) આગળ વધે છે
             end2 = { x: 78, y: hitY2 };
             if (!physics.isReal && Number.isFinite(physics.v)) {
               ext2 = { from: { x: physics.v, y: physics.hPrime }, to: { x: 0, y: hitY2 } };
@@ -310,14 +304,6 @@
           endPt: end2,
           virtualExt: ext2,
           isOutOfAperture: outOfAperture,
-          incidentDesc: outOfAperture
-            ? "કિરણ લેન્સના દર્શક છિદ્રની બહારથી પસાર થતું હોવાથી લેન્સ પર આપાત થતું નથી."
-            : lensType === "convex"
-              ? "વસ્તુની ટોચ A માંથી નીકળતું કિરણ પ્રથમ મુખ્ય કેન્દ્ર F₁ માંથી પસાર થઈ લેન્સ પર આપાત થાય છે."
-              : "વસ્તુની ટોચ A માંથી નીકળતું કિરણ બીજા મુખ્ય કેન્દ્ર F₂ તરફ દિશિત થઈ લેન્સ પર આપાત થાય છે.",
-          refractedDesc: outOfAperture
-            ? "કિરણ લેન્સની બહાર હોવાથી તેનું વક્રીભવન થતું નથી અને તે સીધું જ આગળ વધે છે."
-            : "વક્રીભવન પામીને આ પ્રકાશકિરણ મુખ્ય અક્ષને સમાંતર દિશામાં આગળ વધે છે.",
         });
       }
 
@@ -341,8 +327,6 @@
         endPt: end3,
         virtualExt: ext3,
         isOutOfAperture: false,
-        incidentDesc: "વસ્તુની ટોચ A માંથી નીકળતું કિરણ સીધું ઓપ્ટિકલ સેન્ટર O(0, 0) તરફ આગળ વધે છે.",
-        refractedDesc: "NCERT નિયમ મુજબ ઓપ્ટિકલ સેન્ટર O માંથી પસાર થતું કિરણ કોઈ વિચલન વિના સીધું પસાર થાય છે.",
       });
 
       return rays;
@@ -375,7 +359,6 @@
         2: { mode: "off", t: 0 },
         3: { mode: "off", t: 0 },
       });
-      const [activeRayId, setActiveRayId] = useState(null);
 
       const svgRef = useRef(null);
       const dragModeRef = useRef(null);
@@ -391,7 +374,6 @@
           2: { mode: "off", t: 0 },
           3: { mode: "off", t: 0 },
         });
-        setActiveRayId(null);
       };
 
       useEffect(() => {
@@ -503,7 +485,6 @@
 
       const handleRayButtonClick = (rayId) => {
         const curr = rayAnim[rayId];
-        setActiveRayId(rayId);
         if (curr.mode === "off") {
           setRayAnim((prev) => ({ ...prev, [rayId]: { mode: "incident_anim", t: 0 } }));
         } else if (curr.mode === "paused_at_lens") {
@@ -515,7 +496,6 @@
 
       const handleAdvanceSingleRay = (rayId, e) => {
         e.stopPropagation();
-        setActiveRayId(rayId);
         setRayAnim((prev) => ({ ...prev, [rayId]: { mode: "refracted_anim", t: 0 } }));
       };
 
@@ -865,7 +845,7 @@
                     const refProgress = anim.mode === "refracted_anim" ? anim.t : anim.mode === "done" ? 1 : 0;
                     const refCurrent = lerpPt(pHit, pEnd, refProgress);
 
-                    // બહિર્ગોળ લેન્સના કિરણ 2 માટે: A થી F₁ થઈ લેન્સ સુધીની સીધી રેખા
+                    // બહિર્ગોળ લેન્સના કિરણ 2 માટે: A થી F₁ થઈ લેન્સના નીચેના ભાગ સુધીની સીધી રેખા
                     const hasF1Segment = lensType === "convex" && ray.id === 2 && ray.passThroughPt;
                     const pF1 = hasF1Segment ? { x: toPxX(ray.passThroughPt.x), y: toPxY(ray.passThroughPt.y) } : null;
 
@@ -873,7 +853,6 @@
                       <g key={ray.id}>
                         {hasF1Segment ? (
                           <>
-                            {/* A થી F₁ સુધીનો ભાગ (જો કિરણ ત્યાં પહોંચ્યું હોય તો) */}
                             {(() => {
                               const distAF1 = Math.hypot(pF1.x - pStart.x, pF1.y - pStart.y);
                               const distAHit = Math.hypot(pHit.x - pStart.x, pHit.y - pStart.y);
