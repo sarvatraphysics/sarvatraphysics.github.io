@@ -21,16 +21,16 @@
     }
     @keyframes rayDraw {
       from {
-        stroke-dasharray: 900;
-        stroke-dashoffset: 900;
+        stroke-dashoffset: var(--ray-len, 300);
       }
       to {
-        stroke-dasharray: 900;
         stroke-dashoffset: 0;
       }
     }
     .ray-draw-anim {
-      animation: rayDraw 0.65s ease-out forwards;
+      stroke-dasharray: var(--ray-len, 300);
+      stroke-dashoffset: var(--ray-len, 300);
+      animation: rayDraw 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
@@ -809,12 +809,16 @@
                     const pHit = { x: toPxX(ray.hitPt.x), y: toPxY(ray.hitPt.y) };
                     const pEnd = { x: toPxX(ray.endPt.x), y: toPxY(ray.endPt.y) };
 
+                    const incLen = Math.max(10, Math.ceil(Math.hypot(pHit.x - pStart.x, pHit.y - pStart.y)));
+                    const refLen = Math.max(10, Math.ceil(Math.hypot(pEnd.x - pHit.x, pEnd.y - pHit.y)));
+
                     const markerId =
                       ray.color === "#dc2626" ? "url(#arrowRed)" : ray.color === "#2563eb" ? "url(#arrowBlue)" : "url(#arrowGreen)";
 
                     return (
                       <g key={ray.id}>
                         <line
+                          key={`inc-${ray.id}-${state === "incident" ? "anim" : "done"}`}
                           x1={pStart.x}
                           y1={pStart.y}
                           x2={pHit.x}
@@ -822,7 +826,8 @@
                           stroke={ray.color}
                           strokeWidth="2.4"
                           markerEnd={state === "incident" ? markerId : undefined}
-                          className="ray-draw-anim"
+                          className={state === "incident" ? "ray-draw-anim" : undefined}
+                          style={state === "incident" ? { "--ray-len": `${incLen}px` } : undefined}
                         />
 
                         {state === "incident" && !ray.isOutOfAperture && (
@@ -839,6 +844,7 @@
                         {state === "refracted" && (
                           <>
                             <line
+                              key={`ref-${ray.id}-anim`}
                               x1={pHit.x}
                               y1={pHit.y}
                               x2={pEnd.x}
@@ -847,6 +853,7 @@
                               strokeWidth="2.4"
                               markerEnd={markerId}
                               className="ray-draw-anim"
+                              style={{ "--ray-len": `${refLen}px` }}
                             />
 
                             {ray.virtualExt && (
