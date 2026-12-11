@@ -275,7 +275,6 @@
 
         if (lensType === "convex") {
           // રેખા (u, h) થી (-absF, 0) (એટલે કે F₁) માંથી પસાર થઈ x = 0 પર મળે છે:
-          // y(0) = h - h * (-u) / (-u - absF) = h * absF / (-u - absF)  (જ્યાં u < -absF)
           const denomF1 = -u - absF;
           hitY2 = denomF1 > 0.01 ? (h * absF) / denomF1 : -LENS_HALF_HEIGHT_CM * 2;
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
@@ -541,6 +540,7 @@
       }, [activeRayId, rays, rayStates]);
 
       const activeRayCount = rays.filter((r) => rayStates[r.id] !== "off").length;
+      const refractedRayCount = rays.filter((r) => rayStates[r.id] === "refracted" && !r.isOutOfAperture).length;
       const currentCases = lensType === "convex" ? NCERT_CASES_CONVEX : NCERT_CASES_CONCAVE;
 
       const f1X = toPxX(-absF);
@@ -555,7 +555,8 @@
       const objBaseY = ORIGIN_Y;
       const objTipY = hasFiniteObj ? toPxY(h) : null;
 
-      const hasFiniteImg = !physics.isInfiniteImage && Number.isFinite(physics.v) && Math.abs(physics.v) <= 120;
+      // પ્રતિબિંબ A'B' ત્યારે જ દેખાય જ્યારે ઓછામાં ઓછા 2 કિરણો વક્રીભૂત થયા હોય
+      const hasFiniteImg = refractedRayCount >= 2 && !physics.isInfiniteImage && Number.isFinite(physics.v) && Math.abs(physics.v) <= 120;
       const imgX = hasFiniteImg ? toPxX(physics.v) : null;
       const imgTipY = hasFiniteImg ? toPxY(physics.hPrime) : null;
 
@@ -874,7 +875,7 @@
                     );
                   })}
 
-                  {/* Image A'B' */}
+                  {/* Image A'B' - ત્યારે જ દેખાય જ્યારે ઓછામાં ઓછા 2 કિરણો વક્રીભૂત થયા હોય */}
                   {hasFiniteImg && (
                     <g>
                       {(() => {
