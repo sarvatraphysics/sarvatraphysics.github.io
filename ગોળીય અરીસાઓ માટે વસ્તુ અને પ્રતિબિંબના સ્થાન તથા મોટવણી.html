@@ -33,7 +33,7 @@
       gap: 10px;
     }
 
-    /* Desktop / Smartboard (>= 900px) single-screen fit */
+    /* Desktop / Smartboard (>= 900px) single-screen fit with balanced left & right height */
     @media (min-width: 900px) {
       html, body {
         height: 100dvh;
@@ -41,8 +41,8 @@
       }
       .container {
         height: 100dvh;
-        padding: 5px 10px;
-        gap: 5px;
+        padding: 6px 10px;
+        gap: 6px;
         overflow: hidden;
       }
     }
@@ -121,7 +121,7 @@
 
     @media (min-width: 900px) {
       .workspace-grid {
-        grid-template-columns: 7fr 5fr;
+        grid-template-columns: 6.9fr 5.1fr;
         gap: 6px;
         flex: 1 1 auto;
         min-height: 0;
@@ -144,8 +144,9 @@
 
     @media (min-width: 900px) {
       .left-column, .right-column {
-        gap: 5px;
+        gap: 6px;
         min-height: 0;
+        height: 100%;
       }
       .right-column {
         justify-content: space-between;
@@ -165,7 +166,7 @@
     @media (min-width: 900px) {
       .card {
         border-radius: 9px;
-        padding: 6px 9px;
+        padding: 7px 9px;
       }
       .sim-card {
         flex: 1 1 auto;
@@ -174,14 +175,16 @@
         justify-content: space-between;
         min-height: 0;
       }
-      .right-top-controls {
-        flex-shrink: 0;
+      /* 2 Balanced Sections in Right Column */
+      .right-section-top {
+        flex: 1.15 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 0;
       }
-      .right-rays-card {
-        flex-shrink: 0;
-      }
-      .right-pos-card {
-        flex: 1 1 auto;
+      .right-section-bottom {
+        flex: 0.85 1 auto;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -215,7 +218,7 @@
 
     @media (min-width: 900px) {
       .mirror-toggle { padding: 2.5px; margin-bottom: 5px; }
-      .toggle-btn { padding: 4px 6px; font-size: 0.74rem; }
+      .toggle-btn { padding: 4px 6px; font-size: 0.75rem; }
     }
 
     .toggle-btn.active {
@@ -238,11 +241,14 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 5px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
     }
 
     @media (min-width: 900px) {
       .ctrl-btn-row { gap: 5px; margin-bottom: 5px; }
-      .ctrl-chk-row { gap: 4px; }
+      .ctrl-chk-row { gap: 4px; padding-bottom: 5px; margin-bottom: 5px; }
     }
 
     .btn-animate {
@@ -503,7 +509,7 @@
 
     .section-title > span {
       flex: 1 1 auto;
-      min-width: 160px;
+      min-width: 150px;
     }
 
     @media (min-width: 900px) {
@@ -523,7 +529,7 @@
       flex-shrink: 0;
     }
 
-    /* Proportional Ray Checkboxes Grid (not oversized) */
+    /* Proportional Ray Checkboxes Grid */
     .rays-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -605,10 +611,10 @@
 
     @media (min-width: 900px) {
       .ray-header { font-size: 0.71rem; }
-      .ray-desc { font-size: 0.63rem; line-height: 1.16; margin-top: 0.5px; }
+      .ray-desc { font-size: 0.62rem; line-height: 1.15; margin-top: 0.5px; }
     }
 
-    /* Position Presets & Sliders */
+    /* Position Presets & 2-Row Spacious Sliders */
     .presets-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -631,8 +637,8 @@
     }
 
     @media (min-width: 900px) {
-      .presets-grid { gap: 4px; margin-bottom: 5px; }
-      .preset-btn { padding: 3.5px 4px; font-size: 0.69rem; border-radius: 6px; }
+      .presets-grid { gap: 4px; margin-bottom: 6px; }
+      .preset-btn { padding: 4px 4px; font-size: 0.7rem; border-radius: 6px; }
     }
 
     .preset-btn.active {
@@ -641,16 +647,20 @@
       color: #1d4ed8;
     }
 
+    /* 2-Row Grid for Sliders so each slider bar is wide, clear, and never crowded */
     .sliders-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 6px;
     }
 
-    @media (min-width: 600px) {
+    @media (min-width: 560px) {
       .sliders-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 6px;
+      }
+      .slider-box-wide {
+        grid-column: span 2;
       }
     }
 
@@ -662,24 +672,24 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 7px;
-      padding: 5px 8px;
+      padding: 5px 9px;
     }
 
     .slider-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: #334155;
-      margin-bottom: 2px;
-      gap: 4px;
+      margin-bottom: 3px;
+      gap: 6px;
     }
 
     .slider-val {
       color: #2563eb;
       font-family: monospace;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -693,9 +703,9 @@
     }
 
     @media (min-width: 900px) {
-      .slider-box { padding: 4px 7px; border-radius: 6px; }
-      .slider-label { font-size: 0.67rem; margin-bottom: 1.5px; }
-      .slider-val { font-size: 0.69rem; }
+      .slider-box { padding: 4.5px 8px; border-radius: 6px; }
+      .slider-label { font-size: 0.69rem; margin-bottom: 2px; }
+      .slider-val { font-size: 0.72rem; }
       input[type="range"] { height: 12px; }
     }
 
@@ -912,120 +922,115 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: All Controls Together -->
+      <!-- RIGHT COLUMN: 2 Balanced Proportional Cards -->
       <div class="right-column">
-        <!-- 1. Mirror Type, Action Buttons & Display Checkboxes -->
-        <div class="card right-top-controls">
-          <div class="mirror-toggle">
-            <button type="button" class="toggle-btn active" id="btnConcave">અંતર્ગોળ અરીસો (Concave)</button>
-            <button type="button" class="toggle-btn" id="btnConvex">બહિર્ગોળ અરીસો (Convex)</button>
+        <!-- SECTION 1: Mirror Controls + Four Main Rays -->
+        <div class="card right-section-top">
+          <div>
+            <div class="mirror-toggle">
+              <button type="button" class="toggle-btn active" id="btnConcave">અંતર્ગોળ અરીસો (Concave)</button>
+              <button type="button" class="toggle-btn" id="btnConvex">બહિર્ગોળ અરીસો (Convex)</button>
+            </div>
+
+            <div class="ctrl-btn-row">
+              <button type="button" class="btn-animate" id="btnAnimate">▶ કિરણો એનિમેટ કરો</button>
+              <button type="button" class="btn-proceed" id="btnProceed" disabled>➔ આગળ વધો</button>
+              <button type="button" class="btn-cartesian" id="btnCartesian">⊕ કાર્તેઝિયન સંજ્ઞા પદ્ધતિ</button>
+            </div>
+
+            <div class="ctrl-chk-row">
+              <label class="pill-check pause-active" id="pillPauseSurface">
+                <input type="checkbox" id="chkPauseSurface" checked />
+                <span>સપાટી પર થોભો</span>
+              </label>
+              <label class="pill-check">
+                <input type="checkbox" id="chkSlowMo" />
+                <span>સ્લો મોશન</span>
+              </label>
+              <label class="pill-check">
+                <input type="checkbox" id="chkLabels" checked />
+                <span>લેબલ્સ</span>
+              </label>
+              <label class="pill-check">
+                <input type="checkbox" id="chkGrid" checked />
+                <span>ગ્રીડ</span>
+              </label>
+            </div>
           </div>
 
-          <div class="ctrl-btn-row">
-            <button type="button" class="btn-animate" id="btnAnimate">▶ કિરણો એનિમેટ કરો</button>
-            <button type="button" class="btn-proceed" id="btnProceed" disabled>➔ આગળ વધો</button>
-            <button type="button" class="btn-cartesian" id="btnCartesian">⊕ કાર્તેઝિયન સંજ્ઞા પદ્ધતિ</button>
-          </div>
+          <div>
+            <div class="section-title">
+              <span>ચાર મુખ્ય કિરણો પસંદ કરો (વારાફરતી દર્શાવવા માટે)</span>
+              <button type="button" class="btn-clear-rays" id="btnClearRays">બધા કિરણો બંધ કરો</button>
+            </div>
 
-          <div class="ctrl-chk-row">
-            <label class="pill-check pause-active" id="pillPauseSurface">
-              <input type="checkbox" id="chkPauseSurface" checked />
-              <span>સપાટી પર થોભો</span>
-            </label>
-            <label class="pill-check">
-              <input type="checkbox" id="chkSlowMo" />
-              <span>સ્લો મોશન</span>
-            </label>
-            <label class="pill-check">
-              <input type="checkbox" id="chkLabels" checked />
-              <span>લેબલ્સ</span>
-            </label>
-            <label class="pill-check">
-              <input type="checkbox" id="chkGrid" checked />
-              <span>ગ્રીડ</span>
-            </label>
+            <div class="rays-grid">
+              <label class="ray-card" id="cardRay1" style="border-left: 4px solid #dc2626;">
+                <input type="checkbox" id="chkRay1" style="accent-color:#dc2626;" />
+                <div class="ray-info">
+                  <div class="ray-header">
+                    <span class="ray-dot" style="background:#dc2626;"></span>
+                    <span>કિરણ ૧ : મુખ્ય અક્ષને સમાંતર (લાલ)</span>
+                  </div>
+                  <div class="ray-desc" id="descRay1">સમાંતર આપાત કિરણ પરાવર્તન પામી મુખ્ય કેન્દ્ર (F) માંથી પસાર થાય છે.</div>
+                </div>
+              </label>
+
+              <label class="ray-card" id="cardRay2" style="border-left: 4px solid #0284c7;">
+                <input type="checkbox" id="chkRay2" style="accent-color:#0284c7;" />
+                <div class="ray-info">
+                  <div class="ray-header">
+                    <span class="ray-dot" style="background:#0284c7;"></span>
+                    <span>કિરણ ૨ : મુખ્ય કેન્દ્ર (F) માંથી (વાદળી)</span>
+                  </div>
+                  <div class="ray-desc" id="descRay2">F માંથી પસાર થતું કિરણ પરાવર્તન પામી મુખ્ય અક્ષને સમાંતર બને છે.</div>
+                </div>
+              </label>
+
+              <label class="ray-card" id="cardRay3" style="border-left: 4px solid #7c3aed;">
+                <input type="checkbox" id="chkRay3" style="accent-color:#7c3aed;" />
+                <div class="ray-info">
+                  <div class="ray-header">
+                    <span class="ray-dot" style="background:#7c3aed;"></span>
+                    <span>કિરણ ૩ : વક્રતાકેન્દ્ર (C) માંથી (જાંબલી)</span>
+                  </div>
+                  <div class="ray-desc" id="descRay3">C માંથી પસાર થતું કિરણ અરીસાને લંબ હોવાથી તે જ માર્ગે પાછું ફરે છે.</div>
+                </div>
+              </label>
+
+              <label class="ray-card" id="cardRay4" style="border-left: 4px solid #0d9488;">
+                <input type="checkbox" id="chkRay4" style="accent-color:#0d9488;" />
+                <div class="ray-info">
+                  <div class="ray-header">
+                    <span class="ray-dot" style="background:#0d9488;"></span>
+                    <span>કિરણ ૪ : ધ્રુવ (P) પર આપાત (ટીલ-લીલો)</span>
+                  </div>
+                  <div class="ray-desc" id="descRay4">ધ્રુવ P પર જેટલા ખૂણે આપાત થાય તેટલા જ ખૂણે પરાવર્તિત થાય છે.</div>
+                </div>
+              </label>
+            </div>
           </div>
         </div>
 
-        <!-- 2. Proportional Four Ray Checkboxes -->
-        <div class="card right-rays-card">
-          <div class="section-title">
-            <span>ચાર મુખ્ય કિરણો પસંદ કરો (વારાફરતી દર્શાવવા માટે)</span>
-            <button type="button" class="btn-clear-rays" id="btnClearRays">બધા કિરણો બંધ કરો</button>
-          </div>
+        <!-- SECTION 2: Object Positions & Spacious 2-Row Sliders -->
+        <div class="card right-section-bottom">
+          <div>
+            <div class="section-title">
+              <span>વસ્તુ (AB) નું સ્થાન અને પરિમાણ</span>
+            </div>
 
-          <div class="rays-grid">
-            <label class="ray-card" id="cardRay1" style="border-left: 4px solid #dc2626;">
-              <input type="checkbox" id="chkRay1" style="accent-color:#dc2626;" />
-              <div class="ray-info">
-                <div class="ray-header">
-                  <span class="ray-dot" style="background:#dc2626;"></span>
-                  <span>કિરણ ૧ : મુખ્ય અક્ષને સમાંતર (લાલ)</span>
-                </div>
-                <div class="ray-desc" id="descRay1">સમાંતર આપાત કિરણ પરાવર્તન પામી મુખ્ય કેન્દ્ર (F) માંથી પસાર થાય છે.</div>
-              </div>
-            </label>
-
-            <label class="ray-card" id="cardRay2" style="border-left: 4px solid #0284c7;">
-              <input type="checkbox" id="chkRay2" style="accent-color:#0284c7;" />
-              <div class="ray-info">
-                <div class="ray-header">
-                  <span class="ray-dot" style="background:#0284c7;"></span>
-                  <span>કિરણ ૨ : મુખ્ય કેન્દ્ર (F) માંથી (વાદળી)</span>
-                </div>
-                <div class="ray-desc" id="descRay2">F માંથી પસાર થતું કિરણ પરાવર્તન પામી મુખ્ય અક્ષને સમાંતર બને છે.</div>
-              </div>
-            </label>
-
-            <label class="ray-card" id="cardRay3" style="border-left: 4px solid #7c3aed;">
-              <input type="checkbox" id="chkRay3" style="accent-color:#7c3aed;" />
-              <div class="ray-info">
-                <div class="ray-header">
-                  <span class="ray-dot" style="background:#7c3aed;"></span>
-                  <span>કિરણ ૩ : વક્રતાકેન્દ્ર (C) માંથી (જાંબલી)</span>
-                </div>
-                <div class="ray-desc" id="descRay3">C માંથી પસાર થતું કિરણ અરીસાને લંબ હોવાથી તે જ માર્ગે પાછું ફરે છે.</div>
-              </div>
-            </label>
-
-            <label class="ray-card" id="cardRay4" style="border-left: 4px solid #0d9488;">
-              <input type="checkbox" id="chkRay4" style="accent-color:#0d9488;" />
-              <div class="ray-info">
-                <div class="ray-header">
-                  <span class="ray-dot" style="background:#0d9488;"></span>
-                  <span>કિરણ ૪ : ધ્રુવ (P) પર આપાત (ટીલ-લીલો)</span>
-                </div>
-                <div class="ray-desc" id="descRay4">ધ્રુવ P પર જેટલા ખૂણે આપાત થાય તેટલા જ ખૂણે પરાવર્તિત થાય છે.</div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <!-- 3. Object Positions & Sliders Card -->
-        <div class="card right-pos-card">
-          <div class="section-title">
-            <span>વસ્તુ (AB) નું સ્થાન અને પરિમાણ</span>
-          </div>
-
-          <div class="presets-grid" id="presetsContainer">
-            <!-- Populated dynamically based on mirror type -->
+            <div class="presets-grid" id="presetsContainer">
+              <!-- Populated dynamically based on mirror type -->
+            </div>
           </div>
 
           <div class="sliders-grid">
             <div class="slider-box">
               <div class="slider-label">
-                <span>અંતર (|u|)</span>
+                <span>વસ્તુ અંતર (|u|)</span>
                 <span class="slider-val" id="valU">20.0 cm</span>
               </div>
               <input type="range" id="sliderU" min="3" max="120" step="0.5" value="20" />
-            </div>
-
-            <div class="slider-box">
-              <div class="slider-label">
-                <span>ઊંચાઈ (h)</span>
-                <span class="slider-val" id="valH">5.5 cm</span>
-              </div>
-              <input type="range" id="sliderH" min="1.5" max="7.5" step="0.5" value="5.5" />
             </div>
 
             <div class="slider-box">
@@ -1034,6 +1039,14 @@
                 <span class="slider-val" id="valF">10.0 cm</span>
               </div>
               <input type="range" id="sliderF" min="8" max="14" step="0.5" value="10" />
+            </div>
+
+            <div class="slider-box slider-box-wide">
+              <div class="slider-label">
+                <span>વસ્તુની ઊંચાઈ (h)</span>
+                <span class="slider-val" id="valH">5.5 cm</span>
+              </div>
+              <input type="range" id="sliderH" min="1.5" max="7.5" step="0.5" value="5.5" />
             </div>
           </div>
         </div>
@@ -1238,7 +1251,7 @@
 
       function updateUI() {
         const opt = computeOptics();
-        valU.textContent = opt.isVeryFar ? '∞ (દૂર)' : (state.uAbs.toFixed(1) + ' cm');
+        valU.textContent = opt.isVeryFar ? '∞ (ખૂબ દૂર)' : (state.uAbs.toFixed(1) + ' cm');
         valH.textContent = state.h.toFixed(1) + ' cm';
         valF.textContent = state.fAbs.toFixed(1) + ' cm';
 
@@ -1743,7 +1756,7 @@
 
         drawCartesianAxes(m);
 
-        // Mirror Arc + Back-side Hatching (always on the non-reflecting back side: right for concave, right/center-C side for convex)
+        // Mirror Arc + Back-side Hatching (always on the right / non-reflecting back side)
         ctx.save();
         let startAng, endAng;
         if (state.mirrorType === 'concave') {
@@ -1761,7 +1774,6 @@
           const a = startAng + (endAng - startAng) * (i / hatchCount);
           const bx = m.centerX + m.R * Math.cos(a);
           const by = m.y0 + m.R * Math.sin(a);
-          // For concave: back is right (+1). For convex: reflecting surface is left, back/coated side is right (+1 towards C).
           const outDir = 1;
           ctx.beginPath();
           ctx.moveTo(bx, by);
