@@ -43,8 +43,8 @@
     const PX_PER_CM = 10.2;
 
     // ધીમી અને શાંત એનિમેશન ઝડપ (units per second in normalized [0..1] progress)
-    const INCIDENT_SPEED = 0.42;  // ~2.38 sec to reach lens smoothly
-    const REFRACTED_SPEED = 0.36; // ~2.78 sec to propagate smoothly after refraction
+    const INCIDENT_SPEED = 0.42;
+    const REFRACTED_SPEED = 0.36;
 
     function toPxX(cmX) {
       return ORIGIN_X + cmX * PX_PER_CM;
@@ -99,11 +99,6 @@
           sizeText: "અત્યંત નાનું (બિંદુવત્)",
           positionText: isReal ? "મુખ્ય કેન્દ્ર F₂ પર (જમણી બાજુ)" : "મુખ્ય કેન્દ્ર F₁ પર (ડાબી બાજુ)",
           sideText: isReal ? "લેન્સની જમણી બાજુ" : "લેન્સની ડાબી બાજુ",
-          steps: [
-            `૧. આપેલ માહિતી: લેન્સ = ${lensType === "convex" ? "બહિર્ગોળ" : "અંતર્ગોળ"}, કેન્દ્રલંબાઈ f = ${formatSigned(f, 1)} cm, વસ્તુ અનંત અંતરે (u = -∞).`,
-            `૨. મુખ્ય અક્ષને સમાંતર આવતા કિરણો વક્રીભવન પછી ${isReal ? "મુખ્ય કેન્દ્ર F₂ પર કેન્દ્રિત થાય છે" : "મુખ્ય કેન્દ્ર F₁ માંથી આવતા જણાય છે"}.`,
-            `૩. પ્રતિબિંબ સ્થાન v = ${formatSigned(v, 1)} cm (${isReal ? "F₂ પર" : "F₁ પર"}), પ્રકાર: ${isReal ? "વાસ્તવિક અને ઊંધું" : "આભાસી અને ચત્તું"}, કદ: અત્યંત નાનું (બિંદુવત્).`,
-          ],
         };
       }
 
@@ -121,11 +116,6 @@
           sizeText: "અત્યંત મોટું (વિશાળ)",
           positionText: "અનંત અંતરે (∞)",
           sideText: "લેન્સની જમણી બાજુ",
-          steps: [
-            `૧. લેન્સનું સૂત્ર: 1/f = 1/v - 1/u ⇒ 1/v = 1/f + 1/u.`,
-            `૨. અહીં u = ${formatSigned(safeU, 1)} cm અને f = ${formatSigned(f, 1)} cm હોવાથી 1/v = 0 ⇒ v = ∞.`,
-            `૩. વક્રીભૂત કિરણો સમાંતર હોવાથી પ્રતિબિંબ અનંત અંતરે, વાસ્તવિક, ઊંધું અને અત્યંત મોટું મળે છે.`,
-          ],
         };
       }
 
@@ -166,20 +156,21 @@
         sizeText,
         positionText,
         sideText: v > 0 ? "લેન્સની જમણી બાજુ" : "લેન્સની ડાબી બાજુ",
-        steps: [
-          `૧. આપેલ માહિતી: f = ${formatSigned(f, 1)} cm, u = ${formatSigned(safeU, 1)} cm, h = ${formatSigned(h, 1)} cm.`,
-          `૨. લેન્સનું સૂત્ર (1/f = 1/v - 1/u): 1/v = 1/(${formatSigned(f, 1)}) + 1/(${formatSigned(safeU, 1)}) ⇒ v = ${formatSigned(v, 2)} cm.`,
-          `૩. આવર્ધન m = v/u = ${formatSigned(m, 2)} ⇒ પ્રતિબિંબ ઊંચાઈ h' = m × h = ${formatSigned(hPrime, 2)} cm (${isReal ? "વાસ્તવિક, ઊંધું" : "આભાસી, ચત્તું"}).`,
-        ],
       };
     }
 
+    /**
+     * કિરણોની ભૌમિતિક ગણતરી:
+     * - બહિર્ગોળ લેન્સ માટે કિરણ 2: વસ્તુ A(u, h) માંથી નીકળીને પ્રથમ મુખ્ય કેન્દ્ર F₁(-absF, 0) માંથી
+     *   પસાર થઈને લેન્સ પર આપાત થાય છે (અથવા જો u > -absF હોય તો F₁ માંથી પસાર થતી રેખા પર A(u, h) થી F₁(-absF, 0) થઈ લેન્સ પર).
+     *   ખાસ કરીને જ્યારે u < -absF હોય, ત્યારે A(u, h) અને F₁(-absF, 0) માંથી પસાર થતી રેખા
+     *   લેન્સ (x = 0) ને y(0) = h * absF / (-u - absF) પર મળે છે અને વક્રીભવન પછી મુખ્ય અક્ષને સમાંતર જાય છે.
+     */
     function buildPrincipalRays(lensType, physics, u, h) {
       const f = physics.f;
       const absF = Math.abs(f);
       const rays = [];
 
-      // અનંત અંતરનો કેસ (u = -∞): મુખ્ય અક્ષને સમાંતર આપાત કિરણો
       if (physics.isInfiniteObject) {
         const heights = [6.5, 0, -6.5];
         const colors = ["#dc2626", "#2563eb", "#059669"];
@@ -210,6 +201,7 @@
             label: titles[idx],
             color: colors[idx],
             startPt,
+            passThroughPt: null,
             hitPt,
             endPt,
             virtualExt,
@@ -252,6 +244,7 @@
         label: "કિરણ 1: મુખ્ય અક્ષને સમાંતર",
         color: "#dc2626",
         startPt: topA,
+        passThroughPt: null,
         hitPt: hit1,
         endPt: end1,
         virtualExt: ext1,
@@ -272,27 +265,26 @@
         let end2;
         let ext2 = null;
         let outOfAperture = false;
+        let passThroughPt = null;
 
         if (lensType === "convex") {
-          // રેખા A(u, h) થી F₁(-absF, 0) માંથી પસાર થઈ લેન્સ સમતલ x = 0 પર મળે છે:
-          // y(0) = h + ((0 - h) / (-absF - u)) * (0 - u) = h * absF / (-u - absF)  (જ્યાં u < -absF)
+          // A(u, h) થી F₁(-absF, 0) માંથી પસાર થતી રેખા x = 0 પર y(0) = h * absF / (-u - absF) પર મળે છે
           const denomF1 = -u - absF;
           hitY2 = denomF1 > 0.01 ? (h * absF) / denomF1 : -LENS_HALF_HEIGHT_CM * 2;
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
           const slope2 = (0 - h) / (-absF - u);
+          passThroughPt = { x: -absF, y: 0 };
 
           if (outOfAperture) {
             const xEnd2 = 78;
             end2 = { x: xEnd2, y: h + slope2 * (xEnd2 - u) };
           } else {
-            // વક્રીભવન પામીને મુખ્ય અક્ષને સમાંતર (y = hitY2) આગળ વધે છે
             end2 = { x: 78, y: hitY2 };
             if (!physics.isReal && Number.isFinite(physics.v)) {
               ext2 = { from: { x: physics.v, y: physics.hPrime }, to: { x: 0, y: hitY2 } };
             }
           }
         } else {
-          // અંતર્ગોળ લેન્સ: A(u, h) થી F₂(absF, 0) તરફ દિશિત કિરણ x = 0 પર મળે છે:
           hitY2 = (h * absF) / (absF - u);
           outOfAperture = Math.abs(hitY2) > LENS_HALF_HEIGHT_CM;
           const slope2 = (0 - h) / (absF - u);
@@ -313,6 +305,7 @@
           label: lensType === "convex" ? "કિરણ 2: મુખ્ય કેન્દ્ર F₁ માંથી" : "કિરણ 2: મુખ્ય કેન્દ્ર F₂ તરફ દિશિત",
           color: "#2563eb",
           startPt: topA,
+          passThroughPt,
           hitPt: { x: 0, y: hitY2 },
           endPt: end2,
           virtualExt: ext2,
@@ -343,6 +336,7 @@
         label: "કિરણ 3: ઓપ્ટિકલ સેન્ટર O માંથી",
         color: "#059669",
         startPt: topA,
+        passThroughPt: null,
         hitPt: hit3,
         endPt: end3,
         virtualExt: ext3,
@@ -376,8 +370,6 @@
       const [selectedCaseId, setSelectedCaseId] = useState("at2f");
       const [showHelpModal, setShowHelpModal] = useState(false);
 
-      // દરેક કિરણની સ્થિતિ:
-      // mode: "off" | "incident_anim" | "paused_at_lens" | "refracted_anim" | "done"
       const [rayAnim, setRayAnim] = useState({
         1: { mode: "off", t: 0 },
         2: { mode: "off", t: 0 },
@@ -402,7 +394,6 @@
         setActiveRayId(null);
       };
 
-      // Smooth requestAnimationFrame loop for slow, steady incident & refracted propagation
       useEffect(() => {
         const hasRunning = Object.values(rayAnim).some(
           (item) => item.mode === "incident_anim" || item.mode === "refracted_anim"
@@ -585,25 +576,6 @@
         setShowHelpModal(false);
       };
 
-      const liveExplanation = useMemo(() => {
-        if (activeRayId) {
-          const r = rays.find((item) => item.id === activeRayId);
-          const anim = rayAnim[activeRayId];
-          if (r && anim) {
-            if (anim.mode === "incident_anim") {
-              return `${r.label} (આપાત): ${r.incidentDesc}`;
-            }
-            if (anim.mode === "paused_at_lens") {
-              return `${r.label} લેન્સ પર થોભ્યું છે. વક્રીભવન જોવા માટે બાજુનું "આગળ વધો ➔" બટન દબાવો.`;
-            }
-            if (anim.mode === "refracted_anim" || anim.mode === "done") {
-              return `${r.label} (વક્રીભૂત): ${r.refractedDesc}`;
-            }
-          }
-        }
-        return "જમણી બાજુના '૨. પ્રકાશકિરણ નિયંત્રણ' માંથી કોઈ પણ કિરણ પર ક્લિક કરીને સ્ટેપ-બાય-સ્ટેપ વક્રીભવન જુઓ.";
-      }, [activeRayId, rays, rayAnim]);
-
       const activeRayCount = rays.filter((r) => rayAnim[r.id]?.mode !== "off").length;
       const refractedRayCount = rays.filter(
         (r) => (rayAnim[r.id]?.mode === "refracted_anim" || rayAnim[r.id]?.mode === "done") && !r.isOutOfAperture
@@ -622,7 +594,6 @@
       const objBaseY = ORIGIN_Y;
       const objTipY = hasFiniteObj ? toPxY(h) : null;
 
-      // પ્રતિબિંબ A'B' ત્યારે જ દેખાય જ્યારે ઓછામાં ઓછા 2 કિરણો વક્રીભૂત થયા હોય
       const hasFiniteImg =
         refractedRayCount >= 2 && !physics.isInfiniteImage && Number.isFinite(physics.v) && Math.abs(physics.v) <= 120;
       const imgX = hasFiniteImg ? toPxX(physics.v) : null;
@@ -664,10 +635,63 @@
             </div>
           </header>
 
-          {/* Main Split Layout: Simulation on Left (~66%), Scrollable Controls on Right (~34%) */}
+          {/* Main Split Layout: Simulation + Live Calculations on Left, Scrollable Controls on Right */}
           <main className="max-w-[1440px] mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-            {/* LEFT COLUMN: Simulation Canvas + Live Explanation + Calculations */}
+            {/* LEFT COLUMN: Calculations Card at Top + Fixed-Scale SVG Canvas (Single-Screen View) */}
             <section className="lg:col-span-8 flex flex-col gap-2">
+              {/* Live Calculations Card right above Canvas so both are visible together on screen */}
+              <div className="bg-white rounded-xl border border-slate-200 p-2.5 shadow-xs space-y-1.5">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                  <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">વસ્તુનું સ્થાન (u)</div>
+                    <div className="text-sm font-bold text-slate-900">
+                      {Number.isFinite(u) ? `${formatSigned(u, 1)} cm` : "-∞"}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબનું સ્થાન (v)</div>
+                    <div className="text-sm font-bold text-indigo-700">
+                      {Number.isFinite(physics.v) ? `${formatSigned(physics.v, 2)} cm` : "∞"}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">કેન્દ્રલંબાઈ (f)</div>
+                    <div className="text-sm font-bold text-sky-800">{formatSigned(physics.f, 1)} cm</div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">વસ્તુની ઊંચાઈ (h)</div>
+                    <div className="text-sm font-bold text-amber-700">+{formatNum(h, 1)} cm</div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબ ઊંચાઈ (h&apos;)</div>
+                    <div className="text-sm font-bold text-purple-700">
+                      {Number.isFinite(physics.hPrime) ? `${formatSigned(physics.hPrime, 2)} cm` : "∞"}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
+                    <div className="text-[11px] text-slate-500 font-semibold">મોટાવણી (m)</div>
+                    <div className="text-sm font-bold text-emerald-700">
+                      {Number.isFinite(physics.m) ? formatSigned(physics.m, 2) : "∞"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+                  <div>
+                    <span className="text-slate-500 font-semibold">પ્રતિબિંબનો પ્રકાર અને દિશા: </span>
+                    <span className="font-bold text-indigo-900">{physics.natureText}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 font-semibold">પ્રતિબિંબનું કદ: </span>
+                    <span className="font-bold text-slate-900">{physics.sizeText}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 font-semibold">સ્થાન: </span>
+                    <span className="font-bold text-slate-900">{physics.positionText}</span>
+                  </div>
+                </div>
+              </div>
+
               {/* FIXED-SCALE SVG CANVAS */}
               <div className="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
                 <svg
@@ -822,7 +846,7 @@
                     </g>
                   )}
 
-                  {/* Principal Rays with Frame-by-Frame Slow Animation */}
+                  {/* Principal Rays */}
                   {rays.map((ray) => {
                     const anim = rayAnim[ray.id];
                     if (!anim || anim.mode === "off") return null;
@@ -841,20 +865,71 @@
                     const refProgress = anim.mode === "refracted_anim" ? anim.t : anim.mode === "done" ? 1 : 0;
                     const refCurrent = lerpPt(pHit, pEnd, refProgress);
 
+                    // બહિર્ગોળ લેન્સના કિરણ 2 માટે: A થી F₁ થઈ લેન્સ સુધીની સીધી રેખા
+                    const hasF1Segment = lensType === "convex" && ray.id === 2 && ray.passThroughPt;
+                    const pF1 = hasF1Segment ? { x: toPxX(ray.passThroughPt.x), y: toPxY(ray.passThroughPt.y) } : null;
+
                     return (
                       <g key={ray.id}>
-                        {/* આપાત કિરણ (Incident Ray): ધીરે-ધીરે વસ્તુ A થી લેન્સ સુધી આગળ વધે છે */}
-                        <line
-                          x1={pStart.x}
-                          y1={pStart.y}
-                          x2={incCurrent.x}
-                          y2={incCurrent.y}
-                          stroke={ray.color}
-                          strokeWidth="2.4"
-                          markerEnd={!showRef ? markerId : undefined}
-                        />
+                        {hasF1Segment ? (
+                          <>
+                            {/* A થી F₁ સુધીનો ભાગ (જો કિરણ ત્યાં પહોંચ્યું હોય તો) */}
+                            {(() => {
+                              const distAF1 = Math.hypot(pF1.x - pStart.x, pF1.y - pStart.y);
+                              const distAHit = Math.hypot(pHit.x - pStart.x, pHit.y - pStart.y);
+                              const ratioF1 = distAHit > 1 ? Math.min(1, distAF1 / distAHit) : 0.5;
 
-                        {/* લેન્સ પર આપાત થતાં થોભે ત્યારે સ્પષ્ટ બિંદુ */}
+                              if (incProgress <= ratioF1) {
+                                const segT = ratioF1 > 0 ? incProgress / ratioF1 : 0;
+                                const curPt = lerpPt(pStart, pF1, segT);
+                                return (
+                                  <line
+                                    x1={pStart.x}
+                                    y1={pStart.y}
+                                    x2={curPt.x}
+                                    y2={curPt.y}
+                                    stroke={ray.color}
+                                    strokeWidth="2.4"
+                                    markerEnd={markerId}
+                                  />
+                                );
+                              } else {
+                                return (
+                                  <>
+                                    <line
+                                      x1={pStart.x}
+                                      y1={pStart.y}
+                                      x2={pF1.x}
+                                      y2={pF1.y}
+                                      stroke={ray.color}
+                                      strokeWidth="2.4"
+                                    />
+                                    <line
+                                      x1={pF1.x}
+                                      y1={pF1.y}
+                                      x2={incCurrent.x}
+                                      y2={incCurrent.y}
+                                      stroke={ray.color}
+                                      strokeWidth="2.4"
+                                      markerEnd={!showRef ? markerId : undefined}
+                                    />
+                                  </>
+                                );
+                              }
+                            })()}
+                          </>
+                        ) : (
+                          <line
+                            x1={pStart.x}
+                            y1={pStart.y}
+                            x2={incCurrent.x}
+                            y2={incCurrent.y}
+                            stroke={ray.color}
+                            strokeWidth="2.4"
+                            markerEnd={!showRef ? markerId : undefined}
+                          />
+                        )}
+
                         {(anim.mode === "paused_at_lens" || showRef) && !ray.isOutOfAperture && (
                           <circle
                             cx={pHit.x}
@@ -866,7 +941,6 @@
                           />
                         )}
 
-                        {/* વક્રીભૂત કિરણ (Refracted Ray): "આગળ વધો" દબાવ્યા પછી ધીરે-ધીરે આગળ વધે છે */}
                         {showRef && (
                           <>
                             <line
@@ -897,7 +971,7 @@
                     );
                   })}
 
-                  {/* Image A'B' - ત્યારે જ દેખાય જ્યારે ઓછામાં ઓછા 2 કિરણો વક્રીભૂત થયા હોય */}
+                  {/* Image A'B' */}
                   {hasFiniteImg && (
                     <g>
                       {(() => {
@@ -987,65 +1061,6 @@
                     <span className="w-3 h-1 rounded-full bg-emerald-600 inline-block" />
                     કિરણ 3: ઓપ્ટિકલ સેન્ટર O
                   </span>
-                </div>
-              </div>
-
-              {/* Live Explanation Bar */}
-              <div className="bg-slate-900 text-white rounded-xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-xs">
-                <span className="font-bold text-amber-300 mr-1.5">સમજૂતી:</span>
-                <span>{liveExplanation}</span>
-              </div>
-
-              {/* Dedicated Calculations & Image Info Card */}
-              <div className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs space-y-2">
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
-                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                    <div className="text-[11px] text-slate-500 font-semibold">વસ્તુનું સ્થાન (u)</div>
-                    <div className="text-sm font-bold text-slate-900">
-                      {Number.isFinite(u) ? `${formatSigned(u, 1)} cm` : "-∞"}
-                    </div>
-                  </div>
-                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                    <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબનું સ્થાન (v)</div>
-                    <div className="text-sm font-bold text-indigo-700">
-                      {Number.isFinite(physics.v) ? `${formatSigned(physics.v, 2)} cm` : "∞"}
-                    </div>
-                  </div>
-                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                    <div className="text-[11px] text-slate-500 font-semibold">કેન્દ્રલંબાઈ (f)</div>
-                    <div className="text-sm font-bold text-sky-800">{formatSigned(physics.f, 1)} cm</div>
-                  </div>
-                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                    <div className="text-[11px] text-slate-500 font-semibold">વસ્તુની ઊંચાઈ (h)</div>
-                    <div className="text-sm font-bold text-amber-700">+{formatNum(h, 1)} cm</div>
-                  </div>
-                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                    <div className="text-[11px] text-slate-500 font-semibold">પ્રતિબિંબ ઊંચાઈ (h&apos;)</div>
-                    <div className="text-sm font-bold text-purple-700">
-                      {Number.isFinite(physics.hPrime) ? `${formatSigned(physics.hPrime, 2)} cm` : "∞"}
-                    </div>
-                  </div>
-                  <div className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                    <div className="text-[11px] text-slate-500 font-semibold">મોટાવણી (m)</div>
-                    <div className="text-sm font-bold text-emerald-700">
-                      {Number.isFinite(physics.m) ? formatSigned(physics.m, 2) : "∞"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
-                  <div>
-                    <span className="text-slate-500 font-semibold">પ્રતિબિંબનો પ્રકાર અને દિશા: </span>
-                    <span className="font-bold text-indigo-900">{physics.natureText}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 font-semibold">પ્રતિબિંબનું કદ: </span>
-                    <span className="font-bold text-slate-900">{physics.sizeText}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 font-semibold">સ્થાન: </span>
-                    <span className="font-bold text-slate-900">{physics.positionText}</span>
-                  </div>
                 </div>
               </div>
             </section>
