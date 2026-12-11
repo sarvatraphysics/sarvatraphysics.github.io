@@ -82,22 +82,29 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-/* Visitor counter badge styling */
+/* Visitor counter section styling */
 .visitor-counter-section {
   padding: 28px 0 36px;
 }
-.visitor-counter-wrap {
+.visitor-counter-card {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 18px 22px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 100%;
+  gap: 10px;
+  text-align: center;
 }
 .visitor-counter-label {
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: #aeb9cd;
 }
 .visitor-counter-link {
@@ -108,11 +115,17 @@
   text-decoration: none;
 }
 .visitor-counter-badge {
-  height: 42px;
+  height: 44px;
   width: auto;
   max-width: 100%;
   display: block;
   object-fit: contain;
+}
+.visitor-fallback-text {
+  display: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: #edf3ff;
 }
 </style>
 </head>
@@ -156,11 +169,12 @@
 <div class="chapter-panel" id="panel12"><div class="panel-head"><div><h2>ધોરણ 12 ભૌતિકવિજ્ઞાન</h2></div><button class="close-panel">×</button></div><div class="chapters" id="chapters12"></div></div>
 </section>
 <section class="visitor-counter-section container" aria-label="Visitor count">
-  <div class="visitor-counter-wrap">
+  <div class="visitor-counter-card">
     <span class="visitor-counter-label">Total Visitors</span>
     <a class="visitor-counter-link" href="https://visitorbadge.io/status?path=https%3A%2F%2Fgithub.com%2Fsarvatraphysics%2Fsarvatraphysics.github.io" target="_blank" rel="noopener noreferrer">
-      <img class="visitor-counter-badge" src="https://visitorbadge.io/status?path=https%3A%2F%2Fgithub.com%2Fsarvatraphysics%2Fsarvatraphysics.github.io" alt="Visitor count badge">
+      <img class="visitor-counter-badge" src="https://visitorbadge.io/status?path=https%3A%2F%2Fgithub.com%2Fsarvatraphysics%2Fsarvatraphysics.github.io" alt="Visitor count badge" onerror="this.style.display='none'; document.getElementById('visitorFallback').style.display='inline';">
     </a>
+    <span id="visitorFallback" class="visitor-fallback-text">Visitor counter unavailable on this network</span>
   </div>
 </section>
 </main>
